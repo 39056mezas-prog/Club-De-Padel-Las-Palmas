@@ -14,7 +14,7 @@ export default function Liga() {
   const setStop = useStore((s) => s.setStop);
   const [tab, setTab] = useState<'table' | 'matches'>('table');
   const [d, setD] = useState<{ t: Tournament; s: Standing[]; m: Match[]; r: Round[]; teams: Team[] } | null>(null);
-  useBackdrop('/photo/women-night.webp', { dim: 0.7, blur: true });
+  useBackdrop('/photo/night-match.webp', { dim: 0.72, blur: true });
   useEffect(() => setStop('overview'), [setStop]);
   useEffect(() => {
     let alive = true;

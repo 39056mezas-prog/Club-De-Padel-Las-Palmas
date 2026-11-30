@@ -11,7 +11,7 @@ export default function Bolea() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'es';
   const setStop = useStore((s) => s.setStop);
-  useBackdrop('/img/bolea-inside.webp', { dim: 0.55, blur: true });
+  useBackdrop('/video/loop-bolea.webp', { dim: 0.6, video: '/video/loop-bolea.mp4' });
   useEffect(() => setStop('bolea'), [setStop]);
   return (
     <section className="relative min-h-dvh px-[var(--gutter)] pb-16 pt-28">

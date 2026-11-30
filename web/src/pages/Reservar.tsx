@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import * as api from '../lib/api';
 import { dayISO, freeCourtsAt, type Slot } from '../lib/slots';
@@ -7,9 +7,9 @@ import { SlotTakenError, type TakenRange } from '../lib/types';
 import { COURTS, SURFACE_LABEL, type Court } from '../content/courts';
 import { CLUB } from '../content/club';
 import { useStore } from '../app/store';
-import { useBackdrop } from '../app/backdrop';
-import { SplatLoading } from '../app/World';
-import { COURT_PHOTO, COURT_STOP } from '../three/shots';
+import { useBackdrop, useTransition } from '../app/backdrop';
+import { COURT_PHOTO } from '../three/shots';
+import { prefersReducedMotion } from '../ui/motion';
 import { Button } from '../ui/Button';
 import { GlassPanel } from '../ui/GlassPanel';
 import { LiveDot } from '../ui/Badge';
@@ -36,7 +36,9 @@ export default function Reservar() {
   const { t, i18n } = useTranslation();
   const lang = (i18n.language === 'en' ? 'en' : 'es') as Lang;
   const nav = useNavigate();
-  const { assigned, setAssigned, courtIdx, setCourtIdx, contact, setContact, setConfirmed, setStop, splatReady, tier } = useStore();
+  const { assigned, setAssigned, courtIdx, setCourtIdx, contact, setContact, setConfirmed, setStop, tier, setCourtView, pick } = useStore();
+  const loc = useLocation();
+  const playClip = useTransition((s) => s.play);
   const [loading, setLoading] = useState(!assigned);
   const [none, setNone] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -44,7 +46,6 @@ export default function Reservar() {
   const [draft, setDraft] = useState(contact);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<{ name?: boolean; phone?: boolean }>({});
-  const walked = useRef(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -54,22 +55,38 @@ export default function Reservar() {
   useEffect(() => { if (!assigned) void load(); }, [assigned, load]);
 
   const court: Court | undefined = assigned?.free[courtIdx];
-  const stopFor = (c?: Court) => (c ? COURT_STOP[c.n] : undefined);
-  const live = tier !== 'poster' && splatReady && !!stopFor(court);
+  const live = tier !== 'poster';
+  const [arrived, setArrived] = useState(false);
 
-  // walk-in: hallway first, then the court
+  // walk-in: the recorded walk from the entrance, then the camera settles on the club and glides to the court
   useEffect(() => {
-    if (!court) { setStop('entrance'); return; }
-    const target = stopFor(court);
-    if (!target) return;
-    if (!walked.current) {
-      walked.current = true;
-      setStop('entrance');
-      const id = setTimeout(() => setStop(target), 700);
-      return () => clearTimeout(id);
-    }
-    setStop(target);
-  }, [court, setStop]);
+    const walk = (loc.state as { walk?: boolean } | null)?.walk && live && !prefersReducedMotion();
+    if (!walk) { setArrived(true); return; }
+    setStop('gate');
+    const small = matchMedia('(max-width: 767px)').matches;
+    void playClip({ src: small ? '/video/walkin-m.mp4' : '/video/walkin.mp4', poster: '/video/walkin.webp' }).then(() => {
+      setStop('overview');
+      setTimeout(() => setArrived(true), 900);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => { if (arrived && court) setStop(`court-${court.n}`); }, [arrived, court, setStop]);
+
+  // the 3D club shows which courts are free at this slot and which one is yours
+  useEffect(() => {
+    setCourtView({ freeCourts: assigned ? assigned.free.map((c) => c.n) : null, selectedCourt: court?.n ?? null, showLabels: true });
+  }, [assigned, court, setCourtView]);
+  useEffect(() => () => setCourtView({ freeCourts: null, selectedCourt: null, showLabels: false }), [setCourtView]);
+
+  // a court clicked in 3D
+  useEffect(() => {
+    if (!pick || !assigned || Date.now() - pick.at > 1000) return;
+    const i = assigned.free.findIndex((c) => c.n === pick.n);
+    if (i >= 0) { setCourtIdx(i); setMsg(null); }
+    else setMsg(t('court.busy', { court: COURTS.find((c) => c.n === pick.n)?.name[lang] }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pick]);
 
   useBackdrop(live ? null : court ? COURT_PHOTO[court.n] : '/poster/ch3-walkway.webp', { dim: live ? 0 : 0.3 });
 
@@ -116,7 +133,16 @@ export default function Reservar() {
       <div className="relative mx-auto flex min-h-[calc(100dvh-8rem)] max-w-[1400px] flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="flex flex-col gap-3">
           <div className="glass t-label inline-flex w-fit items-center gap-2.5 rounded-full px-4 py-2 max-md:text-[10px] max-md:tracking-[.14em]"><LiveDot />{t('court.assigned')}</div>
-          <SplatLoading />
+          {assigned && (
+            <div className="glass inline-flex w-fit flex-wrap items-center gap-x-4 gap-y-1 rounded-[14px] px-4 py-2.5 text-[12px] max-md:hidden">
+              <span className="t-data text-[14px]">{t('court.freeAt', { time: assigned.slot.start })} · {assigned.free.length}</span>
+              {(['glass', 'clay', 'solo'] as const).map((k) => (
+                <span key={k} className="inline-flex items-center gap-1.5 text-[var(--cream-64)]"><i className="size-2.5 rounded-[3px]" style={{ background: k === 'glass' ? 'var(--color-glass-court)' : k === 'clay' ? 'var(--color-clay)' : 'var(--color-solo)' }} />{t(`legend.${k}`)}</span>
+              ))}
+              <span className="inline-flex items-center gap-1.5 text-[var(--cream-64)]"><i className="size-2.5 rounded-full border-2 border-free" />{t('legend.free')}</span>
+              {live && <span className="t-label basis-full text-[10px]">{t('court.tapCourt')}</span>}
+            </div>
+          )}
           {api.isMock() && <div className="t-label w-fit rounded-full border border-[var(--cream-16)] px-3 py-1.5 text-[10px]">{t('sampleData')}</div>}
         </div>
 

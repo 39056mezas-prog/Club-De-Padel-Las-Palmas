@@ -1,6 +1,6 @@
 import type { Tier } from '../app/store';
 
-/** Pick the 3D tier: desktop splat, mobile splat, or photo posters (no WebGL2).
+/** Pick the 3D tier: full 3D club (shadows), light 3D club (phones), or photo posters (no WebGL2).
     `?tier=desktop|mobile|poster` overrides for testing. */
 export function detectTier(): Tier {
   const forced = new URLSearchParams(location.search).get('tier');

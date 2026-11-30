@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../app/store';
 import { useBackdrop } from '../app/backdrop';
-import { COURT_PHOTO, COURT_STOP } from '../three/shots';
+import { COURT_PHOTO } from '../three/shots';
 import { GlassPanel } from '../ui/GlassPanel';
 import { Badge } from '../ui/Badge';
 import { Arrow } from '../ui/Button';
@@ -22,10 +22,15 @@ const Action = ({ href, onClick, children, download }: { href?: string; onClick?
 export default function Confirmada() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'es';
-  const { confirmed, setStop, splatReady, tier } = useStore();
-  const live = !!confirmed && tier !== 'poster' && splatReady && !!COURT_STOP[confirmed.court.n];
+  const { confirmed, setStop, tier, setCourtView } = useStore();
+  const live = !!confirmed && tier !== 'poster';
   useBackdrop(confirmed && !live ? COURT_PHOTO[confirmed.court.n] : null, { blur: true, dim: 0.45 });
-  useEffect(() => { const s = confirmed && COURT_STOP[confirmed.court.n]; if (s) setStop(s); }, [confirmed, setStop]);
+  useEffect(() => {
+    if (!confirmed) return;
+    setStop(`court-${confirmed.court.n}`);
+    setCourtView({ freeCourts: null, selectedCourt: confirmed.court.n, showLabels: false });
+    return () => setCourtView({ selectedCourt: null });
+  }, [confirmed, setStop, setCourtView]);
   if (!confirmed) return <Navigate to="/reservar" replace />;
 
   const { booking, court, slot } = confirmed;

@@ -1,13 +1,14 @@
 import { Link } from 'react-router';
 import { Arrow } from './Button';
 
-interface Props { to: string; img: string; title: string; desc: string; active?: boolean; onFocus?: () => void; className?: string }
+interface Props { to: string; state?: unknown; img: string; title: string; desc: string; active?: boolean; onFocus?: () => void; className?: string }
 
 /** Photo card: thin cream border at rest; hover/focus → scale 1.05, orange outline, one-line description. */
-export function DiscoveryCard({ to, img, title, desc, active, onFocus, className = '' }: Props) {
+export function DiscoveryCard({ to, state, img, title, desc, active, onFocus, className = '' }: Props) {
   return (
     <Link
       to={to}
+      state={state}
       onMouseEnter={onFocus}
       onFocus={onFocus}
       data-active={active || undefined}

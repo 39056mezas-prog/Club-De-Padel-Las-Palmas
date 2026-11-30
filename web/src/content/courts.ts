@@ -1,6 +1,5 @@
 /* Courts — ported from legacy js/data.js. Everything the club edits
-   day-to-day about a court lives here. 3D anchors live in ../three/shots.ts
-   (they come from the splat and are set with /dev/anchors). */
+   day-to-day about a court lives here. The 3D club is built from MAP_2D below. */
 
 export type Surface = 'glass' | 'clay' | 'solo';
 
@@ -38,7 +37,8 @@ export const SURFACE_LABEL: Record<Surface, { es: string; en: string }> = {
   solo: { es: '1 v 1', en: '1 v 1' },
 };
 
-/** Legacy 0–1 map positions (club satellite plan). Kept for the 2D fallback map. */
+/** Court positions traced from the club's satellite plan, 0–1 across the site.
+    The 3D club (three/club) is built from these, so the world and the booking always agree. */
 export const MAP_2D = {
   courts: [
     { n: 9, x: .343, y: .186, w: .075, h: .175, r: -8 },
@@ -52,5 +52,6 @@ export const MAP_2D = {
     { n: 8, x: .822, y: .494, w: .110, h: .245, r: -6 },
   ],
   restaurant: { x: .368, y: .516, w: .098, h: .226, r: -5 },
+  restroom: { x: .552, y: .755, w: .045, h: .075, r: -4 },
   entrance: { x: .560, y: .280 },
 } as const;

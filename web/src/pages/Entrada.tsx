@@ -22,7 +22,7 @@ export default function Entrada() {
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
   useBackdrop('/photo/entrance-dusk.webp', { dim: 0.5 });
-  useEffect(() => setStop('entrance'), [setStop]); // camera waits at the hallway, ready for the walk-in
+  useEffect(() => setStop('gate'), [setStop]); // camera waits at the gate, ready for the walk-in
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -51,6 +51,7 @@ export default function Entrada() {
             <li key={c.key} className="w-[68vw] shrink-0 snap-start sm:w-[42vw] md:w-auto">
               <DiscoveryCard
                 to={c.to}
+                state={c.key === 'courts' ? { walk: true } : undefined}
                 img={c.img}
                 title={t(`entrada.cards.${c.key}.title`)}
                 desc={t(`entrada.cards.${c.key}.desc`)}
