@@ -9,7 +9,7 @@ const ls = {
   set(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
 
-export type StopId = 'sky' | 'gate' | 'overview' | 'map' | `court-${number}` | 'bolea';
+export type StopId = 'sky' | 'gate' | 'overview' | `court-${number}` | 'bolea';
 export type Tier = 'desktop' | 'mobile' | 'poster';
 
 interface Contact { name: string; phone: string }
@@ -19,20 +19,12 @@ interface State {
   /* world */
   stop: StopId;
   tier: Tier;
-  worldReady: boolean;
+  splatProgress: number;   // 0..1
+  splatReady: boolean;
+  splatFailed: boolean;
   setStop: (s: StopId) => void;
   setTier: (t: Tier) => void;
-  setWorldReady: (b: boolean) => void;
-
-  /* the 3D club, driven by the booking */
-  freeCourts: number[] | null;    // null = no booking context, all courts neutral
-  selectedCourt: number | null;
-  hoverCourt: number | null;
-  showLabels: boolean;
-  pick: { n: number; at: number } | null; // a court clicked in 3D
-  setCourtView: (v: Partial<Pick<State, 'freeCourts' | 'selectedCourt' | 'showLabels'>>) => void;
-  setHoverCourt: (n: number | null) => void;
-  requestPick: (n: number) => void;
+  setSplat: (p: Partial<Pick<State, 'splatProgress' | 'splatReady' | 'splatFailed'>>) => void;
 
   /* visitor */
   visited: boolean;
@@ -52,19 +44,12 @@ interface State {
 export const useStore = create<State>((set) => ({
   stop: 'sky',
   tier: 'desktop',
-  worldReady: false,
+  splatProgress: 0,
+  splatReady: false,
+  splatFailed: false,
   setStop: (stop) => set({ stop }),
   setTier: (tier) => set({ tier }),
-  setWorldReady: (worldReady) => set({ worldReady }),
-
-  freeCourts: null,
-  selectedCourt: null,
-  hoverCourt: null,
-  showLabels: false,
-  pick: null,
-  setCourtView: (v) => set(v),
-  setHoverCourt: (hoverCourt) => set({ hoverCourt }),
-  requestPick: (n) => set({ pick: { n, at: Date.now() } }),
+  setSplat: (p) => set(p),
 
   visited: ls.get('lp.visited', false),
   markVisited: () => { ls.set('lp.visited', true); set({ visited: true }); },

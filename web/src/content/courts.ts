@@ -38,7 +38,7 @@ export const SURFACE_LABEL: Record<Surface, { es: string; en: string }> = {
 };
 
 /** Court positions traced from the club's satellite plan, 0–1 across the site.
-    The 3D club (three/club) is built from these, so the world and the booking always agree. */
+    Used for the 2D club map; the 3D is the Spirula scan (three/shots.ts). */
 export const MAP_2D = {
   courts: [
     { n: 9, x: .343, y: .186, w: .075, h: .175, r: -8 },

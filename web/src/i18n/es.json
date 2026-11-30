@@ -80,9 +80,8 @@
     "done": "Listo",
     "errName": "Escribe tu nombre",
     "errPhone": "Revisa tu WhatsApp (10 dígitos)",
-    "busy": "La {{court}} está ocupada a esa hora. Elige una cancha libre (anillo verde).",
     "freeAt": "Libres a las {{time}}",
-    "tapCourt": "Toca una cancha para elegirla"
+    "videoNote": "Video real de esta zona · el escaneo 3D llega con la próxima captura"
   },
   "done": {
     "title": "¡Listo! Nos vemos en la",
@@ -139,13 +138,6 @@
   "loading3d": "Cargando el club en 3D",
   "sampleData": "Datos de muestra",
   "footer": "Gral. Agustín Sanginés 206, Carlos Pacheco, Ensenada · @padelpalmas · @labolearestaurante",
-  "legend": {
-    "glass": "Cristal",
-    "clay": "Arcilla",
-    "solo": "1 v 1",
-    "free": "Libre",
-    "taken": "Ocupada"
-  },
   "info": {
     "open": "Abierto hoy · {{hours}}",
     "closed": "Cerrado hoy",

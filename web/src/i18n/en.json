@@ -80,9 +80,8 @@
     "done": "Done",
     "errName": "Enter your name",
     "errPhone": "Check your WhatsApp (10 digits)",
-    "busy": "{{court}} is taken at that time. Pick a free court (green ring).",
     "freeAt": "Free at {{time}}",
-    "tapCourt": "Tap a court to pick it"
+    "videoNote": "Real footage of this area · the 3D scan arrives with the next capture"
   },
   "done": {
     "title": "Done! See you on",
@@ -139,13 +138,6 @@
   "loading3d": "Loading the club in 3D",
   "sampleData": "Sample data",
   "footer": "Gral. Agustín Sanginés 206, Carlos Pacheco, Ensenada · @padelpalmas · @labolearestaurante",
-  "legend": {
-    "glass": "Glass",
-    "clay": "Clay",
-    "solo": "1 v 1",
-    "free": "Free",
-    "taken": "Taken"
-  },
   "info": {
     "open": "Open today · {{hours}}",
     "closed": "Closed today",

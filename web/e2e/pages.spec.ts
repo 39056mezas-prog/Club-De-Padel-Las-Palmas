@@ -12,7 +12,7 @@ test('Eventos: featured, quick booking into Reservar, calendar', async ({ page }
 
 test('Shop: filter, open a product, no buy button', async ({ page }) => {
   await page.goto('/shop?tier=poster');
-  await page.getByRole('button', { name: 'Gorras' }).click();
+  await page.getByRole('button', { name: 'Gorras', exact: true }).click();
   await page.getByRole('button', { name: /Gorras P/ }).click();
   const dlg = page.getByRole('dialog');
   await expect(dlg).toBeVisible();

@@ -61,7 +61,7 @@ export function World() {
   const clip = useTransition((s) => s.clip);
   const [mount, setMount] = useState(false);
 
-  // Keep first paint light: the 3D chunk loads once the page is idle.
+  // Keep first paint light: the 3D chunk and the scan load once the page is idle.
   useEffect(() => {
     if (tier === 'poster') return;
     const go = () => setMount(true);
@@ -83,13 +83,28 @@ export function World() {
       <div className={`world transition-[filter] duration-[600ms] ${blur && !src ? 'blur-lg' : ''}`} aria-hidden>
         {mount && tier !== 'poster' && (
           <Suspense fallback={null}>
-            <ClubScene tier={tier} active={active} />
-            <div className="world pointer-events-none" style={{ background: 'radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(7,20,16,.55) 100%)' }} />
+            <div className="world" style={{ filter: 'saturate(.9) brightness(.92) contrast(1.05)' }}>
+              <ClubScene tier={tier} active={active} />
+            </div>
+            {/* dusk grade so the daytime scan sits in the brand's evening palette */}
+            <div className="world pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(64,30,80,.34) 0%, rgba(247,97,20,.05) 40%, rgba(7,20,16,.35) 100%)' }} />
           </Suspense>
         )}
       </div>
       <PhotoLayer />
       <TransitionPlayer />
     </>
+  );
+}
+
+export function SplatLoading() {
+  const { t } = useTranslation();
+  const { splatProgress, splatReady, tier } = useStore();
+  if (splatReady || tier === 'poster') return null;
+  return (
+    <div role="status" className="glass t-label inline-flex w-fit items-center gap-3 rounded-full px-4 py-2">
+      <span className="dot-live size-1.5 rounded-full bg-ball" />
+      {t('loading3d')} · {Math.round(splatProgress * 100)}%
+    </div>
   );
 }

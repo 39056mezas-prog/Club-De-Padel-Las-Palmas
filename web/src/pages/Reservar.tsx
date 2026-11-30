@@ -8,7 +8,8 @@ import { COURTS, SURFACE_LABEL, type Court } from '../content/courts';
 import { CLUB } from '../content/club';
 import { useStore } from '../app/store';
 import { useBackdrop, useTransition } from '../app/backdrop';
-import { COURT_PHOTO } from '../three/shots';
+import { SplatLoading } from '../app/World';
+import { COURT_PHOTO, COURT_STOP, COURT_VIDEO } from '../three/shots';
 import { prefersReducedMotion } from '../ui/motion';
 import { Button } from '../ui/Button';
 import { GlassPanel } from '../ui/GlassPanel';
@@ -36,7 +37,7 @@ export default function Reservar() {
   const { t, i18n } = useTranslation();
   const lang = (i18n.language === 'en' ? 'en' : 'es') as Lang;
   const nav = useNavigate();
-  const { assigned, setAssigned, courtIdx, setCourtIdx, contact, setContact, setConfirmed, setStop, tier, setCourtView, pick } = useStore();
+  const { assigned, setAssigned, courtIdx, setCourtIdx, contact, setContact, setConfirmed, setStop, tier, splatReady } = useStore();
   const loc = useLocation();
   const playClip = useTransition((s) => s.play);
   const [loading, setLoading] = useState(!assigned);
@@ -55,40 +56,35 @@ export default function Reservar() {
   useEffect(() => { if (!assigned) void load(); }, [assigned, load]);
 
   const court: Court | undefined = assigned?.free[courtIdx];
-  const live = tier !== 'poster';
+  const scanned = !!court && !!COURT_STOP[court.n];
+  const live = tier !== 'poster' && splatReady && scanned;
   const [arrived, setArrived] = useState(false);
 
-  // walk-in: the recorded walk from the entrance, then the camera settles on the club and glides to the court
+  // walk-in: the recorded walk from the entrance down the walkway, handing over to the scan
+  // of that same walkway, then the camera moves to the court
   useEffect(() => {
-    const walk = (loc.state as { walk?: boolean } | null)?.walk && live && !prefersReducedMotion();
-    if (!walk) { setArrived(true); return; }
+    const walk = (loc.state as { walk?: boolean } | null)?.walk && tier !== 'poster' && !prefersReducedMotion();
     setStop('gate');
+    if (!walk) { setArrived(true); return; }
     const small = matchMedia('(max-width: 767px)').matches;
     void playClip({ src: small ? '/video/walkin-m.mp4' : '/video/walkin.mp4', poster: '/video/walkin.webp' }).then(() => {
-      setStop('overview');
-      setTimeout(() => setArrived(true), 900);
+      setTimeout(() => setArrived(true), 700);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { if (arrived && court) setStop(`court-${court.n}`); }, [arrived, court, setStop]);
-
-  // the 3D club shows which courts are free at this slot and which one is yours
   useEffect(() => {
-    setCourtView({ freeCourts: assigned ? assigned.free.map((c) => c.n) : null, selectedCourt: court?.n ?? null, showLabels: true });
-  }, [assigned, court, setCourtView]);
-  useEffect(() => () => setCourtView({ freeCourts: null, selectedCourt: null, showLabels: false }), [setCourtView]);
+    if (!arrived || !court) return;
+    const stop = COURT_STOP[court.n];
+    setStop(stop ?? 'overview');
+  }, [arrived, court, setStop]);
 
-  // a court clicked in 3D
-  useEffect(() => {
-    if (!pick || !assigned || Date.now() - pick.at > 1000) return;
-    const i = assigned.free.findIndex((c) => c.n === pick.n);
-    if (i >= 0) { setCourtIdx(i); setMsg(null); }
-    else setMsg(t('court.busy', { court: COURTS.find((c) => c.n === pick.n)?.name[lang] }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pick]);
-
-  useBackdrop(live ? null : court ? COURT_PHOTO[court.n] : '/poster/ch3-walkway.webp', { dim: live ? 0 : 0.3 });
+  // courts outside the scan show the club's own footage of that area; no WebGL → stills
+  const footage = court ? COURT_VIDEO[court.n] : undefined;
+  useBackdrop(
+    live ? null : court ? (footage && tier !== 'poster' ? footage.poster : COURT_PHOTO[court.n]) : '/poster/ch3-walkway.webp',
+    { dim: live ? 0 : 0.3, video: !live && footage && tier !== 'poster' ? footage.video : null },
+  );
 
   const step = useCallback((d: number) => {
     if (!assigned) return;
@@ -136,13 +132,10 @@ export default function Reservar() {
           {assigned && (
             <div className="glass inline-flex w-fit flex-wrap items-center gap-x-4 gap-y-1 rounded-[14px] px-4 py-2.5 text-[12px] max-md:hidden">
               <span className="t-data text-[14px]">{t('court.freeAt', { time: assigned.slot.start })} · {assigned.free.length}</span>
-              {(['glass', 'clay', 'solo'] as const).map((k) => (
-                <span key={k} className="inline-flex items-center gap-1.5 text-[var(--cream-64)]"><i className="size-2.5 rounded-[3px]" style={{ background: k === 'glass' ? 'var(--color-glass-court)' : k === 'clay' ? 'var(--color-clay)' : 'var(--color-solo)' }} />{t(`legend.${k}`)}</span>
-              ))}
-              <span className="inline-flex items-center gap-1.5 text-[var(--cream-64)]"><i className="size-2.5 rounded-full border-2 border-free" />{t('legend.free')}</span>
-              {live && <span className="t-label basis-full text-[10px]">{t('court.tapCourt')}</span>}
+              {!scanned && tier !== 'poster' && <span className="t-label basis-full text-[10px]">{t('court.videoNote')}</span>}
             </div>
           )}
+          <SplatLoading />
           {api.isMock() && <div className="t-label w-fit rounded-full border border-[var(--cream-16)] px-3 py-1.5 text-[10px]">{t('sampleData')}</div>}
         </div>
 

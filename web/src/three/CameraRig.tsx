@@ -9,27 +9,15 @@ const v = new THREE.Vector3();
 /** Portrait screens see less sideways: widen the lens so the court still fits. */
 const fovFor = (fov: number, aspect: number) => (aspect < 1 ? Math.min(fov * (1 + (1 - aspect) * 0.9), 80) : fov);
 
-/** Eased flights between stops; long moves lift over the fences. Reduced motion cuts.
-    The projection is offset so the subject sits clear of the booking card
-    (left of centre on desktop, above it on phones). */
+/** Eased flights between stops in the scan; long moves lift a little. Reduced motion cuts.
+    Drag looks around a little — kept tight because the scan is only sharp near the walk path. */
 export function CameraRig() {
   const stop = useStore((s) => s.stop);
-  const { camera, size } = useThree() as unknown as { camera: THREE.PerspectiveCamera; size: { width: number; height: number } };
+  const camera = useThree((st) => st.camera) as THREE.PerspectiveCamera;
   const fly = useRef<{ from: Shot; to: Shot; t0: number; dur: number; lift: number } | null>(null);
   const cur = useRef<Shot | null>(null);
   const look = useRef(new THREE.Vector3());
   const orbit = useRef({ x: 0, y: 0, tx: 0, ty: 0, drag: false, px: 0, py: 0 });
-
-  // subject framing per stop kind
-  useEffect(() => {
-    const courtish = stop.startsWith('court-') || stop === 'overview' || stop === 'map';
-    const phone = size.width < 768;
-    if (courtish) {
-      if (phone) camera.setViewOffset(size.width, size.height, 0, size.height * 0.16, size.width, size.height);
-      else camera.setViewOffset(size.width, size.height, size.width * 0.16, 0, size.width, size.height);
-    } else camera.clearViewOffset();
-    camera.updateProjectionMatrix();
-  }, [stop, size, camera]);
 
   // drag to look around a little
   useEffect(() => {
@@ -37,8 +25,8 @@ export function CameraRig() {
     const down = (e: PointerEvent) => { if ((e.target as HTMLElement).tagName === 'CANVAS') { o.drag = true; o.px = e.clientX; o.py = e.clientY; } };
     const move = (e: PointerEvent) => {
       if (!o.drag) return;
-      o.tx = THREE.MathUtils.clamp(o.tx - (e.clientX - o.px) * 0.0022, -0.5, 0.5);
-      o.ty = THREE.MathUtils.clamp(o.ty - (e.clientY - o.py) * 0.0016, -0.22, 0.3);
+      o.tx = THREE.MathUtils.clamp(o.tx - (e.clientX - o.px) * 0.0016, -0.16, 0.16);
+      o.ty = THREE.MathUtils.clamp(o.ty - (e.clientY - o.py) * 0.0012, -0.06, 0.08);
       o.px = e.clientX; o.py = e.clientY;
     };
     const up = () => { o.drag = false; };
@@ -57,8 +45,8 @@ export function CameraRig() {
     }
     const from: Shot = { pos: camera.position.toArray() as Shot['pos'], target: look.current.toArray() as Shot['target'], fov: camera.fov };
     const dist = v.fromArray(to.pos).distanceTo(camera.position);
-    const dur = THREE.MathUtils.clamp(0.9 + dist / 60, MOTION.camera.minS, MOTION.camera.maxS);
-    fly.current = { from, to, t0: performance.now(), dur: dur * 1000, lift: dist > 25 ? Math.min(dist * 0.18, 18) : 0 };
+    const dur = THREE.MathUtils.clamp(0.9 + dist / 12, MOTION.camera.minS, MOTION.camera.maxS);
+    fly.current = { from, to, t0: performance.now(), dur: dur * 1000, lift: dist > 8 ? Math.min(dist * 0.2, 4) : 0 };
     cur.current = to;
   }, [stop, camera]);
 
