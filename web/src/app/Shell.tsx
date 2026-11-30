@@ -1,0 +1,23 @@
+import { useEffect } from 'react';
+import { Outlet, useLocation } from 'react-router';
+import { Nav } from '../ui/Nav';
+import { World } from './World';
+import { useStore } from './store';
+import { detectTier } from '../three/quality';
+
+export function Shell() {
+  const setTier = useStore((s) => s.setTier);
+  const loc = useLocation();
+  useEffect(() => setTier(detectTier()), [setTier]);
+  useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
+  return (
+    <>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-cream focus:px-4 focus:py-2 focus:text-ink">Saltar al contenido</a>
+      <World />
+      <Nav />
+      <main id="main" className="relative z-10">
+        <Outlet />
+      </main>
+    </>
+  );
+}

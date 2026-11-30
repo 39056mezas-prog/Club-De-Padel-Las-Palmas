@@ -1,0 +1,139 @@
+{
+  "nav": {
+    "home": "Home",
+    "courts": "Courts",
+    "league": "League",
+    "events": "Events",
+    "shop": "Shop",
+    "restaurant": "Restaurant",
+    "book": "Book",
+    "menu": "Menu",
+    "search": "Search",
+    "close": "Close"
+  },
+  "kicker": "Las Palmas · Padel Club · Ensenada, B.C.",
+  "cielo": {
+    "title": "Somos #MasQuePadel",
+    "cta": "Explore the club",
+    "step": "01 · Sky",
+    "skip": "Skip"
+  },
+  "entrada": {
+    "kicker": "Las Palmas · Padel Club",
+    "title1": "Welcome to",
+    "title2": "Las Palmas.",
+    "sub": "Choose where to start. We'll take you there.",
+    "hint": "Hover or use ← → to explore",
+    "cards": {
+      "courts": {
+        "title": "See courts",
+        "desc": "We find the nearest free court. Book in two taps."
+      },
+      "league": {
+        "title": "League",
+        "desc": "Palmas Padel League 2026: live table and fixtures."
+      },
+      "events": {
+        "title": "Events",
+        "desc": "Americanos, clinics and nights at La Bolea."
+      },
+      "shop": {
+        "title": "Shop",
+        "desc": "Club tees, caps and gear. Buy in store."
+      },
+      "restaurant": {
+        "title": "Restaurant ·\nLa Bolea",
+        "desc": "Kitchen and bar right by the court."
+      }
+    },
+    "bookCourt": "Book a court"
+  },
+  "court": {
+    "assigned": "We picked the nearest free court",
+    "yours": "Your court",
+    "goingTo": "Heading to",
+    "day": "Day",
+    "time": "Time",
+    "price": "Price",
+    "name": "Booked for",
+    "change": "Change",
+    "edit": "Edit",
+    "priceTbd": "Confirmed at the club",
+    "saved": "Details saved from your last booking",
+    "firstTime": "First time? We only ask for your name and WhatsApp, once.",
+    "confirm": "Confirm booking",
+    "holding": "Holding…",
+    "otherCourt": "Another court?",
+    "free": "{{count}} free",
+    "freeOne": "1 free",
+    "ofFree": "{{i}} of {{n}} free",
+    "hint": "← → changes court · the camera takes you",
+    "yourName": "Your name",
+    "yourPhone": "WhatsApp (10 digits)",
+    "taken": "Someone just took that slot. Finding you another.",
+    "none": "No free courts in the next few days. Message us on WhatsApp.",
+    "loading": "Finding the nearest free court…",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "pickDay": "Pick a day",
+    "pickTime": "Pick a time",
+    "done": "Done",
+    "errName": "Enter your name",
+    "errPhone": "Check your WhatsApp (10 digits)"
+  },
+  "done": {
+    "title": "Done! See you on",
+    "code": "Code",
+    "ticket": "Your booking",
+    "s1": "Held",
+    "s2": "The club confirms on WhatsApp",
+    "s3": "Play · arrive 10 min early",
+    "cal": "Add to calendar",
+    "map": "Directions",
+    "team": "Tell my team",
+    "change": "Change or cancel",
+    "meanwhile": "Meanwhile at the club",
+    "events": "See all events",
+    "share": "I booked {{court}} at Las Palmas · {{day}} {{time}}. Game?",
+    "holdNote": "Held for 15 minutes while the club confirms."
+  },
+  "bolea": {
+    "kicker": "Kitchen & bar, courtside",
+    "title": "La Bolea",
+    "sub": "You'll stay longer than you planned. Seafood, tacos, a full bar and the terrace lit until late.",
+    "sample": "Sample menu",
+    "back": "Back to the club"
+  },
+  "league": {
+    "live": "Live",
+    "kicker": "Tournaments · Club league",
+    "tabs": {
+      "table": "Table",
+      "matches": "Matches",
+      "calendar": "Calendar"
+    },
+    "group": "Group A",
+    "pos": "Pos",
+    "team": "Team",
+    "pj": "P",
+    "pg": "W",
+    "pp": "L",
+    "sets": "Sets",
+    "pts": "Pts",
+    "played": "{{a}} of {{b}} matches played",
+    "sample": "Sample data · 22 Nov",
+    "vs": "vs"
+  },
+  "soon": {
+    "kicker": "Coming next",
+    "events": "Events arrives in the next drop: weekly agenda, americanos and the league in the mockup layout.",
+    "shop": "The Shop catalog arrives in the next drop. Meanwhile, visit the store by the entrance.",
+    "back": "Back to the entrance"
+  },
+  "fallback": {
+    "no3d": "Your device shows photos instead of the 3D club. Everything else works the same."
+  },
+  "loading3d": "Loading the club in 3D",
+  "sampleData": "Sample data",
+  "footer": "Gral. Agustín Sanginés 206, Carlos Pacheco, Ensenada · @padelpalmas · @labolearestaurante"
+}

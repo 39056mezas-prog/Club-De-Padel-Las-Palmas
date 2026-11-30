@@ -1,0 +1,22 @@
+{
+  "name": "padel",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "test:db": "bash scripts/test-db.sh",
+    "test:integration": "bun test",
+    "db:checks": "bun scripts/db-checks.ts",
+    "typecheck": "tsc -p .",
+    "simulate": "node scripts/simulate.ts",
+    "functions:sync": "bun scripts/sync-functions.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module"
+}

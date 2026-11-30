@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Applies all migrations to a throwaway local Postgres 16 and runs the asserting database checks.
+# Exits non-zero if any check fails.
+# Usage: PGBIN=/usr/lib/postgresql/16/bin ./scripts/test-db.sh
+# Against local Supabase instead: `supabase db reset` then
+#   psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/tests/10_invariants.sql
+set -euo pipefail
+PGBIN=${PGBIN:-/usr/lib/postgresql/16/bin}
+DIR=$(mktemp -d)
+PORT=${PORT:-5544}
+cd "$(dirname "$0")/.."
+"$PGBIN/initdb" -D "$DIR/data" -U postgres -A trust >/dev/null
+"$PGBIN/pg_ctl" -D "$DIR/data" -o "-k $DIR -p $PORT -c listen_addresses=''" -l "$DIR/pg.log" start >/dev/null
+trap '"$PGBIN/pg_ctl" -D "$DIR/data" stop >/dev/null; rm -rf "$DIR"' EXIT
+psql -h "$DIR" -p "$PORT" -U postgres -qc "create database padel"
+psql -h "$DIR" -p "$PORT" -U postgres -d padel -v ON_ERROR_STOP=1 -q \
+  -f supabase/tests/00_supabase_stub.sql $(ls supabase/migrations/*.sql | sed 's/^/-f /')
+echo "Migrations applied."
+psql -h "$DIR" -p "$PORT" -U postgres -d padel -v ON_ERROR_STOP=1 -f supabase/tests/10_invariants.sql 2>&1 | sed -n 's/^psql:[^:]*:[0-9]*: NOTICE:  //p; /FAIL\|ERROR\|ALL DATABASE/p'
+test "${PIPESTATUS[0]}" -eq 0

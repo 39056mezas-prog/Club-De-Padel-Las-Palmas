@@ -1,0 +1,34 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createBrowserRouter, RouterProvider } from 'react-router';
+import './styles.css';
+import './i18n';
+import { Shell } from './app/Shell';
+import Cielo from './pages/Cielo';
+import Entrada from './pages/Entrada';
+import Reservar from './pages/Reservar';
+import Confirmada from './pages/Confirmada';
+import Bolea from './pages/Bolea';
+import Liga from './pages/Liga';
+import Soon from './pages/Soon';
+
+const router = createBrowserRouter([
+  {
+    element: <Shell />,
+    children: [
+      { path: '/', element: <Cielo /> },
+      { path: '/club', element: <Entrada /> },
+      { path: '/reservar', element: <Reservar /> },
+      { path: '/reservar/confirmada', element: <Confirmada /> },
+      { path: '/restaurante', element: <Bolea /> },
+      { path: '/torneos', element: <Liga /> },
+      { path: '/eventos', element: <Soon which="events" /> },
+      { path: '/shop', element: <Soon which="shop" /> },
+      { path: '*', element: <Entrada /> },
+    ],
+  },
+]);
+
+createRoot(document.getElementById('root')!).render(<StrictMode><RouterProvider router={router} /></StrictMode>);
+
+if (import.meta.env.DEV) void import('./app/store').then(({ useStore }) => { (window as unknown as { __lp: unknown }).__lp = useStore; });

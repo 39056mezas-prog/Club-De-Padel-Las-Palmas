@@ -1,0 +1,18 @@
+node_modules/
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+supabase/functions/_shared/
+*.log
+*.log.err
+# web app
+web/dist/
+web/test-results/
+web/playwright-report/
+# raw Spirula captures and training runs never go in git
+capture/raw/
+capture/runs/
+*.ply
+!web/public/3d/*.ply

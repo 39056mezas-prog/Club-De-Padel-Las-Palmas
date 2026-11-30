@@ -1,0 +1,139 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "courts": "Canchas",
+    "league": "Torneos",
+    "events": "Eventos",
+    "shop": "Shop",
+    "restaurant": "Restaurante",
+    "book": "Reservar",
+    "menu": "Menú",
+    "search": "Buscar",
+    "close": "Cerrar"
+  },
+  "kicker": "Las Palmas · Club de Pádel · Ensenada, B.C.",
+  "cielo": {
+    "title": "Somos #MasQuePadel",
+    "cta": "Explorar club",
+    "step": "01 · Cielo",
+    "skip": "Saltar"
+  },
+  "entrada": {
+    "kicker": "Las Palmas · Club de Pádel",
+    "title1": "Bienvenido a",
+    "title2": "Las Palmas.",
+    "sub": "Elige por dónde empezar. Te llevamos ahí.",
+    "hint": "Pasa el cursor o usa ← → para explorar",
+    "cards": {
+      "courts": {
+        "title": "Ver canchas",
+        "desc": "Te damos la cancha libre más próxima. Reservas en dos toques."
+      },
+      "league": {
+        "title": "Torneos",
+        "desc": "Palmas Padel League 2026: tabla y encuentros en vivo."
+      },
+      "events": {
+        "title": "Eventos",
+        "desc": "Americanos, clínicas y noches en La Bolea."
+      },
+      "shop": {
+        "title": "Shop",
+        "desc": "Playeras, gorras y accesorios del club. Compra en tienda."
+      },
+      "restaurant": {
+        "title": "Restaurante ·\nLa Bolea",
+        "desc": "Cocina y barra junto a la cancha."
+      }
+    },
+    "bookCourt": "Reservar cancha"
+  },
+  "court": {
+    "assigned": "Te asignamos la más próxima disponible",
+    "yours": "Tu cancha",
+    "goingTo": "Vamos a",
+    "day": "Día",
+    "time": "Hora",
+    "price": "Precio",
+    "name": "A nombre de",
+    "change": "Cambiar",
+    "edit": "Editar",
+    "priceTbd": "Se confirma en el club",
+    "saved": "Datos guardados de tu última reserva",
+    "firstTime": "¿Primera vez? Solo te pedimos nombre y WhatsApp, una vez.",
+    "confirm": "Confirmar reserva",
+    "holding": "Apartando…",
+    "otherCourt": "¿Otra cancha?",
+    "free": "{{count}} libres",
+    "freeOne": "1 libre",
+    "ofFree": "{{i}} de {{n}} libres",
+    "hint": "← → cambia de cancha · la cámara te lleva",
+    "yourName": "Tu nombre",
+    "yourPhone": "WhatsApp (10 dígitos)",
+    "taken": "Alguien acaba de apartar ese horario. Te buscamos otro.",
+    "none": "No hay canchas libres en los próximos días. Escríbenos por WhatsApp.",
+    "loading": "Buscando la cancha libre más próxima…",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "pickDay": "Elige el día",
+    "pickTime": "Elige la hora",
+    "done": "Listo",
+    "errName": "Escribe tu nombre",
+    "errPhone": "Revisa tu WhatsApp (10 dígitos)"
+  },
+  "done": {
+    "title": "¡Listo! Nos vemos en la",
+    "code": "Código",
+    "ticket": "Tu reserva",
+    "s1": "Apartada",
+    "s2": "El club confirma por WhatsApp",
+    "s3": "A jugar · llega 10 min antes",
+    "cal": "Agregar al calendario",
+    "map": "Cómo llegar",
+    "team": "Avisar a mi equipo",
+    "change": "Cambiar o cancelar",
+    "meanwhile": "Mientras tanto en el club",
+    "events": "Ver todos los eventos",
+    "share": "Reservé la {{court}} en Las Palmas · {{day}} {{time}}. ¿Jugamos?",
+    "holdNote": "Apartada por 15 minutos mientras el club confirma."
+  },
+  "bolea": {
+    "kicker": "Cocina & bar, junto a la cancha",
+    "title": "La Bolea",
+    "sub": "Se queda uno más de lo que planeaba. Mariscos, tacos, barra completa y la terraza encendida hasta tarde.",
+    "sample": "Menú de muestra",
+    "back": "Volver al club"
+  },
+  "league": {
+    "live": "En curso",
+    "kicker": "Torneos · Liga del club",
+    "tabs": {
+      "table": "Tabla",
+      "matches": "Encuentros",
+      "calendar": "Calendario"
+    },
+    "group": "Grupo A",
+    "pos": "Pos",
+    "team": "Equipo",
+    "pj": "PJ",
+    "pg": "PG",
+    "pp": "PP",
+    "sets": "Sets",
+    "pts": "Pts",
+    "played": "{{a}} de {{b}} partidos jugados",
+    "sample": "Datos de muestra · 22 nov",
+    "vs": "vs"
+  },
+  "soon": {
+    "kicker": "Próximamente",
+    "events": "Eventos llega en la siguiente entrega: agenda semanal, americanos y liga en el layout de la mockup.",
+    "shop": "El catálogo del Shop llega en la siguiente entrega. Mientras, pásate a la tienda junto a la entrada.",
+    "back": "Volver a la entrada"
+  },
+  "fallback": {
+    "no3d": "Tu dispositivo muestra fotos en lugar del club en 3D. Todo lo demás funciona igual."
+  },
+  "loading3d": "Cargando el club en 3D",
+  "sampleData": "Datos de muestra",
+  "footer": "Gral. Agustín Sanginés 206, Carlos Pacheco, Ensenada · @padelpalmas · @labolearestaurante"
+}
