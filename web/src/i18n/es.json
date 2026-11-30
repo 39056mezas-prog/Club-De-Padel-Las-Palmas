@@ -15,8 +15,7 @@
   "cielo": {
     "title": "Somos #MasQuePadel",
     "cta": "Explorar club",
-    "step": "01 · Cielo",
-    "skip": "Saltar"
+    "step": "01 · Cielo"
   },
   "entrada": {
     "kicker": "Las Palmas · Club de Pádel",
@@ -97,7 +96,9 @@
     "meanwhile": "Mientras tanto en el club",
     "events": "Ver todos los eventos",
     "share": "Reservé la {{court}} en Las Palmas · {{day}} {{time}}. ¿Jugamos?",
-    "holdNote": "Apartada por 15 minutos mientras el club confirma."
+    "holdNote": "Apartada por 15 minutos mientras el club confirma.",
+    "upcoming": "Próximos eventos",
+    "tonight": "Después del partido"
   },
   "bolea": {
     "kicker": "Cocina & bar, junto a la cancha",
@@ -270,9 +271,62 @@
     "upcoming": "Próximos encuentros",
     "seeAll": "Ver todos",
     "court": "Cancha {{n}}",
-    "note": "Posiciones y estadísticas completas desde Supabase · Actualiza en vivo"
+    "note": "Posiciones y estadísticas completas desde Supabase · Actualiza en vivo",
+    "roundStatus": {
+      "completed": "Jugada",
+      "in_progress": "En curso",
+      "published": "Programada"
+    },
+    "ties": "{{n}} encuentros"
   },
   "foot": {
     "rights": "© Las Palmas Club de Pádel"
+  },
+  "meta": {
+    "home": {
+      "title": "Las Palmas Club de Pádel · Ensenada",
+      "desc": "Somos #MasQuePadel. Nueve canchas entre palmeras en Carlos Pacheco, Ensenada. Reserva en dos toques, sigue la liga y quédate en La Bolea."
+    },
+    "club": {
+      "title": "Bienvenido a Las Palmas · Club de Pádel",
+      "desc": "Canchas, torneos, eventos, shop y La Bolea. Elige por dónde empezar."
+    },
+    "book": {
+      "title": "Reservar cancha · Las Palmas Club de Pádel",
+      "desc": "Te damos la cancha libre más próxima. Confirma con tu nombre y WhatsApp."
+    },
+    "done": {
+      "title": "Reserva apartada · Las Palmas",
+      "desc": "Tu cancha está apartada. El club confirma por WhatsApp."
+    },
+    "events": {
+      "title": "Eventos · Las Palmas Club de Pádel",
+      "desc": "Liga, americanos, torneos, clínicas y noches en La Bolea. Agenda semanal e inscripciones."
+    },
+    "league": {
+      "title": "Palmas Padel League 2026 · Tabla y encuentros",
+      "desc": "Tabla del Grupo A, encuentros y calendario de la liga del club, en vivo."
+    },
+    "shop": {
+      "title": "Shop · Las Palmas Club de Pádel",
+      "desc": "Playeras, sudaderas, gorras y paleteros del club. Mira el catálogo y compra en la tienda junto a la entrada."
+    },
+    "bolea": {
+      "title": "La Bolea · Cocina y bar junto a la cancha",
+      "desc": "Mariscos, tacos, barra completa y la terraza encendida hasta tarde, en Las Palmas Club de Pádel."
+    }
+  },
+  "search": {
+    "title": "Buscar",
+    "placeholder": "Busca canchas, eventos, productos, menú…",
+    "empty": "Sin resultados para “{{q}}”.",
+    "hint": "Atajo: / o ⌘K",
+    "groups": {
+      "pages": "Páginas",
+      "courts": "Canchas",
+      "events": "Eventos",
+      "products": "Shop",
+      "menu": "La Bolea"
+    }
   }
 }

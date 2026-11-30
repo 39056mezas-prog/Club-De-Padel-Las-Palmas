@@ -26,3 +26,18 @@ test('English toggle switches the copy', async ({ page, isMobile }) => {
   await page.getByRole('button', { name: 'en', exact: true }).click();
   await expect(page.getByText('Welcome to')).toBeVisible();
 });
+
+test('Search: opens from the nav, Enter goes to the result', async ({ page }) => {
+  await page.goto('/club?tier=poster');
+  await page.getByRole('button', { name: 'Buscar' }).click();
+  await page.getByRole('textbox', { name: 'Buscar' }).fill('gorras');
+  await expect(page.getByRole('option').first()).toContainText('Gorras P');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/shop$/);
+});
+
+test('Liga: calendar tab lists the jornadas', async ({ page }) => {
+  await page.goto('/torneos?tier=poster');
+  await page.getByRole('tab', { name: 'Calendario' }).click();
+  await expect(page.getByText('Jornada 5')).toBeVisible();
+});

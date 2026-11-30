@@ -345,3 +345,12 @@ begin
   return club;
 end $$;
 revoke all on function public.seed_las_palmas(uuid) from public, anon, authenticated;
+
+-- ---------- Live league page ----------
+-- /torneos refreshes when results or standings change (Supabase Realtime; RLS still applies).
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    alter publication supabase_realtime add table public.standings_snapshots, public.matches;
+  end if;
+end $$;

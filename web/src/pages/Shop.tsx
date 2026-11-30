@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMeta } from '../lib/seo';
 import * as api from '../lib/api';
 import type { Product, ProductCategory } from '../content/products';
 import { CLUB } from '../content/club';
@@ -18,6 +19,7 @@ const CATS: (ProductCategory | 'todo')[] = ['todo', 'playeras', 'sudaderas', 'go
 
 /** Shop: a catalog, not a store. Browse here, buy in person by the entrance. No cart, no checkout. */
 export default function Shop() {
+  useMeta('shop');
   const { t, i18n } = useTranslation();
   const lang = (i18n.language === 'en' ? 'en' : 'es') as Lang;
   const setStop = useStore((s) => s.setStop);

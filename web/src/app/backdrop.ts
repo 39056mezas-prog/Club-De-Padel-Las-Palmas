@@ -12,12 +12,23 @@ export function useBackdrop(src: string | null, opts: { blur?: boolean; dim?: nu
   useEffect(() => { set({ src, blur, dim, pan, video }); }, [src, blur, dim, pan, video, set]);
 }
 
-/* Full-screen clip between stops (the walk-in). Plays over the canvas, which is already
-   rendering the destination; on the last frame it fades out to the live 3D. */
-interface Transition { clip: { src: string; poster: string } | null; play: (c: { src: string; poster: string }) => Promise<void>; end: () => void; resolve: (() => void) | null }
+/* A clip between stops (the walk-in, ~2.5 s). It is a transition, not a screen: it plays full screen
+   over the canvas, which is already rendering the destination pose, and on its last frame
+   crossfades (~150 ms) to the live scan. Tap or Esc cuts straight to the end. */
+export interface Clip { sources: { src: string; type: string }[]; poster: string }
+interface Transition { clip: Clip | null; play: (c: Clip) => Promise<void>; end: () => void; resolve: (() => void) | null }
 export const useTransition = create<Transition>((set, get) => ({
   clip: null,
   resolve: null,
   play: (clip) => new Promise<void>((resolve) => set({ clip, resolve })),
   end: () => { get().resolve?.(); set({ clip: null, resolve: null }); },
 }));
+
+/** The walk-in and its reversed copy (Back), sized for the screen. */
+export function walkClip(dir: 'in' | 'back' = 'in'): Clip {
+  const small = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 767px)').matches;
+  const base = `/video/walkin${small ? '-m' : ''}`;
+  return dir === 'in'
+    ? { sources: [{ src: `${base}.webm`, type: 'video/webm' }, { src: `${base}.mp4`, type: 'video/mp4' }], poster: '/video/walkin.webp' }
+    : { sources: [{ src: `${base}-back.mp4`, type: 'video/mp4' }], poster: '/video/walkin-end.webp' };
+}

@@ -29,6 +29,8 @@ interface State {
   /* visitor */
   visited: boolean;
   markVisited: () => void;
+  walkedIn: boolean;           // came to the court through the walk-in (Back plays it reversed)
+  setWalkedIn: (b: boolean) => void;
   contact: Contact;
   setContact: (c: Contact) => void;
 
@@ -53,6 +55,8 @@ export const useStore = create<State>((set) => ({
 
   visited: ls.get('lp.visited', false),
   markVisited: () => { ls.set('lp.visited', true); set({ visited: true }); },
+  walkedIn: false,
+  setWalkedIn: (walkedIn) => set({ walkedIn }),
   contact: ls.get<Contact>('lp.contact', { name: '', phone: '' }),
   setContact: (contact) => { ls.set('lp.contact', contact); set({ contact }); },
 

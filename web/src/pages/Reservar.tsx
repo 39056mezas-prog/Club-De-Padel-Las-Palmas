@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useMeta } from '../lib/seo';
 import * as api from '../lib/api';
 import { dayISO, freeCourtsAt, type Slot } from '../lib/slots';
 import { SlotTakenError, type TakenRange } from '../lib/types';
 import { COURTS, SURFACE_LABEL, type Court } from '../content/courts';
 import { CLUB } from '../content/club';
 import { useStore } from '../app/store';
-import { useBackdrop, useTransition } from '../app/backdrop';
+import { useBackdrop, useTransition, walkClip } from '../app/backdrop';
 import { SplatLoading } from '../app/World';
 import { COURT_PHOTO, COURT_STOP, COURT_VIDEO } from '../three/shots';
 import { prefersReducedMotion } from '../ui/motion';
@@ -34,10 +35,11 @@ const LinkBtn = (p: React.ComponentProps<'button'>) => <button {...p} className=
 
 /** 03 · Tu cancha + 04 · ‹ › selector */
 export default function Reservar() {
+  useMeta('book');
   const { t, i18n } = useTranslation();
   const lang = (i18n.language === 'en' ? 'en' : 'es') as Lang;
   const nav = useNavigate();
-  const { assigned, setAssigned, courtIdx, setCourtIdx, contact, setContact, setConfirmed, setStop, tier, splatReady } = useStore();
+  const { assigned, setAssigned, courtIdx, setCourtIdx, contact, setContact, setConfirmed, setStop, tier, splatReady, setWalkedIn } = useStore();
   const loc = useLocation();
   const playClip = useTransition((s) => s.play);
   const [loading, setLoading] = useState(!assigned);
@@ -60,16 +62,14 @@ export default function Reservar() {
   const live = tier !== 'poster' && splatReady && scanned;
   const [arrived, setArrived] = useState(false);
 
-  // walk-in: the recorded walk from the entrance down the walkway, handing over to the scan
-  // of that same walkway, then the camera moves to the court
+  // walk-in (~2.5 s, plan § hand-off): the recorded walk past the shop and down the hallway plays over
+  // the canvas, which already holds the scan at the matching pose; then the camera moves to the court
   useEffect(() => {
     const walk = (loc.state as { walk?: boolean } | null)?.walk && tier !== 'poster' && !prefersReducedMotion();
     setStop('gate');
     if (!walk) { setArrived(true); return; }
-    const small = matchMedia('(max-width: 767px)').matches;
-    void playClip({ src: small ? '/video/walkin-m.mp4' : '/video/walkin.mp4', poster: '/video/walkin.webp' }).then(() => {
-      setTimeout(() => setArrived(true), 700);
-    });
+    setWalkedIn(true);
+    void playClip(walkClip('in')).then(() => setArrived(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -126,7 +126,7 @@ export default function Reservar() {
       <div aria-hidden className="pointer-events-none fixed inset-0 bg-gradient-to-r from-ink/35 via-transparent to-ink/45" />
       <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/70 to-transparent" />
 
-      <div className="relative mx-auto flex min-h-[calc(100dvh-8rem)] max-w-[1400px] flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <div className="relative mx-auto flex min-h-[calc(100dvh-8rem)] max-w-[1280px] flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="flex flex-col gap-3">
           <div className="glass t-label inline-flex w-fit items-center gap-2.5 rounded-full px-4 py-2 max-md:text-[10px] max-md:tracking-[.14em]"><LiveDot />{t('court.assigned')}</div>
           {assigned && (

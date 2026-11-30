@@ -35,22 +35,37 @@ function PhotoLayer() {
   );
 }
 
-/** The walk-in: full-screen clip with Saltar; fades to the live 3D on its last frame. */
+/* One grade for the scan and the clips, so colours match at the hand-off. */
+const GRADE_FILTER = 'saturate(.9) brightness(.92) contrast(1.05)';
+const GRADE_OVERLAY = 'linear-gradient(180deg, rgba(64,30,80,.34) 0%, rgba(247,97,20,.05) 40%, rgba(7,20,16,.35) 100%)';
+
+/** The walk-in: a ~2.5 s clip, no UI. Crossfades to the live scan on its last frame. */
 function TransitionPlayer() {
-  const { t } = useTranslation();
   const { clip, end } = useTransition();
   const [fading, setFading] = useState(false);
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => { setFading(false); }, [clip]);
+  const done = useRef(false);
+  useEffect(() => { setFading(false); done.current = false; }, [clip]);
+  useEffect(() => {
+    if (!clip) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') finish(); };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  });
   if (!clip) return null;
-  const finish = () => { if (fading) return; setFading(true); setTimeout(end, 400); };
+  function finish() {
+    if (done.current) return;
+    done.current = true;
+    setFading(true);
+    setTimeout(end, 150);
+  }
   return (
-    <div className={`fixed inset-0 z-30 bg-ink transition-opacity duration-[400ms] ${fading ? 'opacity-0' : 'opacity-100'}`}>
-      <video ref={ref} src={clip.src} poster={clip.poster} autoPlay muted playsInline onEnded={finish} onError={finish}
-        onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration && v.duration - v.currentTime < 0.35) finish(); }}
-        className="size-full object-cover" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-ink/30" />
-      <button onClick={finish} className="glass t-label absolute bottom-8 right-[var(--gutter)] rounded-full px-5 py-3 !text-cream hover:bg-white/10">{t('cielo.skip')} →</button>
+    <div aria-hidden onClick={finish} className={`fixed inset-0 z-30 cursor-pointer bg-ink transition-opacity duration-150 ease-linear ${fading ? 'opacity-0' : 'opacity-100'}`}>
+      <video poster={clip.poster} autoPlay muted playsInline preload="auto" onEnded={finish} onError={finish}
+        onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration && v.duration - v.currentTime < 0.15) finish(); }}
+        className="size-full object-cover" style={{ filter: GRADE_FILTER }}>
+        {clip.sources.map((s) => <source key={s.src} src={s.src} type={s.type} />)}
+      </video>
+      <div className="pointer-events-none absolute inset-0" style={{ background: GRADE_OVERLAY }} />
     </div>
   );
 }
@@ -83,11 +98,11 @@ export function World() {
       <div className={`world transition-[filter] duration-[600ms] ${blur && !src ? 'blur-lg' : ''}`} aria-hidden>
         {mount && tier !== 'poster' && (
           <Suspense fallback={null}>
-            <div className="world" style={{ filter: 'saturate(.9) brightness(.92) contrast(1.05)' }}>
+            <div className="world" style={{ filter: GRADE_FILTER }}>
               <ClubScene tier={tier} active={active} />
             </div>
             {/* dusk grade so the daytime scan sits in the brand's evening palette */}
-            <div className="world pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(64,30,80,.34) 0%, rgba(247,97,20,.05) 40%, rgba(7,20,16,.35) 100%)' }} />
+            <div className="world pointer-events-none" style={{ background: GRADE_OVERLAY }} />
           </Suspense>
         )}
       </div>

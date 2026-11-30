@@ -1,6 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import * as api from '../lib/api';
+import type { ClubEvent } from '../content/events';
 import { Link, Navigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useMeta } from '../lib/seo';
 import { useStore } from '../app/store';
 import { useBackdrop } from '../app/backdrop';
 import { COURT_PHOTO, COURT_STOP } from '../three/shots';
@@ -20,6 +23,7 @@ const Action = ({ href, onClick, children, download }: { href?: string; onClick?
 
 /** Reserva confirmada — the same court, blurred behind a ticket. */
 export default function Confirmada() {
+  useMeta('done');
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'es';
   const { confirmed, setStop, tier, splatReady } = useStore();
@@ -27,7 +31,12 @@ export default function Confirmada() {
   const live = !!stop && tier !== 'poster' && splatReady;
   useBackdrop(confirmed && !live ? COURT_PHOTO[confirmed.court.n] : null, { blur: true, dim: 0.45 });
   useEffect(() => { if (stop) setStop(stop); }, [stop, setStop]);
+  const [upcoming, setUpcoming] = useState<ClubEvent[]>([]);
+  useEffect(() => { void api.events().then((e) => setUpcoming(e.filter((x) => Date.parse(x.starts_at) > Date.now()).sort((a, b) => a.starts_at.localeCompare(b.starts_at)))); }, []);
   if (!confirmed) return <Navigate to="/reservar" replace />;
+  const sameDay = upcoming.find((e) => e.type === 'social' && e.starts_at.slice(0, 10) === confirmed.slot.startISO.slice(0, 10));
+  const pick = sameDay ?? upcoming.find((e) => e.type === 'social') ?? upcoming[0];
+  const loc = lang === 'en' ? 'en-US' : 'es-MX';
 
   const { booking, court, slot } = confirmed;
   const day = dayLabel(slot.day, lang, t);
@@ -80,16 +89,29 @@ export default function Confirmada() {
 
           <GlassPanel className="overflow-hidden [animation-delay:160ms]">
             <p className="t-label px-5 pt-5">{t('done.meanwhile')}</p>
-            <Link to="/restaurante" className="group mt-3 block">
+            <Link to={pick?.type === 'social' ? '/restaurante' : '/eventos'} className="group mt-3 block">
               <div className="relative aspect-[16/8] overflow-hidden">
-                <img src="/photo/sharing.webp" alt="" className="size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
+                <img src={pick?.poster ?? '/photo/sharing.webp'} alt="" className="size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 to-transparent" />
                 <div className="absolute bottom-0 p-5">
-                  <Badge t="type">Social</Badge>
-                  <p className="t-data mt-2 text-[26px] font-semibold leading-none">Noche en La Bolea</p>
+                  <Badge t="type">{t('done.tonight')}</Badge>
+                  <p className="t-data mt-2 text-[26px] font-semibold leading-none">{pick?.title ?? 'Noche en La Bolea'}</p>
+                  {pick && <p className="t-data mt-1 text-[14px] text-[var(--cream-64)]">{new Date(pick.starts_at).toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>}
                 </div>
               </div>
             </Link>
+            <p className="t-label px-5 pt-4">{t('done.upcoming')}</p>
+            <ul className="no-scrollbar flex gap-3 overflow-x-auto px-5 pb-1 pt-3">
+              {upcoming.filter((e) => e.id !== pick?.id).slice(0, 4).map((e) => (
+                <li key={e.id} className="w-[150px] shrink-0">
+                  <Link to="/eventos" className="block">
+                    <img src={e.poster} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-[12px] border border-[var(--cream-16)] object-cover" />
+                    <p className="mt-1.5 truncate text-[13px] font-medium">{e.title}</p>
+                    <p className="t-data text-[12px] text-[var(--cream-64)]">{new Date(e.starts_at).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' })}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <Link to="/eventos" className="flex items-center justify-between px-5 py-4 text-[14px] hover:bg-white/5">{t('done.events')}<Arrow /></Link>
           </GlassPanel>
         </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ButtonLink } from './Button';
+import { Search } from './Search';
 
 const LINKS = [
   { to: '/', key: 'home', end: true },
@@ -32,18 +33,27 @@ function LangToggle() {
 export function Nav() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
   const loc = useLocation();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement).closest('input,textarea,select,[contenteditable]');
+      if ((e.key === '/' && !typing) || (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); setSearching(true); }
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, []);
   useEffect(() => setOpen(false), [loc.pathname]);
   const isCourts = (p: string) => p.startsWith('/reservar');
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-[max(12px,calc(var(--gutter)/2))] pt-3 md:pt-4">
-      <nav aria-label="Principal" className="glass pointer-events-auto mx-auto flex h-14 max-w-[1400px] items-center gap-3 rounded-full pl-4 pr-2 md:h-[60px] md:pl-5">
+      <nav aria-label="Principal" className="glass pointer-events-auto mx-auto flex h-14 max-w-[1280px] items-center gap-3 rounded-full pl-4 pr-2 md:h-[60px] md:pl-5">
         <NavLink to="/" aria-label="Las Palmas Club de Pádel, inicio" className="mr-auto flex items-center">
           <img src="/img/logo-lockup.webp" alt="Las Palmas Club de Pádel" width="118" height="36" className="h-8 w-auto md:h-9" />
         </NavLink>
 
-        <button aria-label={t('nav.search')} className="hidden size-9 place-items-center rounded-full text-[var(--cream-64)] hover:text-cream lg:grid">
+        <button aria-label={t('nav.search')} onClick={() => setSearching(true)} className="grid size-9 place-items-center rounded-full text-[var(--cream-64)] hover:text-cream">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden><circle cx="7" cy="7" r="5.2" stroke="currentColor" strokeWidth="1.5" /><path d="m11 11 3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
         </button>
 
@@ -77,8 +87,9 @@ export function Nav() {
         </button>
       </nav>
 
+      <Search open={searching} onClose={() => setSearching(false)} />
       {open && (
-        <div id="mobile-menu" className="glass glass-strong anim-rise pointer-events-auto mx-auto mt-2 max-w-[1400px] rounded-[24px] p-3 lg:hidden">
+        <div id="mobile-menu" className="glass glass-strong anim-rise pointer-events-auto mx-auto mt-2 max-w-[1280px] rounded-[24px] p-3 lg:hidden">
           <ul className="grid">
             {LINKS.map((l) => (
               <li key={l.to}>

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMeta } from '../lib/seo';
 import { MENU } from '../content/menu';
 import { CLUB } from '../content/club';
 import { useBackdrop } from '../app/backdrop';
@@ -10,6 +11,7 @@ import { Footer } from '../ui/Footer';
 import { BottomBar } from '../ui/BottomBar';
 
 export default function Bolea() {
+  useMeta('bolea');
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'es';
   const setStop = useStore((s) => s.setStop);
@@ -18,14 +20,14 @@ export default function Bolea() {
   return (
     <>
     <section className="relative min-h-dvh px-[var(--gutter)] pb-16 pt-28">
-      <div className="relative mx-auto grid max-w-[1400px] items-start gap-6 lg:grid-cols-[440px_1fr]">
+      <div className="relative mx-auto grid max-w-[1280px] items-start gap-6 lg:grid-cols-[440px_1fr]">
         <GlassPanel strong className="p-7 md:p-8 lg:sticky lg:top-28">
           <p className="t-label">{t('bolea.kicker')}</p>
           <h1 className="t-h1 mt-3">{t('bolea.title')}</h1>
           <p className="mt-3 text-[var(--cream-64)]">{t('bolea.sub')}</p>
           {MENU.sections.map((s) => (
             <div key={s.title.es} className="mt-6">
-              <p className="t-label !text-ball/90">{s.title[lang]}</p>
+              <p className="t-label !text-cream">{s.title[lang]}</p>
               <ul className="mt-2">
                 {s.items.map((it) => (
                   <li key={it.name.es} className="flex items-baseline justify-between gap-4 border-b border-[var(--cream-16)] py-2.5 text-[15px]">

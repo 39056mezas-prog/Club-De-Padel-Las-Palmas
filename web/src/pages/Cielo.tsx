@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useMeta } from '../lib/seo';
 import { Button } from '../ui/Button';
 import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
@@ -8,6 +9,7 @@ import { prefersReducedMotion } from '../ui/motion';
 
 /** 01 · Cielo — the sky over Carlos Pacheco, one button. Poster until drone loop D1 arrives. */
 export default function Cielo() {
+  useMeta('home');
   const { t } = useTranslation();
   const nav = useNavigate();
   const { visited, markVisited, setStop } = useStore();

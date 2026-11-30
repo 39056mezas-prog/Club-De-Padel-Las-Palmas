@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMeta } from '../lib/seo';
 import * as api from '../lib/api';
+import { subscribeLeague } from '../lib/realtime';
 import type { Match, Round, Standing, Team, Tournament } from '../lib/types';
 import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
@@ -12,10 +14,12 @@ import { BottomBar } from '../ui/BottomBar';
 import { courtById } from '../content/courts';
 
 export default function Liga() {
+  useMeta('league');
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en-US' : 'es-MX';
   const setStop = useStore((s) => s.setStop);
-  const [tab, setTab] = useState<'table' | 'matches'>('table');
+  const [tab, setTab] = useState<'table' | 'matches' | 'calendar'>('table');
+  const [tick, setTick] = useState(0);
   const [d, setD] = useState<{ t: Tournament; s: Standing[]; m: Match[]; r: Round[]; teams: Team[] } | null>(null);
   useBackdrop('/photo/night-match.webp', { dim: 0.72, blur: true });
   useEffect(() => setStop('overview'), [setStop]);
@@ -27,7 +31,8 @@ export default function Liga() {
       if (alive) setD({ t: tt, s, m, r, teams });
     })().catch((e) => console.error('liga', e));
     return () => { alive = false; };
-  }, []);
+  }, [tick]);
+  useEffect(() => subscribeLeague('palmasleague', () => setTick((x) => x + 1)), []);
   const name = (id: string) => d?.teams.find((x) => x.id === id)?.name ?? id;
 
   return (
@@ -39,7 +44,7 @@ export default function Liga() {
         {d && <p className="mt-3 text-[var(--cream-64)]">{t('league.group')} · 8 · {t('league.played', { a: d.t.matches_played, b: d.t.matches_total })}</p>}
 
         <div className="mt-8 flex gap-1 border-b border-[var(--cream-16)]" role="tablist">
-          {(['table', 'matches'] as const).map((k) => (
+          {(['table', 'matches', 'calendar'] as const).map((k) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
               className={`relative h-11 px-4 text-[15px] ${tab === k ? 'text-cream after:absolute after:inset-x-3 after:-bottom-px after:h-[2px] after:bg-ball' : 'text-[var(--cream-64)] hover:text-cream'}`}>{t(`league.tabs.${k}`)}</button>
           ))}
@@ -67,6 +72,25 @@ export default function Liga() {
                   ))}
                 </tbody>
               </table>
+            )}
+            {d && tab === 'calendar' && (
+              <ol className="relative ml-3 border-l border-[var(--cream-16)] py-2">
+                {d.r.map((rd) => {
+                  const when = new Date(rd.starts_at);
+                  const live = rd.status === 'in_progress';
+                  return (
+                    <li key={rd.id} className="relative py-3 pl-6">
+                      <span className={`absolute -left-[5px] top-[22px] size-2.5 rounded-full ${live ? 'bg-ball' : rd.status === 'completed' ? 'bg-free' : 'border border-[var(--cream-40)] bg-ink'}`} />
+                      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                        <span className="t-data w-28 text-[18px] font-semibold">{when.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                        <span className="font-medium">{rd.label}</span>
+                        {live ? <Badge t="status">{t('league.live')}</Badge> : <span className="t-label text-[10px]">{t(`liga2.roundStatus.${rd.status}`)}</span>}
+                        <span className="ml-auto text-[13px] text-[var(--cream-64)]">{t('liga2.ties', { n: d.m.filter((m) => m.round_id === rd.id).length })} · {when.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}</span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
             )}
             {d && tab === 'matches' && (
               <ul>

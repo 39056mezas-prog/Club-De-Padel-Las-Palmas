@@ -25,8 +25,9 @@ const s = (pos: [number, number, number], target: [number, number, number], fov 
 });
 
 export const STOPS: Partial<Record<StopId, Shot>> = {
-  /* where the walk-in video hands over: on the turf walkway, looking down it */
-  gate: s([-0.55, 0.075, -0.06], [0.6, 0.05, -0.08], 64),
+  /* where the walk-in clip hands over: the scan's white-trunked tree, fence on the right and the
+     blue court beyond, the same elements the clip's last frame shows (public/video/walkin-end.webp) */
+  gate: s([-0.25, 0.08, -0.05], [0.7, 0.04, 0.1], 50),
   /* neutral backdrop for other pages: the same walkway, a step back and wider */
   overview: s([-0.62, 0.09, -0.04], [0.6, 0.05, -0.1], 70),
   bolea: s([-0.62, 0.09, -0.04], [0.6, 0.05, -0.1], 70),

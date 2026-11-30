@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useMeta } from '../lib/seo';
 import * as api from '../lib/api';
 import type { ClubEvent, EventType } from '../content/events';
 import type { Standing } from '../lib/types';
@@ -156,6 +157,7 @@ function EventCard({ e, lang }: { e: ClubEvent; lang: Lang }) {
 }
 
 export default function Eventos() {
+  useMeta('events');
   const { t, i18n } = useTranslation();
   const lang = (i18n.language === 'en' ? 'en' : 'es') as Lang;
   const loc = lang === 'en' ? 'en-US' : 'es-MX';
