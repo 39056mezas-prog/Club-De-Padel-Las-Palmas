@@ -44,13 +44,13 @@ function Featured({ items, lang }: { items: ClubEvent[]; lang: Lang }) {
   if (!n) return null;
   const loc = lang === 'en' ? 'en-US' : 'es-MX';
   return (
-    <section aria-roledescription="carrusel" aria-label={t('events.featured')} className="relative">
+    <section aria-roledescription="carrusel" aria-label={t('events.featured')} className="relative overflow-x-clip">
       <div className="overflow-hidden">
         <div className="flex gap-4 transition-transform duration-[700ms] ease-[var(--ease-out)]" style={{ paddingInline: 'calc((100vw - min(86vw, 1100px)) / 2)', transform: `translateX(calc(${-i} * (min(86vw, 1100px) + 16px)))` }}>
           {items.map((e, k) => {
             const d = new Date(e.starts_at);
             return (
-              <article key={e.id} aria-hidden={k !== i} className={`relative aspect-[16/10] w-[min(86vw,1100px)] shrink-0 overflow-hidden rounded-[22px] border border-[var(--cream-16)] transition-opacity duration-[700ms] md:aspect-[21/8] ${k === i ? 'opacity-100' : 'opacity-40'}`}>
+              <article key={e.id} aria-hidden={k !== i} className={`relative aspect-[4/5] w-[min(86vw,1100px)] shrink-0 overflow-hidden rounded-[22px] border border-[var(--cream-16)] transition-opacity duration-[700ms] sm:aspect-[16/10] md:aspect-[21/8] ${k === i ? 'opacity-100' : 'opacity-40'}`}>
                 <img src={e.poster} alt="" className="absolute inset-0 size-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-transparent" />
                 <div className="relative flex h-full max-w-[640px] flex-col justify-end gap-3 p-6 md:p-10">
@@ -203,7 +203,7 @@ export default function Eventos() {
         <Featured items={featured} lang={lang} />
       </div>
 
-      <div className="relative mx-auto mt-8 grid max-w-[1280px] gap-10 px-[var(--gutter)] md:box-content">
+      <div className="relative mx-auto mt-8 grid max-w-[1280px] grid-cols-[minmax(0,1fr)] gap-10 px-[var(--gutter)] md:box-content">
         <QuickBook lang={lang} />
 
         {/* filters */}

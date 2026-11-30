@@ -1,5 +1,7 @@
 # 3D capture pipeline
 
+> **Status (30 Nov):** the site now uses the nine-court 3D model built from the club's plan (`web/src/three/club/`) instead of the splat. The splat covered only two courts. The pipeline below is kept for when a full capture exists. The old `.sog` files are in git history (commit 17166e2).
+
 Raw footage, Spirula datasets and training runs live in `capture/raw/` and `capture/runs/` (git-ignored). Only the compressed splats in `web/public/3d/` ship.
 
 ## Current capture: `splat_edited.ply` (30 Nov 2026)

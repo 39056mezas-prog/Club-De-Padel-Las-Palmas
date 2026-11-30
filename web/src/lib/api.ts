@@ -22,6 +22,12 @@ export const isMock = () => cfg.mode === 'mock';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const headers = () => ({ apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, Accept: 'application/json' });
 
+async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const r = await fetch(`${cfg.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { ...headers(), 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+  return r.json() as Promise<T>;
+}
+
 async function sb<T>(path: string, params: Record<string, string> = {}): Promise<T> {
   const u = new URL(`${cfg.url}/rest/v1/${path}`);
   Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
@@ -47,7 +53,8 @@ export async function availability(day: string): Promise<TakenRange[]> {
   const from = new Date(`${day}T00:00:00`);
   const to = new Date(from); to.setDate(from.getDate() + 1);
   if (cfg.mode === 'supabase') {
-    return sb('court_availability', { select: 'club_court_id,during,status', during: `ov.[${from.toISOString()},${to.toISOString()})` });
+    const rows = await rpc<{ court_number: number; starts_at: string; ends_at: string; status: string }[]>('court_availability', { p_from: from.toISOString(), p_to: to.toISOString() });
+    return rows.map((r) => ({ club_court_id: `c${r.court_number}`, during: [r.starts_at, r.ends_at], status: r.status === 'closed' ? 'confirmed' : (r.status as TakenRange['status']) }));
   }
   await sleep(60);
   return M.bookings
@@ -65,9 +72,10 @@ export async function hold(req: HoldRequest): Promise<BookingRow> {
     const r = await fetch(`${cfg.url}/functions/v1/booking-hold`, {
       method: 'POST',
       headers: { ...headers(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ club_court_id: req.courtId, start: req.startISO, end: req.endISO, name: req.name, phone: req.phone, idempotency_key: idempotencyKey, website: '' }),
+      body: JSON.stringify({ court_number: Number(req.courtId.replace(/\D/g, '')), start: req.startISO, name: req.name, phone: req.phone, idempotency_key: idempotencyKey, website: '' }),
     });
     if (r.status === 409) throw new SlotTakenError();
+    if (r.status === 429) throw new Error('Demasiadas solicitudes. Intenta en unos minutos.');
     if (!r.ok) throw new Error(await r.text());
     return r.json() as Promise<BookingRow>;
   }
@@ -90,12 +98,10 @@ export type Assigned = NextFree<(typeof COURTS)[number]>;
     Supabase mode will call the next_free_slot RPC; mock mode computes it with the same rules. */
 export async function nextFreeSlot(fromDay = new Date(), days: number = CLUB.daysAhead): Promise<Assigned | null> {
   if (cfg.mode === 'supabase') {
-    const r = await fetch(`${cfg.url}/rest/v1/rpc/next_free_slot`, { method: 'POST', headers: { ...headers(), 'Content-Type': 'application/json' }, body: JSON.stringify({ p_from: fromDay.toISOString(), p_days: days }) });
-    if (!r.ok) throw new Error(await r.text());
-    const row = (await r.json() as { slot_start: string; slot_end: string; court_ids: string[] }[])[0];
+    const row = (await rpc<{ slot_start: string; slot_end: string; court_numbers: number[] }[]>('next_free_slot', { p_from: fromDay.toISOString(), p_days: days }))[0];
     if (!row) return null;
     const st = new Date(row.slot_start);
-    const free = row.court_ids.map((id) => COURTS.find((c) => c.id === id)!).filter(Boolean);
+    const free = row.court_numbers.map((n) => COURTS.find((c) => c.n === n)!).filter(Boolean);
     const slot = { day: dayISO(st), start: `${String(st.getHours()).padStart(2, '0')}:${String(st.getMinutes()).padStart(2, '0')}`, startISO: row.slot_start, endISO: row.slot_end };
     return { slot, court: free[0], free };
   }
@@ -157,7 +163,10 @@ export async function events(): Promise<ClubEvent[]> {
   return sampleEvents();
 }
 export async function products(): Promise<Product[]> {
-  if (cfg.mode === 'supabase') return sb('products', { select: '*', active: 'eq.true', order: 'sort.asc' });
+  if (cfg.mode === 'supabase') {
+    const rows = await sb<{ id: string; name: string; category: Product['category']; kind_es: string; kind_en: string; price_cents: number | null; sizes: string[]; colors: { es: string; en: string }[]; photo: string; in_store: boolean; sort: number }[]>('products', { select: '*', order: 'sort.asc' });
+    return rows.map((r) => ({ id: r.id, name: r.name, category: r.category, kind: { es: r.kind_es, en: r.kind_en }, price: r.price_cents == null ? null : r.price_cents / 100, sizes: r.sizes, colors: r.colors, photo: r.photo, in_store: r.in_store, sort: r.sort }));
+  }
   await sleep(40);
   return PRODUCTS;
 }

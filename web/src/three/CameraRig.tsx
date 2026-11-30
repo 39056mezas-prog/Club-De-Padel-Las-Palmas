@@ -6,6 +6,8 @@ import { MOTION, easeInOut, prefersReducedMotion } from '../ui/motion';
 import { STOPS, type Shot } from './shots';
 
 const v = new THREE.Vector3();
+/** Portrait screens see less sideways: widen the lens so the court still fits. */
+const fovFor = (fov: number, aspect: number) => (aspect < 1 ? Math.min(fov * (1 + (1 - aspect) * 0.9), 80) : fov);
 
 /** Eased flights between stops; long moves lift over the fences. Reduced motion cuts.
     The projection is offset so the subject sits clear of the booking card
@@ -50,7 +52,7 @@ export function CameraRig() {
     orbit.current.tx = orbit.current.ty = 0;
     if (!cur.current || prefersReducedMotion()) {
       cur.current = to; fly.current = null;
-      camera.position.fromArray(to.pos); look.current.fromArray(to.target); camera.fov = to.fov; camera.updateProjectionMatrix();
+      camera.position.fromArray(to.pos); look.current.fromArray(to.target); camera.fov = fovFor(to.fov, camera.aspect); camera.updateProjectionMatrix();
       return;
     }
     const from: Shot = { pos: camera.position.toArray() as Shot['pos'], target: look.current.toArray() as Shot['target'], fov: camera.fov };
@@ -68,7 +70,7 @@ export function CameraRig() {
       camera.position.fromArray(f.from.pos).lerp(v.fromArray(f.to.pos), e);
       camera.position.y += Math.sin(Math.PI * e) * f.lift;
       look.current.fromArray(f.from.target).lerp(v.fromArray(f.to.target), e);
-      camera.fov = THREE.MathUtils.lerp(f.from.fov, f.to.fov, e);
+      camera.fov = THREE.MathUtils.lerp(f.from.fov, fovFor(f.to.fov, camera.aspect), e);
       camera.updateProjectionMatrix();
       if (k >= 1) fly.current = null;
       camera.lookAt(look.current);
