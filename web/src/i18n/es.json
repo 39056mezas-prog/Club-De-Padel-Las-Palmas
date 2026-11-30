@@ -145,5 +145,142 @@
     "solo": "1 v 1",
     "free": "Libre",
     "taken": "Ocupada"
+  },
+  "info": {
+    "open": "Abierto hoy · {{hours}}",
+    "closed": "Cerrado hoy",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram"
+  },
+  "bar": {
+    "home": "Inicio",
+    "book": "Reservar",
+    "events": "Eventos",
+    "league": "Liga",
+    "directions": "Llegar"
+  },
+  "events": {
+    "featured": "Evento destacado",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "quickKicker": "Próxima cancha libre",
+    "quickCta": "Reservar",
+    "quickSub": "La cámara te lleva a tu cancha",
+    "otherTime": "¿Otra hora?",
+    "tomorrow": "Mañana",
+    "filter": "Filtrar",
+    "all": "Todos",
+    "types": {
+      "liga": "Liga",
+      "americano": "Americano",
+      "torneo": "Torneo",
+      "clinica": "Clínica",
+      "social": "Social"
+    },
+    "typesPlural": {
+      "liga": "Liga",
+      "americano": "Americanos",
+      "torneo": "Torneos",
+      "clinica": "Clínicas",
+      "social": "Sociales"
+    },
+    "when": "Cuándo",
+    "thisWeek": "Esta semana",
+    "nextWeek": "Próxima semana",
+    "level": "Nivel",
+    "levels": {
+      "todos": "Todos",
+      "principiante": "Principiante",
+      "intermedio": "Intermedio",
+      "avanzado": "Avanzado"
+    },
+    "weekTitle": "Esta semana",
+    "nextWeekTitle": "Próxima semana",
+    "fullCal": "Ver calendario completo",
+    "calendar": "Calendario",
+    "today": "Hoy",
+    "spotsLeft": "{{n}} lugares libres",
+    "full": "Lleno",
+    "free": "Entrada libre",
+    "open": "Abierto a todos",
+    "actions": {
+      "encuentros": "Ver encuentros",
+      "inscribirme": "Inscribirme",
+      "detalles": "Detalles"
+    },
+    "status": {
+      "en_curso": "En curso",
+      "abierto": "Inscripciones abiertas",
+      "lleno": "Lleno",
+      "proximo": "Próximamente"
+    },
+    "addCal": "Agregar a mi calendario",
+    "seeTable": "Ver tabla y encuentros",
+    "none": "No hay eventos con esos filtros.",
+    "leagueTitle": "Liga · Grupo A",
+    "fullTable": "Tabla completa",
+    "howTo": "Cómo llegar",
+    "go": "Ir",
+    "waze": "Waze",
+    "call": "WhatsApp",
+    "more": "Más del club",
+    "boleaDesc": "Cocina y bar junto a la cancha · Ver menú",
+    "shopDesc": "Sudaderas, playeras, gorras y paleteros",
+    "membership": "Membresía",
+    "membershipCta": "Quiero la membresía",
+    "teamTile": "Arma tu equipo para la liga",
+    "teamTileSub": "Inscripciones para la próxima temporada · Te avisamos por WhatsApp",
+    "privateTile": "Organiza tu evento aquí",
+    "privateTileSub": "Empresas, cumpleaños y torneos privados · Canchas + La Bolea",
+    "signupMsg": "Hola, quiero inscribirme a: {{title}} ({{when}})",
+    "infoMsg": "Hola, quiero información de: {{title}}",
+    "noneDay": "Nada programado este día. Las canchas están abiertas: reserva cuando quieras."
+  },
+  "promo": {
+    "nextEvent": "Próximo evento",
+    "seeEvent": "Ver evento",
+    "signup": "Inscribe a tu equipo",
+    "signupSub": "Inscripciones abiertas para la próxima temporada",
+    "signupCta": "Inscribir equipo",
+    "standings": "Liga en vivo",
+    "seeTable": "Ver tabla completa",
+    "live": "En vivo"
+  },
+  "shop": {
+    "kicker": "Catálogo · se compra en la tienda del club",
+    "title": "Shop",
+    "sub": "Lleva el club contigo.",
+    "directions": "Cómo llegar a la tienda",
+    "catalog": "Ver catálogo",
+    "chipBuy": "Compra en persona: aquí ves lo que hay, en la tienda te lo llevas",
+    "chipHours": "Horario de la tienda: {{hours}}",
+    "chipWhere": "Junto a la entrada del club",
+    "catalogTitle": "Catálogo",
+    "cats": {
+      "todo": "Todo",
+      "playeras": "Playeras",
+      "sudaderas": "Sudaderas",
+      "gorras": "Gorras",
+      "accesorios": "Accesorios"
+    },
+    "inStore": "En tienda",
+    "priceInStore": "Precio en tienda",
+    "sizes": "Tallas",
+    "colors": "Colores",
+    "noBuy": "Este catálogo no vende en línea: pásate a la tienda junto a la entrada.",
+    "note": "Tallas y existencias cambian seguido. Pregunta antes de venir y te lo apartamos en la tienda.",
+    "ask": "¿Dudas? Escríbenos",
+    "askMsg": "Hola, ¿tienen {{name}} en talla …?",
+    "close": "Cerrar",
+    "hoursTbd": "pregunta en el club"
+  },
+  "liga2": {
+    "upcoming": "Próximos encuentros",
+    "seeAll": "Ver todos",
+    "court": "Cancha {{n}}",
+    "note": "Posiciones y estadísticas completas desde Supabase · Actualiza en vivo"
+  },
+  "foot": {
+    "rights": "© Las Palmas Club de Pádel"
   }
 }

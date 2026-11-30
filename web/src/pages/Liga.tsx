@@ -7,6 +7,9 @@ import { useStore } from '../app/store';
 import { Badge, LiveDot } from '../ui/Badge';
 import { GlassPanel } from '../ui/GlassPanel';
 import { ButtonLink } from '../ui/Button';
+import { Footer } from '../ui/Footer';
+import { BottomBar } from '../ui/BottomBar';
+import { courtById } from '../content/courts';
 
 export default function Liga() {
   const { t, i18n } = useTranslation();
@@ -28,6 +31,7 @@ export default function Liga() {
   const name = (id: string) => d?.teams.find((x) => x.id === id)?.name ?? id;
 
   return (
+    <>
     <section className="relative min-h-dvh px-[var(--gutter)] pb-16 pt-28">
       <div className="relative mx-auto max-w-[1280px]">
         <div className="flex flex-wrap items-center gap-3"><Badge t="status">{t('league.live')}</Badge><span className="t-label">{t('league.kicker')}</span></div>
@@ -85,6 +89,22 @@ export default function Liga() {
           </GlassPanel>
           <div className="grid content-start gap-4">
             {api.isMock() && <p className="t-label flex items-center gap-2"><LiveDot className="!bg-ball" />{t('league.sample')}</p>}
+            {d && (
+              <GlassPanel className="p-5">
+                <div className="flex items-baseline justify-between"><h2 className="font-serif text-[28px]">{t('liga2.upcoming')}</h2><button onClick={() => setTab('matches')} className="text-[13px] text-[var(--cream-64)] hover:text-cream">{t('liga2.seeAll')} →</button></div>
+                <ul className="mt-3 grid gap-2">
+                  {d.m.filter((m) => m.status !== 'completed').slice(0, 3).map((m) => {
+                    const when = new Date(m.scheduled_at);
+                    return (
+                      <li key={m.id} className="rounded-[14px] border border-[var(--cream-16)] bg-white/3 p-3 text-center">
+                        <p className="flex items-center justify-center gap-3 font-semibold"><span className="truncate">{name(m.sideA)}</span><span className="t-label text-[10px]">{t('league.vs')}</span><span className="truncate">{name(m.sideB)}</span></p>
+                        <p className="t-data mt-1 text-[14px] text-[var(--cream-64)]">{when.toLocaleDateString(lang, { day: 'numeric', month: 'short' })} · {when.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })} · {t('liga2.court', { n: courtById(m.court_id)?.n ?? '–' })}</p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </GlassPanel>
+            )}
             <GlassPanel className="overflow-hidden">
               <img src="/photo/court-night.webp" alt="" className="aspect-[16/10] w-full object-cover" />
               <div className="p-5">
@@ -96,5 +116,8 @@ export default function Liga() {
         </div>
       </div>
     </section>
+    <Footer />
+    <BottomBar />
+    </>
   );
 }

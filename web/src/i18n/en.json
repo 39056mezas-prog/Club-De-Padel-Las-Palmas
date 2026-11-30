@@ -145,5 +145,142 @@
     "solo": "1 v 1",
     "free": "Free",
     "taken": "Taken"
+  },
+  "info": {
+    "open": "Open today · {{hours}}",
+    "closed": "Closed today",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram"
+  },
+  "bar": {
+    "home": "Home",
+    "book": "Book",
+    "events": "Events",
+    "league": "League",
+    "directions": "Directions"
+  },
+  "events": {
+    "featured": "Featured event",
+    "prev": "Previous",
+    "next": "Next",
+    "quickKicker": "Next free court",
+    "quickCta": "Book",
+    "quickSub": "The camera takes you to your court",
+    "otherTime": "Another time?",
+    "tomorrow": "Tomorrow",
+    "filter": "Filter",
+    "all": "All",
+    "types": {
+      "liga": "League",
+      "americano": "Americano",
+      "torneo": "Tournament",
+      "clinica": "Clinic",
+      "social": "Social"
+    },
+    "typesPlural": {
+      "liga": "League",
+      "americano": "Americanos",
+      "torneo": "Tournaments",
+      "clinica": "Clinics",
+      "social": "Socials"
+    },
+    "when": "When",
+    "thisWeek": "This week",
+    "nextWeek": "Next week",
+    "level": "Level",
+    "levels": {
+      "todos": "All",
+      "principiante": "Beginner",
+      "intermedio": "Intermediate",
+      "avanzado": "Advanced"
+    },
+    "weekTitle": "This week",
+    "nextWeekTitle": "Next week",
+    "fullCal": "See full calendar",
+    "calendar": "Calendar",
+    "today": "Today",
+    "spotsLeft": "{{n}} spots left",
+    "full": "Full",
+    "free": "Free entry",
+    "open": "Open to everyone",
+    "actions": {
+      "encuentros": "See matches",
+      "inscribirme": "Sign up",
+      "detalles": "Details"
+    },
+    "status": {
+      "en_curso": "Live",
+      "abierto": "Sign-ups open",
+      "lleno": "Full",
+      "proximo": "Coming up"
+    },
+    "addCal": "Add to my calendar",
+    "seeTable": "See table and matches",
+    "none": "No events match these filters.",
+    "leagueTitle": "League · Group A",
+    "fullTable": "Full table",
+    "howTo": "Getting here",
+    "go": "Go",
+    "waze": "Waze",
+    "call": "WhatsApp",
+    "more": "More at the club",
+    "boleaDesc": "Kitchen and bar by the court · See menu",
+    "shopDesc": "Sweatshirts, tees, caps and racket bags",
+    "membership": "Membership",
+    "membershipCta": "I want the membership",
+    "teamTile": "Build your league team",
+    "teamTileSub": "Sign-ups for next season · We'll message you on WhatsApp",
+    "privateTile": "Host your event here",
+    "privateTileSub": "Companies, birthdays and private tournaments · Courts + La Bolea",
+    "signupMsg": "Hi, I'd like to sign up for: {{title}} ({{when}})",
+    "infoMsg": "Hi, I'd like info about: {{title}}",
+    "noneDay": "Nothing scheduled this day. The courts are open: book any time."
+  },
+  "promo": {
+    "nextEvent": "Next event",
+    "seeEvent": "See event",
+    "signup": "Sign up your team",
+    "signupSub": "Sign-ups open for next season",
+    "signupCta": "Sign up team",
+    "standings": "League live",
+    "seeTable": "See full table",
+    "live": "Live"
+  },
+  "shop": {
+    "kicker": "Catalog · buy at the club store",
+    "title": "Shop",
+    "sub": "Take the club with you.",
+    "directions": "Directions to the store",
+    "catalog": "See catalog",
+    "chipBuy": "Buy in person: browse here, take it home from the store",
+    "chipHours": "Store hours: {{hours}}",
+    "chipWhere": "By the club entrance",
+    "catalogTitle": "Catalog",
+    "cats": {
+      "todo": "All",
+      "playeras": "Tees",
+      "sudaderas": "Sweatshirts",
+      "gorras": "Caps",
+      "accesorios": "Accessories"
+    },
+    "inStore": "In store",
+    "priceInStore": "Price in store",
+    "sizes": "Sizes",
+    "colors": "Colours",
+    "noBuy": "This catalog doesn't sell online: visit the store by the entrance.",
+    "note": "Sizes and stock change often. Ask before you come and we'll set it aside at the store.",
+    "ask": "Questions? Message us",
+    "askMsg": "Hi, do you have {{name}} in size …?",
+    "close": "Close",
+    "hoursTbd": "ask at the club"
+  },
+  "liga2": {
+    "upcoming": "Upcoming matches",
+    "seeAll": "See all",
+    "court": "Court {{n}}",
+    "note": "Full positions and stats from Supabase · Updates live"
+  },
+  "foot": {
+    "rights": "© Las Palmas Club de Pádel"
   }
 }

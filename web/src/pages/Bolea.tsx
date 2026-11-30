@@ -6,6 +6,8 @@ import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
 import { GlassPanel } from '../ui/GlassPanel';
 import { ButtonLink } from '../ui/Button';
+import { Footer } from '../ui/Footer';
+import { BottomBar } from '../ui/BottomBar';
 
 export default function Bolea() {
   const { t, i18n } = useTranslation();
@@ -14,6 +16,7 @@ export default function Bolea() {
   useBackdrop('/video/loop-bolea.webp', { dim: 0.6, video: '/video/loop-bolea.mp4' });
   useEffect(() => setStop('bolea'), [setStop]);
   return (
+    <>
     <section className="relative min-h-dvh px-[var(--gutter)] pb-16 pt-28">
       <div className="relative mx-auto grid max-w-[1400px] items-start gap-6 lg:grid-cols-[440px_1fr]">
         <GlassPanel strong className="p-7 md:p-8 lg:sticky lg:top-28">
@@ -47,5 +50,8 @@ export default function Bolea() {
         </ul>
       </div>
     </section>
+    <Footer />
+    <BottomBar />
+    </>
   );
 }

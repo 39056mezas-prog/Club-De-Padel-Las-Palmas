@@ -5,6 +5,8 @@
 import * as M from './mock';
 import { CLUB } from '../content/club';
 import { COURTS } from '../content/courts';
+import { sampleEvents, type ClubEvent } from '../content/events';
+import { PRODUCTS, type Product } from '../content/products';
 import { dayISO, nextFreeSlot as computeNext, slotsForDay, type NextFree, type Slot } from './slots';
 import { SlotTakenError, type BookingRow, type ClubCourtRow, type ClubHoursRow, type HoldRequest, type Match, type Round, type Standing, type TakenRange, type Team, type Tournament } from './types';
 
@@ -87,6 +89,16 @@ export type Assigned = NextFree<(typeof COURTS)[number]>;
 /** Earliest free slot + nearest free court + the other courts free then (for ‹ ›).
     Supabase mode will call the next_free_slot RPC; mock mode computes it with the same rules. */
 export async function nextFreeSlot(fromDay = new Date(), days: number = CLUB.daysAhead): Promise<Assigned | null> {
+  if (cfg.mode === 'supabase') {
+    const r = await fetch(`${cfg.url}/rest/v1/rpc/next_free_slot`, { method: 'POST', headers: { ...headers(), 'Content-Type': 'application/json' }, body: JSON.stringify({ p_from: fromDay.toISOString(), p_days: days }) });
+    if (!r.ok) throw new Error(await r.text());
+    const row = (await r.json() as { slot_start: string; slot_end: string; court_ids: string[] }[])[0];
+    if (!row) return null;
+    const st = new Date(row.slot_start);
+    const free = row.court_ids.map((id) => COURTS.find((c) => c.id === id)!).filter(Boolean);
+    const slot = { day: dayISO(st), start: `${String(st.getHours()).padStart(2, '0')}:${String(st.getMinutes()).padStart(2, '0')}`, startISO: row.slot_start, endISO: row.slot_end };
+    return { slot, court: free[0], free };
+  }
   const hrs = await hours();
   for (let i = 0; i < days; i++) {
     const d = new Date(fromDay); d.setDate(fromDay.getDate() + i);
@@ -136,4 +148,16 @@ export async function competitors(tournamentId: string): Promise<Team[]> {
   if (cfg.mode === 'supabase') return sb('teams', { select: 'id,name,seed,group_label,status', tournament_id: `eq.${tournamentId}` });
   await sleep(30);
   return M.teams.filter((t) => t.tournament_id === tournamentId);
+}
+
+/* ── events & shop catalog (public read; staff edit in Supabase) ── */
+export async function events(): Promise<ClubEvent[]> {
+  if (cfg.mode === 'supabase') return sb('events', { select: '*', order: 'starts_at.asc', starts_at: `gte.${new Date(Date.now() - 86400000).toISOString()}` });
+  await sleep(40);
+  return sampleEvents();
+}
+export async function products(): Promise<Product[]> {
+  if (cfg.mode === 'supabase') return sb('products', { select: '*', active: 'eq.true', order: 'sort.asc' });
+  await sleep(40);
+  return PRODUCTS;
 }

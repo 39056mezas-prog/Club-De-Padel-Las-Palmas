@@ -10,7 +10,8 @@ import Reservar from './pages/Reservar';
 import Confirmada from './pages/Confirmada';
 import Bolea from './pages/Bolea';
 import Liga from './pages/Liga';
-import Soon from './pages/Soon';
+import Eventos from './pages/Eventos';
+import Shop from './pages/Shop';
 
 const router = createBrowserRouter([
   {
@@ -22,8 +23,8 @@ const router = createBrowserRouter([
       { path: '/reservar/confirmada', element: <Confirmada /> },
       { path: '/restaurante', element: <Bolea /> },
       { path: '/torneos', element: <Liga /> },
-      { path: '/eventos', element: <Soon which="events" /> },
-      { path: '/shop', element: <Soon which="shop" /> },
+      { path: '/eventos', element: <Eventos /> },
+      { path: '/shop', element: <Shop /> },
       { path: '*', element: <Entrada /> },
     ],
   },
