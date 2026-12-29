@@ -41,7 +41,7 @@ function Arrived({ b }: { b: Booking }) {
             <div key={k} className="flex items-center justify-between border-b border-[var(--cream-16)] py-[10px] last:border-0"><dt className="t-tag">{k}</dt><dd className="text-[15px] font-medium">{v}</dd></div>
           ))}
         </dl>
-        <button className="btn-cta mt-5 h-[50px] w-full" onClick={() => { back(); b.setDetails(b.ok); }}>{b.ok ? t('desk.continue') : t('court.pickTime')}</button>
+        <button className="btn-cta mt-5 h-[50px] w-full" onClick={() => { back(); if (b.ok) b.next(); }}>{b.ok ? t('desk.continue') : t('court.pickTime')}</button>
         <button className="btn-line mt-2 h-[46px] w-full" onClick={back}>{t('arrive.back')}</button>
       </div>
     </section>

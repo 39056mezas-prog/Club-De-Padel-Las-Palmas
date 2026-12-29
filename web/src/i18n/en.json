@@ -375,7 +375,7 @@
     }
   },
   "book": {
-    "title": "Book your court.",
+    "title": "Book your court",
     "solo": "Court 9 · 1v1",
     "pick": "Pick a court",
     "hour": "Time · 90 min",
@@ -418,6 +418,8 @@
     "yours": "Your court",
     "only9": "Court 9: 1v1, shorter",
     "onMap": "Pick it on the map",
-    "turn": "Tap one on the map. Drag to turn it."
+    "turn": "Tap one on the map",
+    "tagline": "Enjoy the game in a one-of-a-kind setting",
+    "date": "Date"
   }
 }

@@ -116,3 +116,25 @@ export function planWord(text: string, ink: string, paper?: string) {
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 3);
   }) };
 }
+
+/** A palm frond: leaflets on both sides of the spine. */
+export const frondTexture = () => make('frond', 256, 128, (g) => {
+  g.strokeStyle = '#fff'; g.lineCap = 'round';
+  g.lineWidth = 7; g.beginPath(); g.moveTo(0, 64); g.lineTo(250, 64); g.stroke();
+  for (let i = 0; i < 30; i++) {
+    const x = 8 + i * 8, l = 58 * Math.sin(Math.PI * (0.16 + (i / 30) * 0.8));
+    g.lineWidth = 5; g.strokeStyle = i % 2 ? '#fff' : '#cfd6c2';
+    for (const d of [-1, 1]) { g.beginPath(); g.moveTo(x, 64); g.lineTo(x + 20, 64 + d * l); g.stroke(); }
+  }
+});
+/** Warm light around the chosen court. */
+export const haloTexture = () => make('halo', 256, 400, (g) => {
+  g.shadowColor = 'rgba(255,128,20,1)'; g.fillStyle = 'rgba(255,140,40,.95)';
+  for (const b of [44, 26, 12]) { g.shadowBlur = b; g.fillRect(62, 62, 132, 276); }
+});
+export const pinTexture = () => make('pin', 156, 200, (g) => {
+  g.shadowColor = 'rgba(30,20,10,.45)'; g.shadowBlur = 12; g.shadowOffsetY = 5; g.fillStyle = '#fff';
+  g.beginPath(); g.moveTo(78, 188); g.bezierCurveTo(64, 150, 16, 124, 16, 74); g.arc(78, 74, 62, Math.PI, 0); g.bezierCurveTo(140, 124, 92, 150, 78, 188); g.fill();
+  g.shadowColor = 'transparent'; g.fillStyle = '#e2700f'; g.beginPath(); g.arc(78, 74, 30, 0, 7); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(78, 74, 10, 0, 7); g.fill();
+});

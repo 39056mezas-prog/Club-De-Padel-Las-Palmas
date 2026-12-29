@@ -11,6 +11,7 @@ import { useTransition, walkClip } from '../../app/backdrop';
 import { prefersReducedMotion } from '../../ui/motion';
 import { validPhone } from '../../lib/format';
 
+const WIDE = '(min-width:1024px)';
 const LEAD_MS = 20 * 60000;
 export type Lang = 'es' | 'en';
 
@@ -35,6 +36,8 @@ export function useBooking() {
   const [details, setDetails] = useState(false);
   const [arrived, setArrived] = useState(false);
   const poster = tier === 'poster';
+  const [wide, setWide] = useState(() => matchMedia(WIDE).matches);
+  useEffect(() => { const m = matchMedia(WIDE), on = () => { setWide(m.matches); if (m.matches) setDetails(false); }; m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
 
   const setN = useCallback((v: number | null) => { setCourt(v); setMsg(null); }, []);
   const setStart = useCallback((v: string | null) => { setStartRaw(v); setMsg(null); }, []);
@@ -68,11 +71,14 @@ export function useBooking() {
     setArrived(true);
   };
 
+  /** On a wide screen the third card already asks for the name; elsewhere it opens on its own sheet. */
+  const next = () => { if (wide) setTimeout(() => document.getElementById('bk-name')?.focus(), 60); else setDetails(true); };
+
   const confirm = async () => {
     if (!court || !slot || !ok) return;
     const e = { name: !who.name.trim(), phone: !validPhone(who.phone) };
     setErr(e); setMsg(null);
-    if (e.name || e.phone) { setTimeout(() => document.querySelector<HTMLInputElement>('.desk-dialog [aria-invalid]')?.focus(), 50); return; }
+    if (e.name || e.phone) { setTimeout(() => document.querySelector<HTMLInputElement>('.desk [aria-invalid]')?.focus(), 50); return; }
     const c = { name: who.name.trim(), phone: who.phone.trim() };
     setContact(c); setBusy(true);
     try {
@@ -91,7 +97,7 @@ export function useBooking() {
 
   return {
     t, lang, poster, n, setN, day, setDay, start, setStart, days, ready, court, slot, end, ok, open, isFree, free, who, setWho, err, msg, busy,
-    details, setDetails, arrived, setArrived, tour, confirm,
+    details, setDetails, arrived, setArrived, tour, confirm, next, wide,
     weekday: (d: string) => (d === days[0] ? t('court.today') : fmt(d, { weekday: 'short' })),
     dayNum: (d: string) => Number(d.slice(8)),
     month: (d: string) => fmt(d, { month: 'long' }),
