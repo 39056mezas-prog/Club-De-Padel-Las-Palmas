@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
-export const SITE_URL = 'https://REPLACE-WITH-YOUR-DOMAIN'; // ./set-domain.sh rewrites this
+export const SITE_URL = 'https://padelpalmas.vercel.app'; // ./set-domain.sh rewrites this
 
 function setMeta(sel: string, attr: 'content' | 'href', value: string) {
   const el = document.head.querySelector(sel);

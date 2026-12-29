@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
+import { Link } from '../ui/SiteLink';
+import { ON_PLAYTOMIC } from '../lib/bookOn';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
 import * as api from '../lib/api';
@@ -141,6 +143,17 @@ function BookingBar({ lang }: { lang: Lang }) {
   );
 }
 
+/** While bookings are taken on Playtomic: one clear way there, and no free times we can't vouch for. */
+function BookOnPlaytomic() {
+  const { t } = useTranslation();
+  return (
+    <section className="flex flex-col gap-4 rounded-[16px] border border-[#2b5a47] bg-panel p-5 sm:flex-row sm:items-center sm:justify-between md:px-6">
+      <div><h2 className="t-data text-[25px] font-semibold leading-tight !tracking-[.02em]">{t('events.bookTitle')}</h2><p className="mt-1 text-[14px] text-[var(--cream-64)]">{t('playtomic.pitch')}</p></div>
+      <a href={CLUB.playtomic} target="_blank" rel="noreferrer" className="t-data grid h-[54px] shrink-0 place-items-center rounded-[10px] bg-ball px-7 text-[21px] font-semibold text-ink hover:brightness-110">{t('nav.book')}</a>
+    </section>
+  );
+}
+
 /** The nine courts with the next hour each one is free. Once today is over it shows tomorrow. */
 function Available({ lang }: { lang: Lang }) {
   const { t } = useTranslation();
@@ -250,7 +263,7 @@ function Directions() {
         </svg>
       </a>
       <address className="mt-4 text-[14px] not-italic leading-[22px] text-[var(--cream-64)]"><b className="block font-medium text-cream">Gral. Agustín Sanginés 206</b>Carlos Pacheco, 22890 Ensenada, B.C.{hours && <span className="block">{t('events.hours', { hours })}</span>}</address>
-      <div className="mt-4 flex flex-wrap gap-2"><a href={CLUB.mapsUrl} target="_blank" rel="noreferrer" className={btnCream}>{t('events.openMaps')}</a><a href={CLUB.wazeUrl} target="_blank" rel="noreferrer" className={btnLine}>{t('events.waze')}</a><a href={contactLink('Hola')} target="_blank" rel="noreferrer" className={btnLine}>{t('events.call')}</a></div>
+      <div className="mt-4 flex flex-wrap gap-2"><a href={CLUB.mapsUrl} target="_blank" rel="noreferrer" className={btnCream}>{t('events.openMaps')}</a><a href={CLUB.wazeUrl} target="_blank" rel="noreferrer" className={btnLine}>{t('events.waze')}</a>{CLUB.whatsapp && <a href={contactLink('Hola')} target="_blank" rel="noreferrer" className={btnLine}>{t('events.call')}</a>}</div>
     </div>
   );
 }
@@ -319,8 +332,7 @@ export default function Eventos() {
     <>
       <div className="relative pt-[120px] md:pt-[140px]">{events && !events.length ? <LeagueHero lang={lang} /> : <Carousel items={(events ?? []).filter((e) => e.featured)} lang={lang} />}</div>
       <div className="page-x relative mt-5 grid grid-cols-[minmax(0,1fr)] gap-14">
-        <BookingBar lang={lang} />
-        <Available lang={lang} />
+        {ON_PLAYTOMIC ? <BookOnPlaytomic /> : <><BookingBar lang={lang} /><Available lang={lang} /></>}
         {events && <Upcoming events={events} lang={lang} />}
         <section className="grid gap-5 lg:grid-cols-2"><League table={table} cup={cup} /><Directions /></section>
         <MoreClub lang={lang} />

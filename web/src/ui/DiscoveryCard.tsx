@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link } from './SiteLink';
 import { Arrow } from './Button';
 
 interface Props { to: string; img: string; title: string; desc: string; active?: boolean; onFocus?: () => void }

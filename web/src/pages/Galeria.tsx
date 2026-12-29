@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../ui/SiteLink';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
 import { PHOTOS, type PhotoTag } from '../content/photos';
@@ -12,15 +12,15 @@ import { StatusLine } from '../ui/StatusLine';
 
 const TAGS = ['all', 'padel', 'club', 'bolea'] as const;
 
-/** 04 · Galería: every photo, over the 3D club. */
+/** 04 · Galería: every photo, over the club at dusk (a real photo: the owner does not want the 3D render here). */
 export default function Galeria() {
   useMeta('gallery');
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'es';
-  const { setStop, tier } = useStore();
+  const setStop = useStore((s) => s.setStop);
   const [tag, setTag] = useState<'all' | PhotoTag>('all');
   const [at, setAt] = useState<number | null>(null);
-  useBackdrop(tier === 'poster' ? '/photo/aerial-top.webp' : null, { dim: 0.7 });
+  useBackdrop('/photo/court3-dusk.webp', { dim: 0.7 });
   useEffect(() => setStop('gallery'), [setStop]);
   const set = PHOTOS.filter((p) => tag === 'all' || p.tag === tag);
 

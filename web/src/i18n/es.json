@@ -1,4 +1,10 @@
 {
+  "playtomic": {
+    "title": "Reserva en Playtomic",
+    "sub": "Te llevamos a la página del club para elegir día, hora y cancha.",
+    "cta": "Abrir Playtomic",
+    "pitch": "Elige día, hora y cancha en la página del club en Playtomic."
+  },
   "nav": {
     "home": "Inicio",
     "courts": "Canchas",

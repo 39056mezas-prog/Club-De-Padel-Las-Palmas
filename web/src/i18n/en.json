@@ -1,4 +1,10 @@
 {
+  "playtomic": {
+    "title": "Book on Playtomic",
+    "sub": "Taking you to the club’s page to choose a day, time and court.",
+    "cta": "Open Playtomic",
+    "pitch": "Choose a day, time and court on the club’s Playtomic page."
+  },
   "nav": {
     "home": "Home",
     "courts": "Courts",

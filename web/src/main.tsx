@@ -7,6 +7,8 @@ import { Shell } from './app/Shell';
 import Cielo from './pages/Cielo';
 import Entrada from './pages/Entrada';
 import Reservar from './pages/Reservar';
+import EnPlaytomic from './pages/EnPlaytomic';
+import { ON_PLAYTOMIC } from './lib/bookOn';
 import Confirmada from './pages/Confirmada';
 import Bolea from './pages/Bolea';
 import Galeria from './pages/Galeria';
@@ -20,7 +22,7 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <Cielo /> },
       { path: '/club', element: <Entrada /> },
-      { path: '/reservar', element: <Reservar /> },
+      { path: '/reservar', element: ON_PLAYTOMIC ? <EnPlaytomic /> : <Reservar /> },
       { path: '/reservar/confirmada', element: <Confirmada /> },
       { path: '/restaurante', element: <Bolea /> },
       { path: '/galeria', element: <Galeria /> },
