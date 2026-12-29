@@ -1,16 +1,20 @@
 import { useTranslation } from 'react-i18next';
 import { CLUB } from '../content/club';
+import { Link } from './SiteLink';
+
+const LINKS = [['/reservar', 'book'], ['/torneos', 'tournaments'], ['/eventos', 'events'], ['/shop', 'shop'], ['/restaurante', 'bolea'], ['/galeria', 'gallery']] as const;
+
 export function Footer() {
   const { t } = useTranslation();
+  const a = 'inline-flex min-h-11 items-center hover:underline underline-offset-4';
   return (
-    <footer className="relative z-10 mt-20 border-t border-[var(--cream-16)] bg-ink px-[var(--gutter)] py-8 pb-28 md:pb-8">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-4 text-[13px] text-[var(--cream-64)] md:flex-row md:items-center md:justify-between">
-        <img src="/img/logo-lockup.webp" alt="Las Palmas Club de Pádel" width="98" height="30" className="h-8 w-auto self-start md:self-auto" />
-        <p>
-          {CLUB.address} · <a href={CLUB.instagram} target="_blank" rel="noreferrer" className="hover:text-cream">@padelpalmas</a> · <a href={CLUB.instagramBolea} target="_blank" rel="noreferrer" className="hover:text-cream">@labolearestaurante</a>
-        </p>
-        <p>{t('foot.rights')}</p>
+    <footer className="mt-24 border-t border-[var(--cream-16)] pb-32 pt-8 text-[14px] text-[var(--cream-64)] md:pb-10">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+        <img src="/img/logo-lockup.webp" alt="Las Palmas Club de Pádel" width="118" height="36" className="logo-ink h-9 w-auto" />
+        <ul className="flex flex-wrap gap-x-6 text-cream">{LINKS.map(([to, k]) => <li key={to}><Link to={to} className={a}>{t(`nav.${k}`)}</Link></li>)}</ul>
       </div>
+      <p className="mt-3">{CLUB.address} · <a href={CLUB.instagram} target="_blank" rel="noreferrer" className={a}>@padelpalmas</a> · <a href={CLUB.instagramBolea} target="_blank" rel="noreferrer" className={a}>@labolearestaurante</a></p>
+      <p className="mt-1">{t('foot.rights')}</p>
     </footer>
   );
 }

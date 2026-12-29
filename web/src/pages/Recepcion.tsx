@@ -36,10 +36,9 @@ export default function Recepcion() {
   const [block, setBlock] = useState({ court: '1', start: '', name: '' });
 
   useEffect(() => {
-    document.documentElement.dataset.tone = 'light';
     document.title = `${t('staff.title')} · Las Palmas`;
     const m = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' }));
-    return () => { delete document.documentElement.dataset.tone; m.remove(); };
+    return () => { m.remove(); };
   }, [t]);
 
   const fail = useCallback((e: unknown) => {
@@ -66,7 +65,7 @@ export default function Recepcion() {
 
   if (!key) {
     return (
-      <main className="desk grid min-h-dvh place-items-center bg-[#fbfbf9] px-5 text-cream">
+      <main className="desk grid min-h-dvh place-items-center px-5 text-cream">
         <form className="w-full max-w-[380px]" onSubmit={(e) => { e.preventDefault(); const k = typed.trim(); if (k) { localStorage.setItem(KEY, k); setMsg(''); setKey(k); } }}>
           <h1 className="desk-title text-[36px]">{t('staff.title')}</h1>
           <label className="mt-6 block text-[14px]">{t('staff.enter')}<input type="password" autoComplete="current-password" value={typed} onChange={(e) => setTyped(e.target.value)} className="desk-field" /></label>
@@ -77,7 +76,7 @@ export default function Recepcion() {
     );
   }
   return (
-    <main className="desk min-h-dvh bg-[#fbfbf9] text-cream">
+    <main className="desk min-h-dvh text-cream">
       <div className="mx-auto max-w-[860px] px-5 pb-16 pt-8">
         <header className="flex items-baseline justify-between gap-4">
           <h1 className="desk-title text-[36px]">{t('staff.title')}</h1>

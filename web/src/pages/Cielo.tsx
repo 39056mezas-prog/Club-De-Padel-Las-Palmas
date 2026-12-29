@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
 import { Arrow } from '../ui/Button';
+import { Link } from '../ui/SiteLink';
 import { useBackdrop, useTransition } from '../app/backdrop';
 import { useStore } from '../app/store';
 import { prefersReducedMotion } from '../ui/motion';
 
-/** 01 · Cielo — the sky over Carlos Pacheco, one button.
+/** Inicio: the sky over Carlos Pacheco beside the white sheet.
     Background: the 360 spin over the club (cielo-loop). "Explorar club" plays the zoom down to the
     entrance pavilion (apertura) as a transition, then lands on La entrada.
     Both clips are the Blender previews until the Higgsfield versions replace them (same file names). */
@@ -18,7 +19,7 @@ export default function Cielo() {
   const { markVisited, setStop } = useStore();
   const [diving, setDiving] = useState(false);
   const play = useTransition((s) => s.play);
-  useBackdrop('/video/cielo-loop.webp', { dim: 0.5, video: '/video/cielo-loop.mp4' });
+  useBackdrop('/video/cielo-loop.webp', { dim: 0, video: '/video/cielo-loop.mp4' });
   useEffect(() => setStop('sky'), [setStop]);
 
   const explore = () => {
@@ -32,19 +33,17 @@ export default function Cielo() {
   };
 
   return (
-    <section className="relative grid min-h-dvh place-items-center overflow-hidden px-[var(--gutter)]">
-      <div aria-hidden className={`pointer-events-none fixed inset-0 z-0 bg-ink transition-opacity duration-[850ms] ease-in ${diving ? 'opacity-100' : 'opacity-0'}`} />
-      <div aria-hidden className="pointer-events-none fixed inset-0 bg-[linear-gradient(115deg,rgba(96,28,20,.5),transparent_42%),linear-gradient(200deg,rgba(60,78,88,.3),transparent_50%),linear-gradient(0deg,rgba(7,20,16,.85),transparent_55%)]" />
-      <div className={`relative text-center transition-[transform,opacity] duration-[850ms] ease-in ${diving ? 'scale-[1.08] opacity-0' : ''}`}>
-        <p className="t-label anim-rise mb-6 !text-cream">{t('kicker')}</p>
-        <h1 className="t-display anim-rise text-balance [animation-delay:80ms]">{t('cielo.title1')} <em>{t('cielo.title2')}</em></h1>
-        <div className="anim-rise mt-10 [animation-delay:160ms]">
-          <button className="btn-cta h-[58px] px-8 !text-[14px]" onClick={explore}>{t('cielo.cta')}<Arrow /></button>
+    <section className="desk relative min-h-dvh overflow-hidden">
+      <div aria-hidden className={`fixed inset-0 z-20 bg-ink transition-opacity duration-[300ms] ${diving ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
+      {/* the club from the air stays crisp; the words sit on the same white sheet as every page */}
+      <div className="desk-sheet relative mt-[46dvh] flex min-h-[54dvh] flex-col justify-center px-5 py-12 lg:mt-0 lg:min-h-dvh lg:w-[clamp(480px,43vw,760px)] lg:px-[clamp(40px,4.6vw,84px)] lg:pt-[100px]">
+        <p className="anim-rise text-[15px] text-[var(--cream-64)]">{t('kicker')}</p>
+        <h1 className="anim-rise mt-4 font-title text-[clamp(44px,5vw,80px)] leading-[1.02] tracking-[-.02em] [animation-delay:80ms]">{t('cielo.title1')} <br />{t('cielo.title2')}</h1>
+        <p className="anim-rise mt-6 max-w-[38ch] text-[17px] leading-[1.55] text-[var(--cream-64)] [animation-delay:120ms]">{t('cielo.sub')}</p>
+        <div className="anim-rise mt-10 flex flex-wrap gap-3 [animation-delay:160ms]">
+          <button className="desk-cta gap-3" onClick={explore}>{t('cielo.cta')}<Arrow /></button>
+          <Link to="/reservar" className="btn-line">{t('entrada.bookCourt')}</Link>
         </div>
-      </div>
-      <div className="t-label fixed bottom-7 left-[2.8vw] z-10 hidden md:block">
-        <span className="mb-3 flex gap-2" aria-hidden><i className="h-[4px] w-[54px] rounded bg-ball" />{[1, 2, 3, 4].map((k) => <i key={k} className="h-[4px] w-7 rounded bg-white/25" />)}</span>
-        {t('cielo.step')}
       </div>
     </section>
   );

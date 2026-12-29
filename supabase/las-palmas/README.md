@@ -34,6 +34,6 @@ Shared with the host project: the extensions `btree_gist` (added for this) and `
 - Hours, slot length and booking window: `las_palmas.club_hours` and `las_palmas.club_booking_settings`.
 
 ## Still pending
-- A notice to the club for each new booking (function secret `STAFF_WEBHOOK_URL`, or WhatsApp once there is a number:
-  `CLUB.whatsapp` in `web/src/content/club.ts`). Until then somebody has to look at `/recepcion`.
+- A notice to the club for each new booking (function secret `STAFF_WEBHOOK_URL`, or WhatsApp once the final number is in
+  `CLUB.whatsapp`, `web/src/content/club.ts`: today's is the owner's placeholder). Until then somebody has to look at `/recepcion`.
 - Courts sold anywhere else must be blocked at `/recepcion`, or the website can sell them again.

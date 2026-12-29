@@ -30,7 +30,6 @@ export default function Confirmada() {
   const { confirmed, setStop } = useStore();
   const n = confirmed?.court.n;
   useBackdrop(confirmed ? COURT_PHOTO[confirmed.court.n] : null, { dim: 0 });
-  useEffect(() => { document.documentElement.dataset.tone = 'light'; return () => { delete document.documentElement.dataset.tone; }; }, []);
   useEffect(() => { if (n) setStop(`court-${n}`); }, [n, setStop]);
   const [upcoming, setUpcoming] = useState<ClubEvent[]>([]);
   useEffect(() => { void api.events().then((e) => setUpcoming(e.filter((x) => Date.parse(x.starts_at) > Date.now()).sort((a, b) => a.starts_at.localeCompare(b.starts_at)))); }, []);
@@ -73,7 +72,7 @@ export default function Confirmada() {
           <ol className="mt-6 grid gap-3 sm:grid-cols-3">
             {[t(sure ? 'done.sure1' : 'done.s1'), t(sure ? 'done.sure2' : 'done.s2'), t('done.s3')].map((s, i) => (
               <li key={s} className="flex items-start gap-3">
-                <span className={`t-data grid size-7 shrink-0 place-items-center rounded-full text-[14px] ${i === 0 ? 'bg-free text-ink' : 'border border-[var(--cream-40)]'}`}>{i === 0 ? '✓' : i + 1}</span>
+                <span className={`t-data grid size-7 shrink-0 place-items-center rounded-full text-[14px] ${i === 0 ? 'bg-brand text-white' : 'border border-[var(--cream-40)]'}`}>{i === 0 ? '✓' : i + 1}</span>
                 <span className="text-[14px] leading-snug">{s}</span>
               </li>
             ))}
@@ -93,11 +92,11 @@ export default function Confirmada() {
             <Link to={!pick || pick.type === 'social' ? '/restaurante' : '/eventos'} className="group mt-3 block">
               <div className="relative aspect-[16/8] overflow-hidden">
                 <img src={pick?.poster ?? '/photo/sharing.webp'} alt="" className="size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/90 to-transparent" />
-                <div className="absolute bottom-0 p-5">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
+                <div className="absolute bottom-0 p-5 text-white">
                   <Badge t="type">{t('done.tonight')}</Badge>
-                  <p className="t-data mt-2 text-[26px] font-semibold leading-none">{pick?.title ?? 'La Bolea'}</p>
-                  {pick && <p className="t-data mt-1 text-[14px] text-[var(--cream-64)]">{new Date(pick.starts_at).toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>}
+                  <p className="t-data mt-2 font-title text-[26px] leading-none">{pick?.title ?? 'La Bolea'}</p>
+                  {pick && <p className="t-data mt-1 text-[14px] text-white/85">{new Date(pick.starts_at).toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>}
                 </div>
               </div>
             </Link>
