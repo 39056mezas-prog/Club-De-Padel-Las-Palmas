@@ -1,7 +1,6 @@
 import { NavLink } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { CLUB } from '../content/club';
-import { ON_PLAYTOMIC } from '../lib/bookOn';
 
 const I = {
   home: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',
@@ -16,13 +15,11 @@ const Icon = ({ d }: { d: string }) => <svg width="20" height="20" viewBox="0 0 
 export function BottomBar() {
   const { t } = useTranslation();
   const item = 'flex flex-1 flex-col items-center gap-1 py-2 text-[11px]';
-  const cls = ({ isActive }: { isActive: boolean }) => `${item} ${isActive ? 'text-cream' : 'text-[var(--cream-64)]'}`;
+  const cls = ({ isActive }: { isActive: boolean }) => `${item} ${isActive ? 'font-semibold text-brand' : 'text-[var(--cream-64)]'}`;
   return (
-    <nav aria-label="Atajos" className="glass glass-strong fixed inset-x-0 bottom-0 z-40 flex border-x-0 border-b-0 px-2 pb-[max(8px,env(safe-area-inset-bottom))] md:hidden">
+    <nav aria-label="Atajos" className="glass-light desk fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 flex !rounded-[26px] px-2 md:hidden">
       <NavLink to="/club" className={cls}><Icon d={I.home} />{t('bar.home')}</NavLink>
-      {ON_PLAYTOMIC
-        ? <a href={CLUB.playtomic} target="_blank" rel="noreferrer" className={`${item} text-[var(--cream-64)]`}><Icon d={I.book} />{t('bar.book')}</a>
-        : <NavLink to="/reservar" className={cls}><Icon d={I.book} />{t('bar.book')}</NavLink>}
+      <NavLink to="/reservar" className={cls}><Icon d={I.book} />{t('bar.book')}</NavLink>
       <NavLink to="/eventos" className={cls}><Icon d={I.events} />{t('bar.events')}</NavLink>
       <NavLink to="/torneos" className={cls}><Icon d={I.league} />{t('bar.league')}</NavLink>
       <a href={CLUB.mapsUrl} target="_blank" rel="noreferrer" className={`${item} text-[var(--cream-64)]`}><Icon d={I.pin} />{t('bar.directions')}</a>

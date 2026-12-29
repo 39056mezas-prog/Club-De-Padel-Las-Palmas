@@ -6,9 +6,9 @@ export const CLUB = {
   wazeUrl: 'https://waze.com/ul?q=Club%20de%20Padel%20Las%20Palmas%20Ensenada',
   instagram: 'https://www.instagram.com/padelpalmas',
   instagramBolea: 'https://www.instagram.com/labolearestaurante',
-  playtomic: 'https://4j9o.short.gy/PadelPalmas',
-  /** TODO(club): the WhatsApp number that receives booking holds. Empty = link hidden. */
-  whatsapp: '',
+  /** PLACEHOLDER from the owner (December 29, 2026), to be replaced later: 646 273 0294. This is the only place
+      the site keeps it. Country code first, digits only. Empty = Instagram instead. */
+  whatsapp: '526462730294',
   /** Slot grid. TODO(club): confirm slot length and hours. */
   slotMinutes: 90,
   slotStarts: ['07:00', '08:30', '10:00', '11:30', '13:00', '14:30', '16:00', '17:30', '19:00', '20:30'],

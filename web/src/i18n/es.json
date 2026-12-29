@@ -1,10 +1,4 @@
 {
-  "playtomic": {
-    "title": "Reserva en Playtomic",
-    "sub": "Te llevamos a la página del club para elegir día, hora y cancha.",
-    "cta": "Abrir Playtomic",
-    "pitch": "Elige día, hora y cancha en la página del club en Playtomic."
-  },
   "nav": {
     "home": "Inicio",
     "courts": "Canchas",
@@ -25,7 +19,7 @@
   "kicker": "Las Palmas · Club de Pádel · Ensenada, B.C.",
   "cielo": {
     "cta": "Explorar club",
-    "step": "01 · Cielo",
+    "sub": "Nueve canchas entre palmeras en Ensenada. Juega, compite en la liga y quédate en La Bolea.",
     "title1": "Somos",
     "title2": "#MasQuePadel"
   },
@@ -52,9 +46,10 @@
         "desc": "Playeras, gorras y accesorios"
       },
       "restaurant": {
-        "title": "Restaurante ·\nLa Bolea",
+        "title": "La Bolea",
         "desc": "Cocina y barra junto a la cancha"
-      }
+      },
+      "gallery": { "title": "Galería", "desc": "El club en fotos" }
     },
     "bookCourt": "Reservar cancha"
   },
@@ -81,7 +76,7 @@
     "yourName": "Tu nombre",
     "yourPhone": "WhatsApp (10 dígitos)",
     "taken": "Alguien acaba de apartar ese horario. Te buscamos otro.",
-    "none": "No hay canchas libres en los próximos días. Escríbenos por WhatsApp.",
+    "none": "No hay canchas libres en los próximos días.",
     "loading": "Buscando la cancha libre más próxima…",
     "today": "Hoy",
     "tomorrow": "Mañana",
@@ -109,7 +104,10 @@
     "share": "Reservé la {{court}} en Las Palmas · {{day}} {{time}}. ¿Jugamos?",
     "holdNote": "Apartada por 15 minutos mientras el club confirma.",
     "upcoming": "Próximos eventos",
-    "tonight": "Después del partido"
+    "tonight": "Después del partido",
+    "sureNote": "Tu cancha está confirmada. Guarda tu código y muéstralo al llegar.",
+    "sure1": "Confirmada",
+    "sure2": "Guarda tu código"
   },
   "bolea": {
     "kicker": "Cocina & bar, junto a la cancha",
@@ -170,7 +168,7 @@
     "directions": "Llegar"
   },
   "events": {
-    "featured": "Evento destacado",
+    "pageSub": "La liga, los próximos eventos y lo que pasa en el club.", "featured": "Evento destacado",
     "prev": "Anterior",
     "next": "Siguiente",
     "quickKicker": "Próxima cancha libre",
@@ -347,7 +345,7 @@
     },
     "done": {
       "title": "Reserva apartada · Las Palmas",
-      "desc": "Tu cancha está apartada. El club confirma por WhatsApp."
+      "desc": "Tu cancha en Las Palmas está reservada."
     },
     "events": {
       "title": "Eventos · Las Palmas Club de Pádel",
@@ -430,5 +428,26 @@
     "turn": "Toca una en el mapa",
     "tagline": "Disfruta del deporte en un ambiente único",
     "date": "Fecha"
+  },
+  "staff": {
+    "title": "Recepción",
+    "enter": "Clave del personal",
+    "open": "Entrar",
+    "wrong": "Esa clave no es correcta.",
+    "fail": "No se pudo conectar. Intenta de nuevo.",
+    "empty": "No hay reservas este día.",
+    "new": "Nueva",
+    "web": "Página web",
+    "walk_in": "Mostrador",
+    "cancel": "Cancelar",
+    "sure": "¿Seguro? Cancelar",
+    "block": "Apartar una cancha",
+    "blockSub": "Para juegos vendidos en mostrador o por teléfono. Así nadie la reserva en la página.",
+    "who": "Nombre o nota",
+    "save": "Apartar",
+    "taken": "Esa cancha ya está ocupada a esa hora.",
+    "exit": "Salir",
+    "refresh": "Se actualiza sola cada 30 segundos",
+    "message": "Escribir por WhatsApp"
   }
 }

@@ -39,7 +39,7 @@ export const bookings: BookingRow[] = (() => {
         if (rnd() < (peak ? 0.42 : 0.12)) {
           const st = new Date(day); st.setHours(Math.floor(hh), (hh % 1) * 60, 0, 0);
           const en = new Date(st.getTime() + 90 * 60000);
-          out.push({ id: `b${out.length}`, club_court_id: c.id, during_start: iso(st), during_end: iso(en), status: 'confirmed', source: rnd() < 0.4 ? 'playtomic' : 'web', contact_name: null, created_at: iso(today) });
+          out.push({ id: `b${out.length}`, club_court_id: c.id, during_start: iso(st), during_end: iso(en), status: 'confirmed', source: rnd() < 0.4 ? 'walk_in' : 'web', contact_name: null, created_at: iso(today) });
         }
       }
     }

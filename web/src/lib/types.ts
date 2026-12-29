@@ -5,7 +5,7 @@ export interface ClubHoursRow { club_id: string; weekday: number; opens: string;
 export type BookingStatus = 'held' | 'confirmed' | 'played' | 'cancelled' | 'expired';
 export interface BookingRow {
   id: string; club_court_id: string; during_start: string; during_end: string;
-  status: BookingStatus; source: 'web' | 'playtomic' | 'staff';
+  status: BookingStatus; source: 'web' | 'walk_in' | 'staff';
   contact_name: string | null; contact_phone?: string | null;
   hold_expires_at?: string; created_at: string; code?: string;
 }

@@ -11,6 +11,7 @@ import { GlassPanel } from '../ui/GlassPanel';
 import { Badge } from '../ui/Badge';
 import { Arrow } from '../ui/Button';
 import { CLUB } from '../content/club';
+import { contactLink } from '../lib/contact';
 import { courtKind } from '../content/courts';
 import { dayLabel, endTime, icsFor, maskPhone } from '../lib/format';
 
@@ -29,7 +30,6 @@ export default function Confirmada() {
   const { confirmed, setStop } = useStore();
   const n = confirmed?.court.n;
   useBackdrop(confirmed ? COURT_PHOTO[confirmed.court.n] : null, { dim: 0 });
-  useEffect(() => { document.documentElement.dataset.tone = 'light'; return () => { delete document.documentElement.dataset.tone; }; }, []);
   useEffect(() => { if (n) setStop(`court-${n}`); }, [n, setStop]);
   const [upcoming, setUpcoming] = useState<ClubEvent[]>([]);
   useEffect(() => { void api.events().then((e) => setUpcoming(e.filter((x) => Date.parse(x.starts_at) > Date.now()).sort((a, b) => a.starts_at.localeCompare(b.starts_at)))); }, []);
@@ -43,7 +43,8 @@ export default function Confirmada() {
   const time = `${slot.start} – ${endTime(slot.start)}`;
   const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor({ title: `Pádel · ${court.name[lang]} · Las Palmas`, startISO: slot.startISO, endISO: slot.endISO, location: CLUB.address, description: `${t('done.code')}: ${booking.code ?? booking.id.slice(0, 6)}` }))}`;
   const share = `https://wa.me/?text=${encodeURIComponent(t('done.share', { court: court.name[lang], day, time: slot.start }))}`;
-  const clubWa = CLUB.whatsapp ? `https://wa.me/${CLUB.whatsapp}?text=${encodeURIComponent(`${t('done.change')} · ${booking.code ?? ''}`)}` : CLUB.playtomic;
+  const clubWa = contactLink(`${t('done.change')} · ${booking.code ?? ''}`);
+  const sure = booking.status === 'confirmed'; // a hold still waits for the club
 
   return (
     <section className="desk relative min-h-dvh">
@@ -53,7 +54,7 @@ export default function Confirmada() {
             <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="m6 13.5 4.5 4.5L20 8.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </div>
           <h1 className="desk-title mt-5 text-[36px] md:text-[44px]">{t('done.title')} <em className="not-italic">{court.name[lang]}.</em></h1>
-          <p className="mt-3 text-[var(--cream-64)]">{t('done.holdNote')}</p>
+          <p className="mt-3 text-[var(--cream-64)]">{t(sure ? 'done.sureNote' : 'done.holdNote')}</p>
 
           <div className="mt-7 rounded-[18px] border border-[var(--cream-16)] bg-white/50 p-5">
             <div className="flex items-center justify-between">
@@ -69,9 +70,9 @@ export default function Confirmada() {
           </div>
 
           <ol className="mt-6 grid gap-3 sm:grid-cols-3">
-            {[t('done.s1'), t('done.s2'), t('done.s3')].map((s, i) => (
+            {[t(sure ? 'done.sure1' : 'done.s1'), t(sure ? 'done.sure2' : 'done.s2'), t('done.s3')].map((s, i) => (
               <li key={s} className="flex items-start gap-3">
-                <span className={`t-data grid size-7 shrink-0 place-items-center rounded-full text-[14px] ${i === 0 ? 'bg-free text-ink' : 'border border-[var(--cream-40)]'}`}>{i === 0 ? '✓' : i + 1}</span>
+                <span className={`t-data grid size-7 shrink-0 place-items-center rounded-full text-[14px] ${i === 0 ? 'bg-brand text-white' : 'border border-[var(--cream-40)]'}`}>{i === 0 ? '✓' : i + 1}</span>
                 <span className="text-[14px] leading-snug">{s}</span>
               </li>
             ))}
@@ -91,11 +92,11 @@ export default function Confirmada() {
             <Link to={!pick || pick.type === 'social' ? '/restaurante' : '/eventos'} className="group mt-3 block">
               <div className="relative aspect-[16/8] overflow-hidden">
                 <img src={pick?.poster ?? '/photo/sharing.webp'} alt="" className="size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/90 to-transparent" />
-                <div className="absolute bottom-0 p-5">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
+                <div className="absolute bottom-0 p-5 text-white">
                   <Badge t="type">{t('done.tonight')}</Badge>
-                  <p className="t-data mt-2 text-[26px] font-semibold leading-none">{pick?.title ?? 'La Bolea'}</p>
-                  {pick && <p className="t-data mt-1 text-[14px] text-[var(--cream-64)]">{new Date(pick.starts_at).toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>}
+                  <p className="t-data mt-2 font-title text-[26px] leading-none">{pick?.title ?? 'La Bolea'}</p>
+                  {pick && <p className="t-data mt-1 text-[14px] text-white/85">{new Date(pick.starts_at).toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>}
                 </div>
               </div>
             </Link>

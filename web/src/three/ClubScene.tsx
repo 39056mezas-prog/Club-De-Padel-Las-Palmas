@@ -18,7 +18,7 @@ export default function ClubScene({ tier, active }: { tier: 'desktop' | 'mobile'
       gl={{ antialias: true, alpha: true, toneMapping: THREE.NoToneMapping }}
       camera={{ fov: 40, near: 1, far: 1400, position: [-50, 110, 90] }}
       onCreated={({ gl }) => {
-        gl.setClearColor('#071410');
+        gl.setClearColor('#f5f2ea');
         requestAnimationFrame(() => setWorldReady(true));
       }}
     >
