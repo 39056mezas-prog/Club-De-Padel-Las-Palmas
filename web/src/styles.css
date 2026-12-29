@@ -163,5 +163,4 @@ html[data-tone='light'] .glass-nav .bg-ball { background: var(--desk-cta); color
 .photo-side img { filter: saturate(.86); }
 .photo-in { animation: photo-in .9s var(--ease-out); }
 @keyframes desk-in { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .desk-dialog[open], .photo-side img { filter: saturate(.86); }
-.photo-in { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .desk-dialog[open], .photo-in { animation: none; } }
