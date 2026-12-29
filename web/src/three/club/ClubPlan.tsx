@@ -9,15 +9,11 @@ import { prefersReducedMotion } from '../../ui/motion';
 import { COURT_PLACES, type CourtPlace } from './layout';
 import { planCourtTexture, planNumber, planWord } from './textures';
 
-export type PlanTone = 'light' | 'dark';
-export const PLAN = {
-  light: { page: '#f5f2ea', court: '#466457', hover: '#5a7a6b', taken: '#d6d3c6', on: '#c4562b', line: 'rgba(255,255,255,.62)', ink: '#ffffff', inkTaken: '#8b8c7e', build: '#e6dfcf', rail: '#24382e', railO: 0.34, word: '#5c675f', shadow: 0.13, hemi: 2.5, sun: 1.15 },
-  dark: { page: '#0a1a14', court: '#2f6a55', hover: '#3b8068', taken: '#14271f', on: '#d9622f', line: 'rgba(236,239,226,.6)', ink: '#ecefe2', inkTaken: '#50665b', build: '#27392f', rail: '#ecefe2', railO: 0.24, word: '#93a297', shadow: 0.45, hemi: 2.2, sun: 1.3 },
-} as const;
-type Look = (typeof PLAN)[PlanTone];
+const PLAN = { page: '#f5f2ea', lawn: '#d3d6c6', path: '#ece7dc', court: '#3f6653', hover: '#54806b', taken: '#cbc9b8', on: '#c4562b', line: 'rgba(255,255,255,.8)', ink: '#ffffff', inkTaken: '#7c7d6e', build: '#dfd8ca', slat: '#a68260', palm: '#6d8767', trunk: '#b39a78', rail: '#24382e', railO: 0.42, word: '#4d5a50' } as const;
+type Look = typeof PLAN;
 
 const WALL_H = 2.8;
-const glass = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false });
+const glass = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });
 
 type Mode = 'idle' | 'hover' | 'taken' | 'on';
 
@@ -56,9 +52,9 @@ function PlanCourt({ c, mode, look }: { c: CourtPlace; mode: Mode; look: Look })
   );
 }
 
-function Word({ text, at, look, h = 17 }: { text: string; at: [number, number, number]; look: Look; h?: number }) {
+function Word({ text, at, look, h = 17, pill }: { pill?: boolean; text: string; at: [number, number, number]; look: Look; h?: number }) {
   const ref = useRef<THREE.Sprite>(null);
-  const { map, ratio } = useMemo(() => planWord(text, look.word), [text, look]);
+  const { map, ratio } = useMemo(() => planWord(text, look.word, pill ? look.page : undefined), [text, look, pill]);
   const { camera, size } = useThree();
   useFrame(() => {
     const s = (h * camera.position.length() * 2 * Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov / 2))) / size.height;
@@ -67,8 +63,65 @@ function Word({ text, at, look, h = 17 }: { text: string; at: [number, number, n
   return <sprite ref={ref} position={at} renderOrder={6}><spriteMaterial map={map} transparent depthTest={false} /></sprite>;
 }
 
+const LAWN: [number, number][] = [[-67, -43], [-8, -43], [4, -14], [47, -8], [47, 24], [5, 27], [-9, 43], [-67, 43]];
+function rounded(pts: [number, number][], r: number) {
+  const s = new THREE.Shape();
+  pts.forEach((p, i) => {
+    const a = pts[(i + pts.length - 1) % pts.length], c = pts[(i + 1) % pts.length];
+    const at = (q: [number, number]) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); return [p[0] + ((q[0] - p[0]) * r) / d, -(p[1] + ((q[1] - p[1]) * r) / d)] as const; };
+    const [x0, y0] = at(a), [x1, y1] = at(c);
+    if (i) s.lineTo(x0, y0); else s.moveTo(x0, y0);
+    s.quadraticCurveTo(p[0], -p[1], x1, y1);
+  });
+  s.closePath();
+  return s;
+}
+/** The grounds: a thin plate of lawn with the walk from the entrance laid into it. */
+function Lawn({ look }: { look: Look }) {
+  const [lawn, walk] = useMemo(() => [
+    new THREE.ExtrudeGeometry(rounded(LAWN, 7), { depth: 0.5, bevelEnabled: false }),
+    new THREE.ShapeGeometry(rounded([[-9.5, -40], [-6.5, -40], [-6.5, 13], [9, 22], [8, 24.5], [-9.5, 15]], 1.2)),
+  ], []);
+  return (
+    <group rotation-x={-Math.PI / 2} position-y={-0.5}>
+      <mesh geometry={lawn} receiveShadow castShadow><meshLambertMaterial color={look.lawn} /></mesh>
+      <mesh geometry={walk} position-z={0.56} receiveShadow><meshLambertMaterial color={look.path} /></mesh>
+    </group>
+  );
+}
+
+/* Slim palms, as in the club: a bent trunk line and nine arching leaves each. */
+const PALMS: [number, number, number][] = [[-58, -35, 1], [-3, 24, 0.9], [2, 3, 1.05], [-5, 6, 0.85], [-45, -32, 1.05], [-52, -20, 0.95], [-46, 12, 0.8], [-27, 13, 0.8], [-62, 16, 1], [-63, -16, 0.9], [27, -3, 0.95], [27, 21, 0.9], [8, 4, 0.8], [-10, 38, 0.9], [-63, 38, 0.95], [-25, -14, 0.8]];
+const LEAVES = 9;
+function leaf() {
+  const v: number[] = [], ix: number[] = [], n = 5;
+  for (let i = 0; i <= n; i++) { const t = i / n, x = t * 3.4, y = 0.9 * Math.sin(t * 2.3) - t * t * 1.5, w = 0.42 * Math.sin(Math.PI * (0.12 + t * 0.86)); v.push(x, y, -w, x, y, w); if (i < n) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals();
+  return g;
+}
+function Palms({ look }: { look: Look }) {
+  const leaves = useRef<THREE.InstancedMesh>(null), trunks = useRef<THREE.InstancedMesh>(null);
+  const geo = useMemo(leaf, []);
+  useEffect(() => {
+    const o = new THREE.Object3D();
+    PALMS.forEach(([x, z, s], i) => {
+      const H = 6 * s;
+      o.position.set(x, H / 2, z); o.rotation.set(0, 0, 0); o.scale.set(s, H, s); o.updateMatrix(); trunks.current!.setMatrixAt(i, o.matrix);
+      for (let k = 0; k < LEAVES; k++) { o.position.set(x, H, z); o.rotation.set(0, (k / LEAVES) * Math.PI * 2 + i, 0); o.scale.setScalar(0.85 * s * (k % 2 ? 0.86 : 1)); o.updateMatrix(); leaves.current!.setMatrixAt(i * LEAVES + k, o.matrix); }
+    });
+    leaves.current!.instanceMatrix.needsUpdate = true; trunks.current!.instanceMatrix.needsUpdate = true;
+  }, []);
+  return (
+    <>
+      <instancedMesh ref={trunks} args={[undefined, undefined, PALMS.length]} castShadow frustumCulled={false}><cylinderGeometry args={[0.14, 0.24, 1, 6]} /><meshLambertMaterial color={look.trunk} /></instancedMesh>
+      <instancedMesh ref={leaves} args={[geo, undefined, PALMS.length * LEAVES]} castShadow frustumCulled={false}><meshLambertMaterial color={look.palm} side={THREE.DoubleSide} /></instancedMesh>
+    </>
+  );
+}
+
 /** Keeps every court in frame at any angle: the box around the club, seen from the camera, sets target and distance. */
-const EDGE = COURT_PLACES.flatMap((c) => [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [0, 3.5].map((y) => new THREE.Vector3(c.x + (a * c.w) / 2, y, c.z + (b * c.h) / 2)))));
+const EDGE = COURT_PLACES.flatMap((c) => [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [0, 3.5].map((y) => new THREE.Vector3(c.x + (a * c.w) / 2, y, c.z + (b * c.h) / 2))))).concat(LAWN.map(([x, z]) => new THREE.Vector3(x, 0, z)));
 const FOV = 14;
 
 function PlanRig() {
@@ -99,7 +152,7 @@ function PlanRig() {
     let r0 = 1e9, r1 = -1e9, u0 = 1e9, u1 = -1e9, d1 = -1e9;
     for (const p of EDGE) { const r = p.dot(t.r), u = p.dot(t.u); r0 = Math.min(r0, r); r1 = Math.max(r1, r); u0 = Math.min(u0, u); u1 = Math.max(u1, u); d1 = Math.max(d1, p.dot(t.out)); }
     const tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    const dist = Math.max((r1 - r0) / 2 / (tan * (size.width / size.height)), (u1 - u0) / 2 / tan) * 1.06 + d1;
+    const dist = Math.max((r1 - r0) / 2 / (tan * (size.width / size.height)), (u1 - u0) / 2 / tan) * 1.03 + d1;
     t.at.set(0, 0, 0).addScaledVector(t.r, (r0 + r1) / 2).addScaledVector(t.u, (u0 + u1) / 2);
     camera.position.copy(t.at).addScaledVector(t.out, dist);
     camera.lookAt(t.at);
@@ -107,8 +160,8 @@ function PlanRig() {
   return null;
 }
 
-export function ClubPlan({ tone }: { tone: PlanTone }) {
-  const look = PLAN[tone];
+export function ClubPlan() {
+  const look = PLAN;
   const { freeCourts, selectedCourt, hoverCourt, setHoverCourt, requestPick } = useStore();
   const modeOf = (n: number): Mode => (n === selectedCourt ? 'on' : freeCourts && !freeCourts.includes(n) ? 'taken' : n === hoverCourt ? 'hover' : 'idle');
   const nOf = (e: ThreeEvent<PointerEvent | MouseEvent>) => { let o: THREE.Object3D | null = e.object; while (o && o.userData.n === undefined) o = o.parent; return (o?.userData.n as number | undefined) ?? null; };
@@ -117,13 +170,17 @@ export function ClubPlan({ tone }: { tone: PlanTone }) {
   return (
     <>
       <color attach="background" args={[look.page]} />
-      <hemisphereLight args={[0xffffff, tone === 'light' ? 0xe9e4d6 : 0x18382b, look.hemi]} />
-      <directionalLight position={[-60, 110, -30]} intensity={look.sun} color={0xfff4e2} castShadow shadow-mapSize={[2048, 2048]} shadow-radius={7} shadow-bias={-0.0006}
+      <hemisphereLight args={[0xffffff, 0xe4dfcc, 2.35]} />
+      <directionalLight position={[-60, 110, -30]} intensity={1.35} color={0xfff9f0} castShadow shadow-mapSize={[2048, 2048]} shadow-radius={7} shadow-bias={-0.0006}
         shadow-camera-left={-80} shadow-camera-right={80} shadow-camera-top={80} shadow-camera-bottom={-80} shadow-camera-near={10} shadow-camera-far={300} />
-      <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[600, 600]} /><shadowMaterial opacity={look.shadow} color={tone === 'light' ? 0x2c3a30 : 0x000000} /></mesh>
+      <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[600, 600]} /><shadowMaterial opacity={0.12} color={0x2c3a30} /></mesh>
+      <Lawn look={look} />
+      <Palms look={look} />
       <mesh position={[b.x, 2, b.y]} castShadow><boxGeometry args={[b.w, 4, b.h]} /><meshLambertMaterial color={look.build} /></mesh>
+      {/* the timber roof of La Bolea */}
+      {Array.from({ length: 13 }, (_, i) => <mesh key={i} position={[b.x, 4.35, b.y - b.h / 2 + 0.8 + i * ((b.h - 1.6) / 12)]} castShadow><boxGeometry args={[b.w + 1.4, 0.35, 0.7]} /><meshLambertMaterial color={look.slat} /></mesh>)}
       <mesh position={[w.x, 1.4, w.y]} castShadow><boxGeometry args={[w.w, 2.8, w.h]} /><meshLambertMaterial color={look.build} /></mesh>
-      <Word text="La Bolea" at={[b.x, 5, b.y]} look={look} />
+      <Word text="La Bolea" at={[b.x, 5, b.y]} pill look={look} />
       <Word text="Entrada" at={[ent.x + 4, 0.2, ent.y + 2]} look={look} />
       <group
         onPointerOver={(e) => { e.stopPropagation(); setHoverCourt(nOf(e)); document.body.style.cursor = 'pointer'; }}

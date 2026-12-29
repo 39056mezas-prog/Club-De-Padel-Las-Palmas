@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { useSearchParams } from 'react-router';
 import { useMeta } from '../lib/seo';
 import { courtKind } from '../content/courts';
 import { useStore } from '../app/store';
@@ -7,27 +6,23 @@ import { useBackdrop } from '../app/backdrop';
 import { COURT_PHOTO } from '../three/shots';
 import { useBooking, type Booking } from './reservar/useBooking';
 import { Details } from './reservar/parts';
-import { Airline, HotelBar, Night, Resort, Timetable } from './reservar/layouts';
-
-const LAYOUTS = { a: [Resort, 'light'], b: [Airline, 'light'], c: [Night, 'dark'], d: [HotelBar, 'light'], e: [Timetable, 'dark'] } as const;
+import { Desk } from './reservar/Desk';
 
 /** 02 · Reservar: choose a court, a day and an hour in any order; a second sheet takes the name and confirms. */
 export default function Reservar() {
   useMeta('book');
   const b = useBooking();
   const setStop = useStore((s) => s.setStop);
-  const [q] = useSearchParams();
-  const [Layout, tone] = LAYOUTS[(q.get('v') ?? 'a') as keyof typeof LAYOUTS] ?? LAYOUTS.a;
   const arrived = b.arrived && !!b.court;
   useEffect(() => { setStop('map'); }, [setStop]);
   useBackdrop(arrived ? COURT_PHOTO[b.court!.n] : null, { dim: 0.35 });
   useEffect(() => {
     if (arrived) return;
-    document.documentElement.dataset.tone = tone;
+    document.documentElement.dataset.tone = 'light';
     return () => { delete document.documentElement.dataset.tone; };
-  }, [tone, arrived]);
+  }, [arrived]);
   if (arrived) return <Arrived b={b} />;
-  return <section className="relative min-h-dvh"><Layout b={b} /><Details b={b} /></section>;
+  return <section className="relative min-h-dvh"><Desk b={b} /><Details b={b} /></section>;
 }
 
 /** The walk ends here: the court's own photo and the choice so far. */

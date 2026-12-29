@@ -136,12 +136,12 @@ html[data-tone='light'] {
   --color-ink: #f5f2ea; --color-cream: #17271f; --color-panel: #ffffff;
   --cream-16: rgb(23 39 31 / .16); --cream-64: rgb(23 39 31 / .68); --cream-40: rgb(23 39 31 / .5);
   --desk-cta: #1d4635; --desk-cta-ink: #ffffff; --desk-sheet: #fffdf8;
+  --glass: #fffdf8; --color-free: #2c7a48; --color-ball-text: #b04a1f;
 }
-html[data-tone='dark'] { --color-ink: #0a1a14; --desk-cta: var(--color-ball); --desk-cta-ink: #0a1a14; --desk-sheet: #10241c; }
-html[data-tone='light'] .glass-nav { background: rgb(255 253 248 / .82); border-color: rgb(23 39 31 / .1); box-shadow: none; }
+html[data-tone='light'] .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fffdf8; border-radius: 6px; }
+html[data-tone='light'] .glass-nav { background: rgb(255 253 248 / .94); border-color: rgb(23 39 31 / .1); box-shadow: none; }
 html[data-tone='light'] .glass-nav img { filter: invert(1) hue-rotate(180deg) brightness(.8); }
 html[data-tone='light'] .glass-nav .bg-ball { background: var(--desk-cta); color: #fff; }
-html[data-tone='dark'] .glass-nav { box-shadow: none; }
 .desk { font-size: 15px; }
 .desk-title { font-family: var(--font-title); font-weight: 400; letter-spacing: -.015em; line-height: 1.06; }
 .desk-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding-inline: 28px; background: var(--desk-cta); color: var(--desk-cta-ink); font-size: 14px; font-weight: 500; border-radius: 4px; white-space: nowrap; transition: opacity .3s var(--ease-out), background-color .3s var(--ease-out); }
@@ -159,5 +159,9 @@ html[data-tone='dark'] .glass-nav { box-shadow: none; }
 .desk-dialog { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(460px, 100vw); max-width: none; background: var(--desk-sheet); color: var(--color-cream); }
 .desk-dialog::backdrop { background: rgb(10 22 16 / .42); }
 .desk-dialog[open] { animation: desk-in .5s var(--ease-out); }
+@keyframes photo-in { from { opacity: 0; } }
+.photo-side img { filter: saturate(.86); }
+.photo-in { animation: photo-in .9s var(--ease-out); }
 @keyframes desk-in { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .desk-dialog[open] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .desk-dialog[open], .photo-side img { filter: saturate(.86); }
+.photo-in { animation: none; } }

@@ -108,10 +108,11 @@ export const planNumber = (n: number, ink: string) => make(`pnum:${n}:${ink}`, 1
 });
 
 /** A small place name. */
-export function planWord(text: string, ink: string) {
-  const w = 40 + text.length * 34;
-  return { ratio: w / 64, map: make(`pword:${text}:${ink}`, w, 64, (g) => {
-    g.fillStyle = ink; g.font = '500 50px "Inter Variable", Inter, Arial, sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, 34);
+export function planWord(text: string, ink: string, paper?: string) {
+  const w = 70 + text.length * 34, h = 84;
+  return { ratio: w / h, map: make(`pword:${text}:${ink}:${paper}`, w, h, (g) => {
+    if (paper) { g.fillStyle = paper; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill(); }
+    g.fillStyle = ink; g.font = '500 48px "Inter Variable", Inter, Arial, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 3);
   }) };
 }

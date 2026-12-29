@@ -15,7 +15,7 @@ export type Tier = 'desktop' | 'mobile' | 'poster';
 interface Contact { name: string; phone: string }
 export interface Confirmed { booking: BookingRow; court: Court; slot: Slot }
 
-export interface MapSlot { left: number; top: number; width: number; height: number; tone: 'light' | 'dark' }
+export interface MapSlot { left: number; top: number; width: number; height: number }
 
 interface State {
   /* world */

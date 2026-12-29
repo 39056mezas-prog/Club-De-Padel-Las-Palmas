@@ -8,7 +8,7 @@ import { useStore } from '../app/store';
 /** The one persistent canvas. Mounted at the root, never unmounted; routes only move the camera. */
 export default function ClubScene({ tier, active }: { tier: 'desktop' | 'mobile'; active: boolean }) {
   const setWorldReady = useStore((s) => s.setWorldReady);
-  const tone = useStore((s) => s.mapSlot?.tone);
+  const plan = useStore((s) => !!s.mapSlot);
   const light = tier === 'mobile';
   return (
     <Canvas
@@ -22,7 +22,7 @@ export default function ClubScene({ tier, active }: { tier: 'desktop' | 'mobile'
         requestAnimationFrame(() => setWorldReady(true));
       }}
     >
-      {tone ? <ClubPlan tone={tone} /> : <><ClubModel light={light} /><CameraRig /></>}
+      {plan ? <ClubPlan /> : <><ClubModel light={light} /><CameraRig /></>}
     </Canvas>
   );
 }

@@ -1,25 +1,25 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { COURTS, courtKind } from '../../content/courts';
 import { useStore } from '../../app/store';
-import { COURT_PHOTO } from '../../three/shots';
+import { COURT_PHOTO, PHOTO_POS } from '../../three/shots';
 import type { Booking } from './useBooking';
 
 /** A place in the layout for the 3D map. The one shared canvas is moved exactly over it and scrolls with the page. */
-export function MapSlot({ b, tone, className = '' }: { b: Booking; tone: 'light' | 'dark'; className?: string }) {
+export function MapSlot({ b, className = '' }: { b: Booking; className?: string }) {
   const el = useRef<HTMLDivElement>(null);
   const setMapSlot = useStore((s) => s.setMapSlot);
   useLayoutEffect(() => {
     if (b.poster) return;
     const put = () => {
       const r = el.current!.getBoundingClientRect();
-      setMapSlot({ left: Math.round(r.left + scrollX), top: Math.round(r.top + scrollY), width: Math.round(r.width), height: Math.round(r.height), tone });
+      setMapSlot({ left: Math.round(r.left + scrollX), top: Math.round(r.top + scrollY), width: Math.round(r.width), height: Math.round(r.height) });
     };
     put();
     const ro = new ResizeObserver(put);
     ro.observe(el.current!); ro.observe(document.getElementById('main')!);
     addEventListener('resize', put);
     return () => { ro.disconnect(); removeEventListener('resize', put); setMapSlot(null); };
-  }, [b.poster, tone, setMapSlot]);
+  }, [b.poster, setMapSlot]);
   return (
     <div ref={el} className={`pointer-events-none relative ${className}`}>
       {b.poster && <img src="/photo/aerial-top.webp" alt="" className="size-full object-cover" />}
@@ -27,12 +27,23 @@ export function MapSlot({ b, tone, className = '' }: { b: Booking; tone: 'light'
   );
 }
 
-export const MapNote = ({ b, className = '' }: { b: Booking; className?: string }) => (
-  <p className={`text-[13px] text-[var(--cream-64)] ${className}`}>{b.t('book.hint')}</p>
-);
+/** The real club beside the desk: full height on a computer, a band on a phone. A new court fades in over the last one. */
+export function PhotoSide({ src, children }: { src: string; children?: ReactNode }) {
+  return (
+    <div className="photo-side relative h-[232px] overflow-hidden text-white md:h-[280px] lg:fixed lg:inset-y-0 lg:left-0 lg:h-auto lg:w-[25vw]">
+      <PhotoStack src={src} />
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/40 to-transparent px-5 pb-4 pt-16 lg:px-[clamp(20px,2.2vw,40px)] lg:pb-8 short:lg:pb-4">{children}</div>
+    </div>
+  );
+}
+function PhotoStack({ src }: { src: string }) {
+  const last = useRef(src), under = useRef(src);
+  if (last.current !== src) { under.current = last.current; last.current = src; }
+  return <><img src={under.current} alt="" style={{ objectPosition: PHOTO_POS[under.current] }} className="absolute inset-0 size-full object-cover" /><img key={src} src={src} alt="" style={{ objectPosition: PHOTO_POS[src] }} className="photo-in absolute inset-0 size-full object-cover" /></>;
+}
 
 export function Legend({ b, className = '' }: { b: Booking; className?: string }) {
-  const key = [['bg-[#466457]', 'desk.free'], ['bg-[#d6d3c6]', 'desk.taken'], ['bg-[#c4562b]', 'desk.yours']] as const;
+  const key = [['bg-[#3f6653]', 'desk.free'], ['bg-[#cbc9b8]', 'desk.taken'], ['bg-[#c4562b]', 'desk.yours']] as const;
   return (
     <div className={`flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-[13px] text-[var(--cream-64)] ${className}`}>
       {key.map(([c, k]) => <span key={k} className="flex items-center gap-2"><i aria-hidden className={`h-3.5 w-2 rounded-[1px] ${c}`} />{b.t(k)}</span>)}
@@ -106,7 +117,7 @@ export function Details({ b }: { b: Booking }) {
       {show && court && (
         <form noValidate onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className="flex min-h-full flex-col px-7 py-7 sm:px-10 sm:py-9 short:!py-3">
           <button type="button" onClick={() => b.setDetails(false)} className="-ml-1 self-start px-1 py-2 text-[14px] text-[var(--cream-64)] hover:text-cream">← {t('desk.back')}</button>
-          <img src={COURT_PHOTO[court.n]} alt="" className="mt-4 h-[148px] w-full rounded object-cover [@media(max-height:640px)]:hidden" />
+          <img src={COURT_PHOTO[court.n]} alt="" style={{ objectPosition: PHOTO_POS[COURT_PHOTO[court.n]]?.replace('50%', '78%') }} className="mt-4 h-[148px] w-full rounded object-cover [@media(max-height:640px)]:hidden" />
           <h2 className="desk-title mt-6 text-[34px] short:mt-0 short:text-[26px]">{court.name[b.lang]}</h2>
           <dl className="mt-4 short:mt-1">
             {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-6 border-b border-[var(--cream-16)] py-3 short:py-1"><dt className="text-[var(--cream-64)]">{k}</dt><dd className="text-right">{v}</dd></div>)}
@@ -120,7 +131,6 @@ export function Details({ b }: { b: Booking }) {
           {(b.err.name || b.err.phone) && <p role="alert" className="mt-3 text-[14px]">{b.err.name ? t('court.errName') : t('court.errPhone')}</p>}
           <div className="mt-auto pt-8 short:pt-4">
             <button type="submit" className="desk-cta w-full" disabled={b.busy}>{b.busy ? t('court.holding') : t('court.confirm')}</button>
-            <button type="button" onClick={() => void b.tour()} className="mx-auto mt-3 block px-3 py-2 text-[14px] text-[var(--cream-64)] underline decoration-[var(--cream-40)] underline-offset-4 hover:text-cream">{t('book.tour')}</button>
           </div>
         </form>
       )}
