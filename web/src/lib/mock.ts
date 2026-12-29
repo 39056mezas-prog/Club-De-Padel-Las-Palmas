@@ -56,8 +56,8 @@ export const tournaments: Tournament[] = [{
 }];
 
 const TEAMS: [string, string, string][] = [
-  ['t1', 'Padelisa Padel Club', 'PA'], ['t2', 'MUVA', 'MU'], ['t3', 'M7', 'M7'], ['t4', 'Fundación Zoe', 'FU'],
-  ['t5', 'Universe Power', 'UN'], ['t6', 'RH (Rancho Huesca)', 'RH'], ['t7', 'Travis Kicks', 'TR'], ['t8', 'Hotel Las Palmas', 'HO'],
+  ['t1', 'Padelisa Padel Club', 'PAD'], ['t2', 'MUVA', 'MUV'], ['t3', 'M7', 'M7'], ['t4', 'Fundación Zoe', 'ZOE'],
+  ['t5', 'Universe Power', 'UNI'], ['t6', 'RH (Rancho Huesca)', 'RH'], ['t7', 'Travis Kicks', 'TRV'], ['t8', 'Hotel Las Palmas', 'HLP'],
 ];
 export const teams: Team[] = TEAMS.map(([id, name, abbr], i) => ({ id, tournament_id: T_ID, name, abbr, seed: i + 1, group_label: 'A', status: 'active' }));
 

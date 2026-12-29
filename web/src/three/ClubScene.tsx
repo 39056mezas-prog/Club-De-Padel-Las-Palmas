@@ -1,19 +1,26 @@
 import { Canvas } from '@react-three/fiber';
+import * as THREE from 'three';
 import { CameraRig } from './CameraRig';
-import { Splat } from './Splat';
+import { ClubModel } from './club/ClubModel';
+import { useStore } from '../app/store';
 
-/** The one persistent canvas: the Spirula scan of the club. Mounted at the root, never unmounted;
-    routes only move the camera. */
+/** The one persistent canvas. Mounted at the root, never unmounted; routes only move the camera. */
 export default function ClubScene({ tier, active }: { tier: 'desktop' | 'mobile'; active: boolean }) {
+  const setWorldReady = useStore((s) => s.setWorldReady);
+  const light = tier === 'mobile';
   return (
     <Canvas
       frameloop={active ? 'always' : 'never'}
-      dpr={tier === 'mobile' ? [1, 1.5] : [1, 1.75]}
-      gl={{ antialias: false, powerPreference: 'high-performance', alpha: false }}
-      camera={{ fov: 60, near: 0.1, far: 400, position: [0, 2, 10] }}
-      onCreated={({ gl }) => gl.setClearColor('#071410')}
+      shadows={light ? false : { type: THREE.PCFShadowMap }}
+      dpr={light ? [1, 1.5] : [1, 1.75]}
+      gl={{ antialias: true, alpha: false, toneMapping: THREE.NoToneMapping }}
+      camera={{ fov: 40, near: 1, far: 1400, position: [-50, 110, 90] }}
+      onCreated={({ gl }) => {
+        gl.setClearColor('#071410');
+        requestAnimationFrame(() => setWorldReady(true));
+      }}
     >
-      <Splat tier={tier} />
+      <ClubModel light={light} />
       <CameraRig />
     </Canvas>
   );

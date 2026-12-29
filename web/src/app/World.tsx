@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useStore } from './store';
 import { useBackdropStore, useTransition } from './backdrop';
 
@@ -21,7 +20,7 @@ function PhotoLayer() {
     <div aria-hidden className={`fixed inset-0 z-[1] transition-opacity duration-[600ms] ease-[var(--ease-out)] ${src ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
       {layers.map((l, i) => (
         <div key={l.key} className="anim-fade absolute inset-0 overflow-hidden" style={{ zIndex: i }}>
-          {l.video && allowVideo ? (
+          {l.src === 'solid' ? <div className="size-full bg-[radial-gradient(ellipse_at_50%_0%,#0c2119,#071410_65%)]" /> : l.video && allowVideo ? (
             <video src={l.video} poster={l.src} autoPlay muted loop playsInline preload="auto"
               className={`size-full object-cover transition-[filter,transform] duration-[600ms] ${blur ? 'scale-110 blur-xl' : ''}`} />
           ) : (
@@ -30,16 +29,16 @@ function PhotoLayer() {
           )}
         </div>
       ))}
-      <div className="absolute inset-0 z-10 bg-ink transition-opacity duration-[600ms]" style={{ opacity: dim }} />
+      <div className="absolute inset-0 z-10 bg-ink transition-opacity duration-[600ms]" style={{ opacity: src === 'solid' ? 0 : dim }} />
     </div>
   );
 }
 
-/* One grade for the scan and the clips, so colours match at the hand-off. */
+/* Evening grade for the clips. */
 const GRADE_FILTER = 'saturate(.9) brightness(.92) contrast(1.05)';
 const GRADE_OVERLAY = 'linear-gradient(180deg, rgba(64,30,80,.34) 0%, rgba(247,97,20,.05) 40%, rgba(7,20,16,.35) 100%)';
 
-/** The walk-in: a ~2.5 s clip, no UI. Crossfades to the live scan on its last frame. */
+/** The walk-in: a ~2.5 s clip, no UI. Crossfades to the page on its last frame. */
 function TransitionPlayer() {
   const { clip, end } = useTransition();
   const [fading, setFading] = useState(false);
@@ -76,7 +75,7 @@ export function World() {
   const clip = useTransition((s) => s.clip);
   const [mount, setMount] = useState(false);
 
-  // Keep first paint light: the 3D chunk and the scan load once the page is idle.
+  // Keep first paint light: the 3D chunk loads once the page is idle.
   useEffect(() => {
     if (tier === 'poster') return;
     const go = () => setMount(true);
@@ -98,11 +97,11 @@ export function World() {
       <div className={`world transition-[filter] duration-[600ms] ${blur && !src ? 'blur-lg' : ''}`} aria-hidden>
         {mount && tier !== 'poster' && (
           <Suspense fallback={null}>
-            <div className="world" style={{ filter: GRADE_FILTER }}>
+            <div className="world">
               <ClubScene tier={tier} active={active} />
             </div>
-            {/* dusk grade so the daytime scan sits in the brand's evening palette */}
-            <div className="world pointer-events-none" style={{ background: GRADE_OVERLAY }} />
+            {/* the club fades into the dark at the edges, so the title and the panel read */}
+            <div className="world world-shade pointer-events-none" />
           </Suspense>
         )}
       </div>
@@ -112,14 +111,3 @@ export function World() {
   );
 }
 
-export function SplatLoading() {
-  const { t } = useTranslation();
-  const { splatProgress, splatReady, tier } = useStore();
-  if (splatReady || tier === 'poster') return null;
-  return (
-    <div role="status" className="glass t-label inline-flex w-fit items-center gap-3 rounded-full px-4 py-2">
-      <span className="dot-live size-1.5 rounded-full bg-ball" />
-      {t('loading3d')} · {Math.round(splatProgress * 100)}%
-    </div>
-  );
-}

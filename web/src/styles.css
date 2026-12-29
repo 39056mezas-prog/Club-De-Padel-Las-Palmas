@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "@fontsource/instrument-serif/400.css";
 @import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource/newsreader/400.css";
+@import "@fontsource/newsreader/400-italic.css";
 @import "@fontsource-variable/inter";
 @import "@fontsource/barlow-condensed/500.css";
 @import "@fontsource/barlow-condensed/600.css";
@@ -13,13 +15,14 @@
   --color-panel: #0e2f23;      /* panel */
   --color-brand: #184d39;      /* brand green */
   --color-cream: #ecefe2;      /* text */
-  --color-ball: #f76114;       /* action orange: fills, outlines, badges, never text */
+  --color-ball: #f76114;       /* action orange */
   --color-free: #7be08a;       /* free / confirmed */
   --color-glass-court: #2f86c9;
   --color-clay: #c2593a;
   --color-solo: #b5d334;
 
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-title: "Newsreader", ui-serif, Georgia, serif; /* welcome, cards, court name */
   --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
   --font-data: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -39,6 +42,7 @@
   --cream-64: rgb(236 239 226 / .64);
   --cream-40: rgb(236 239 226 / .4);
   --glass: rgb(14 47 35 / .6);
+  --color-ball-text: #fb7430; /* orange for small labels */
   --gutter: 64px;
 }
 @media (max-width: 767px) { :root { --gutter: 20px; } }
@@ -65,6 +69,23 @@ body {
 .t-data { font-family: var(--font-data); text-transform: uppercase; letter-spacing: .04em; }
 .t-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--cream-64); }
 
+.t-light { font-family: var(--font-sans); font-weight: 300; font-size: clamp(38px, 4.1vw, 60px); line-height: 1.02; letter-spacing: -.025em; }
+.t-tag { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--cream-64); }
+
+/* ── Controls ── */
+.btn-cta, .btn-line { display: inline-flex; align-items: center; justify-content: center; gap: 12px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; transition: filter .22s, transform .22s, border-color .22s, box-shadow .22s; }
+.btn-cta { background: var(--color-ball); color: var(--color-ink); box-shadow: 0 14px 40px -12px rgb(247 97 20 / .55); }
+.btn-cta:hover { filter: brightness(1.1); }
+.btn-cta:active, .btn-line:active { transform: scale(.98); }
+.btn-cta:disabled { background: rgb(236 239 226 / .06); color: var(--cream-40); box-shadow: none; pointer-events: none; }
+.btn-line { border: 1px solid var(--cream-40); }
+.btn-line:hover { border-color: var(--color-cream); }
+.chip { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--cream-16); border-radius: 12px; background: rgb(236 239 226 / .05); transition: border-color .22s, background-color .22s; }
+.chip:hover { border-color: var(--cream-64); }
+.chip:disabled { opacity: .35; text-decoration: line-through; pointer-events: none; }
+.chip-on { background: var(--color-ball); border-color: var(--color-ball); color: var(--color-ink); font-weight: 600; }
+.photo-tile { display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--cream-16); background: var(--color-panel); cursor: zoom-in; }
+
 /* ── Glass ── */
 .glass {
   background: var(--glass);
@@ -73,6 +94,17 @@ body {
   border: 1px solid var(--cream-16);
 }
 .glass-strong { background: rgb(10 34 26 / .82); }
+
+.glass-nav { background: linear-gradient(100deg, rgb(236 239 226 / .12), rgb(14 47 35 / .38) 45%, rgb(236 239 226 / .07)); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--cream-16); box-shadow: 0 16px 40px -18px rgb(0 0 0 / .6); }
+.glass-card, .book-panel { background: linear-gradient(150deg, rgb(20 58 45 / .92), rgb(9 32 25 / .94)); border: 1px solid var(--cream-16); box-shadow: 0 30px 70px -30px rgb(0 0 0 / .8); }
+.glass-card { border-radius: 18px; }
+.arrive-card { background: rgb(8 32 25 / .95); border: 1px solid var(--cream-16); border-radius: 22px 22px 0 0; }
+
+/* the nine courts as buttons: hidden until the keyboard reaches them */
+.court-keys { position: absolute; display: flex; flex-wrap: wrap; gap: 8px; max-width: 300px; margin-top: 20px; opacity: 0; }
+.court-keys button { pointer-events: none; }
+.court-keys:focus-within { opacity: 1; }
+.court-keys:focus-within button { pointer-events: auto; }
 
 /* ── Motion tokens (mirrors src/ui/motion.ts) ── */
 @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
@@ -96,3 +128,7 @@ body {
 /* The persistent 3D world sits under everything. */
 .world { position: fixed; inset: 0; z-index: 0; }
 .world canvas { display: block; }
+.world-shade { background: linear-gradient(90deg, rgb(7 20 16 / .72), transparent 45%), radial-gradient(ellipse 70% 80% at 54% 46%, rgb(7 20 16 / .12) 30%, rgb(7 20 16 / .88) 120%); }
+
+/* wide pages: 5.6% margins, like the agenda layout */
+.page-x { padding-inline: max(20px, 5.6vw, calc((100vw - 1560px) / 2)); }

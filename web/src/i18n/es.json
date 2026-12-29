@@ -9,40 +9,45 @@
     "book": "Reservar",
     "menu": "Menú",
     "search": "Buscar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "club": "El club",
+    "bolea": "La Bolea",
+    "gallery": "Galería",
+    "tournaments": "Torneos",
+    "leagueShort": "Liga"
   },
   "kicker": "Las Palmas · Club de Pádel · Ensenada, B.C.",
   "cielo": {
-    "title": "Somos #MasQuePadel",
     "cta": "Explorar club",
-    "step": "01 · Cielo"
+    "step": "01 · Cielo",
+    "title1": "Somos",
+    "title2": "#MasQuePadel"
   },
   "entrada": {
     "kicker": "Las Palmas · Club de Pádel",
     "title1": "Bienvenido a",
     "title2": "Las Palmas.",
     "sub": "Elige por dónde empezar. Te llevamos ahí.",
-    "hint": "Pasa el cursor o usa ← → para explorar",
     "cards": {
       "courts": {
         "title": "Ver canchas",
-        "desc": "Te damos la cancha libre más próxima. Reservas en dos toques."
+        "desc": "Encuentra tu próxima cancha"
       },
       "league": {
         "title": "Torneos",
-        "desc": "Palmas Padel League 2026: tabla y encuentros en vivo."
+        "desc": "Tabla y encuentros de la liga"
       },
       "events": {
         "title": "Eventos",
-        "desc": "Americanos, clínicas y noches en La Bolea."
+        "desc": "Americanos, clínicas y noches"
       },
       "shop": {
         "title": "Shop",
-        "desc": "Playeras, gorras y accesorios del club. Compra en tienda."
+        "desc": "Playeras, gorras y accesorios"
       },
       "restaurant": {
         "title": "Restaurante ·\nLa Bolea",
-        "desc": "Cocina y barra junto a la cancha."
+        "desc": "Cocina y barra junto a la cancha"
       }
     },
     "bookCourt": "Reservar cancha"
@@ -104,7 +109,7 @@
     "kicker": "Cocina & bar, junto a la cancha",
     "title": "La Bolea",
     "sub": "Se queda uno más de lo que planeaba. Mariscos, tacos, barra completa y la terraza encendida hasta tarde.",
-    "sample": "Menú de muestra",
+    "sample": "Menú de muestra — pendiente de reemplazar.",
     "back": "Volver al club"
   },
   "league": {
@@ -124,14 +129,18 @@
     "sets": "Sets",
     "pts": "Pts",
     "played": "{{a}} de {{b}} partidos jugados",
-    "sample": "Datos de muestra · 22 nov",
-    "vs": "vs"
-  },
-  "soon": {
-    "kicker": "Próximamente",
-    "events": "Eventos llega en la siguiente entrega: agenda semanal, americanos y liga en el layout de la mockup.",
-    "shop": "El catálogo del Shop llega en la siguiente entrega. Mientras, pásate a la tienda junto a la entrada.",
-    "back": "Volver a la entrada"
+    "sample": "Datos de muestra · conecta Supabase para datos en vivo",
+    "vs": "vs",
+    "org": "Las Palmas Club de Pádel",
+    "summary": "8 equipos · {{ties}} encuentros · {{a}}/{{b}} partidos jugados",
+    "season": "Temporada",
+    "heading": "Tabla 2026",
+    "count": "{{a}}/{{b}} partidos",
+    "wl": "G–P",
+    "games": "Juegos",
+    "dif": "Dif",
+    "tie": "Empate",
+    "note": "Los dos primeros avanzan. PTS son puntos de liga; la tabla se ordena por puntos y se desempata por diferencia de sets, luego diferencia de juegos."
   },
   "fallback": {
     "no3d": "Tu dispositivo muestra fotos en lugar del club en 3D. Todo lo demás funciona igual."
@@ -227,7 +236,39 @@
     "privateTileSub": "Empresas, cumpleaños y torneos privados · Canchas + La Bolea",
     "signupMsg": "Hola, quiero inscribirme a: {{title}} ({{when}})",
     "infoMsg": "Hola, quiero información de: {{title}}",
-    "noneDay": "Nada programado este día. Las canchas están abiertas: reserva cuando quieras."
+    "noneDay": "Nada programado este día. Las canchas están abiertas: reserva cuando quieras.",
+    "searchBox": "Buscar eventos, canchas…",
+    "seeTableShort": "Ver tabla",
+    "seeCalendar": "Calendario y resultados",
+    "bookTitle": "Reserva tu cancha",
+    "bookSub": "Te damos la más próxima libre",
+    "day": "Día",
+    "hour": "Hora",
+    "mode": "Modalidad",
+    "doubles": "Dobles",
+    "courtFree": "{{court}} libre",
+    "noneFree": "Sin canchas a esa hora",
+    "noneFreeSub": "Prueba otra hora",
+    "see3d": "Ver en 3D",
+    "availToday": "Disponible hoy",
+    "availTomorrow": "Disponible mañana",
+    "wholeDay": "Ver todo el día",
+    "fullCourt": "Llena",
+    "upcoming": "Próximos eventos",
+    "thisMonth": "Este mes",
+    "tags": {
+      "liga": "Serie",
+      "americano": "Nivel",
+      "torneo": "Nivel",
+      "clinica": "Tema",
+      "social": "Lugar"
+    },
+    "spots": "{{n}} lugares",
+    "matchesCount": "{{a}}/{{b}} partidos",
+    "fullLeague": "Ver tabla completa, encuentros y calendario",
+    "openMaps": "Abrir en Google Maps",
+    "hours": "Horario: {{hours}}",
+    "sample": "Eventos, horarios y disponibilidad de muestra"
   },
   "promo": {
     "nextEvent": "Próximo evento",
@@ -293,7 +334,7 @@
     },
     "book": {
       "title": "Reservar cancha · Las Palmas Club de Pádel",
-      "desc": "Te damos la cancha libre más próxima. Confirma con tu nombre y WhatsApp."
+      "desc": "Las nueve canchas del club en 3D. Elige la tuya, el día y la hora, y confirma con tu nombre y WhatsApp."
     },
     "done": {
       "title": "Reserva apartada · Las Palmas",
@@ -314,6 +355,10 @@
     "bolea": {
       "title": "La Bolea · Cocina y bar junto a la cancha",
       "desc": "Mariscos, tacos, barra completa y la terraza encendida hasta tarde, en Las Palmas Club de Pádel."
+    },
+    "gallery": {
+      "title": "Galería · Las Palmas Club de Pádel",
+      "desc": "Fotos del club: padel de noche, arcilla al atardecer y la mesa de La Bolea."
     }
   },
   "search": {
@@ -327,6 +372,43 @@
       "events": "Eventos",
       "products": "Shop",
       "menu": "La Bolea"
+    }
+  },
+  "book": {
+    "eyebrow": "El club, en 3D",
+    "title": "Reserva tu cancha.",
+    "sub": "Las nueve canchas en su posición real. Gira el plano y elige una.",
+    "legend": "Colores del plano",
+    "glass": "Cristal",
+    "clay": "Arcilla",
+    "solo": "1v1 · Cancha 9",
+    "pick": "Elige una cancha",
+    "close": "Cerrar cancha",
+    "hour": "Hora · 90 min",
+    "name": "Nombre",
+    "tour": "Ver el recorrido",
+    "tourAgain": "Ver el recorrido otra vez",
+    "here": "Reservar"
+  },
+  "arrive": {
+    "kicker": "Llegaste",
+    "surface": "Superficie",
+    "noTime": "Sin elegir",
+    "back": "Volver al plano"
+  },
+  "status": {
+    "here": "Estás en",
+    "drag": "Arrastra para girar"
+  },
+  "gallery": {
+    "eyebrow": "Galería",
+    "title": "Somos #MasQuePadel.",
+    "filter": "Filtrar fotos",
+    "tags": {
+      "all": "Todo",
+      "padel": "Padel",
+      "club": "El club",
+      "bolea": "La Bolea"
     }
   }
 }

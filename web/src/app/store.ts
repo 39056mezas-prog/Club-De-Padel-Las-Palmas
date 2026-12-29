@@ -9,7 +9,7 @@ const ls = {
   set(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
 
-export type StopId = 'sky' | 'gate' | 'overview' | `court-${number}` | 'bolea';
+export type StopId = 'sky' | 'map' | 'gallery' | `court-${number}` | 'bolea';
 export type Tier = 'desktop' | 'mobile' | 'poster';
 
 interface Contact { name: string; phone: string }
@@ -19,26 +19,30 @@ interface State {
   /* world */
   stop: StopId;
   tier: Tier;
-  splatProgress: number;   // 0..1
-  splatReady: boolean;
-  splatFailed: boolean;
+  worldReady: boolean;
   setStop: (s: StopId) => void;
   setTier: (t: Tier) => void;
-  setSplat: (p: Partial<Pick<State, 'splatProgress' | 'splatReady' | 'splatFailed'>>) => void;
+  setWorldReady: (b: boolean) => void;
+
+  /* the 3D club, driven by the booking */
+  freeCourts: number[] | null;    // null = no hour chosen yet, every court looks the same
+  selectedCourt: number | null;
+  hoverCourt: number | null;
+  showLabels: boolean;
+  pick: { n: number; at: number } | null; // a court clicked in 3D
+  setCourtView: (v: Partial<Pick<State, 'freeCourts' | 'selectedCourt' | 'showLabels'>>) => void;
+  setHoverCourt: (n: number | null) => void;
+  requestPick: (n: number) => void;
 
   /* visitor */
   visited: boolean;
   markVisited: () => void;
-  walkedIn: boolean;           // came to the court through the walk-in (Back plays it reversed)
-  setWalkedIn: (b: boolean) => void;
   contact: Contact;
   setContact: (c: Contact) => void;
 
   /* booking */
   assigned: Assigned | null;
-  courtIdx: number;        // index into assigned.free
   setAssigned: (a: Assigned | null) => void;
-  setCourtIdx: (i: number) => void;
   confirmed: Confirmed | null;
   setConfirmed: (c: Confirmed | null) => void;
 }
@@ -46,24 +50,27 @@ interface State {
 export const useStore = create<State>((set) => ({
   stop: 'sky',
   tier: 'desktop',
-  splatProgress: 0,
-  splatReady: false,
-  splatFailed: false,
+  worldReady: false,
   setStop: (stop) => set({ stop }),
   setTier: (tier) => set({ tier }),
-  setSplat: (p) => set(p),
+  setWorldReady: (worldReady) => set({ worldReady }),
+
+  freeCourts: null,
+  selectedCourt: null,
+  hoverCourt: null,
+  showLabels: false,
+  pick: null,
+  setCourtView: (v) => set(v),
+  setHoverCourt: (hoverCourt) => set((s) => (s.hoverCourt === hoverCourt ? s : { hoverCourt })),
+  requestPick: (n) => set({ pick: { n, at: Date.now() } }),
 
   visited: ls.get('lp.visited', false),
   markVisited: () => { ls.set('lp.visited', true); set({ visited: true }); },
-  walkedIn: false,
-  setWalkedIn: (walkedIn) => set({ walkedIn }),
   contact: ls.get<Contact>('lp.contact', { name: '', phone: '' }),
   setContact: (contact) => { ls.set('lp.contact', contact); set({ contact }); },
 
   assigned: null,
-  courtIdx: 0,
-  setAssigned: (assigned) => set({ assigned, courtIdx: 0 }),
-  setCourtIdx: (courtIdx) => set({ courtIdx }),
+  setAssigned: (assigned) => set({ assigned }),
   confirmed: null,
   setConfirmed: (confirmed) => set({ confirmed }),
 }));

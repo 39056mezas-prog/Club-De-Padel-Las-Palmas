@@ -1,355 +1,310 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
 import * as api from '../lib/api';
-import type { ClubEvent, EventType } from '../content/events';
-import type { Standing } from '../lib/types';
+import type { ClubEvent } from '../content/events';
+import type { Standing, TakenRange, Tournament } from '../lib/types';
 import { CLUB, MEMBERSHIP } from '../content/club';
-import { COURTS, SURFACE_LABEL } from '../content/courts';
-import { dayISO, freeCourtsAt } from '../lib/slots';
+import { COURTS, SURFACE_LABEL, type Court } from '../content/courts';
+import { dayISO, freeCourtsAt, isTaken, type Slot } from '../lib/slots';
 import { contactLink } from '../lib/contact';
-import { icsFor } from '../lib/format';
+import { dayLabel } from '../lib/format';
+import { useTodayHours } from '../lib/useTodayHours';
 import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
-import { Badge, LiveDot } from '../ui/Badge';
-import { Arrow, ButtonLink } from '../ui/Button';
-import { PromoTile, useGapFill } from '../ui/PromoTile';
-import { useColumns } from '../ui/useColumns';
+import { prefersReducedMotion } from '../ui/motion';
+import { Arrow } from '../ui/Button';
 import { Footer } from '../ui/Footer';
 import { BottomBar } from '../ui/BottomBar';
 
 type Lang = 'es' | 'en';
-const TYPES: EventType[] = ['liga', 'americano', 'torneo', 'clinica', 'social'];
-const startOfWeek = (d = new Date()) => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+type DayData = { slots: Slot[]; taken: TakenRange[] };
+const LEAD_MS = 20 * 60000;
+const DAY = 86400000;
+const h2 = 't-data text-[34px] font-semibold leading-none !tracking-[.01em] md:text-[38px]';
+const card = 'rounded-[16px] border border-[var(--cream-16)] bg-[#0b2219]';
+const btnCream = 'inline-flex h-11 items-center rounded-[10px] bg-cream px-4 text-[14px] font-medium text-ink hover:bg-white';
+const btnLine = 'inline-flex h-11 items-center rounded-[10px] border border-[var(--cream-40)] px-4 text-[14px] font-medium hover:border-cream';
+const locale = (l: Lang) => (l === 'en' ? 'en-US' : 'es-MX');
+const when = (e: ClubEvent, lang: Lang) => { const d = new Date(e.starts_at); return [d.toLocaleDateString(locale(lang), { weekday: 'short', day: 'numeric', month: 'short' }), d.toLocaleTimeString(locale(lang), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })]; };
 
-function InfoBar() {
-  const { t } = useTranslation();
-  return (
-    <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-1 text-[13px] text-[var(--cream-64)]">
-      <span className="inline-flex items-center gap-2 text-cream"><LiveDot />{t('info.open', { hours: '6:00 – 23:00' })}</span>
-      <span className="max-md:hidden">{CLUB.address}</span>
-      <span className="ml-auto flex gap-4">
-        <a href={contactLink('Hola')} target="_blank" rel="noreferrer" className="hover:text-cream">{t('info.whatsapp')}</a>
-        <a href={CLUB.instagram} target="_blank" rel="noreferrer" className="hover:text-cream">{t('info.instagram')}</a>
-      </span>
-    </div>
-  );
-}
-
-function Featured({ items, lang }: { items: ClubEvent[]; lang: Lang }) {
+/** Wide slides with the neighbours peeking in on both sides; it goes round without an end. */
+function Carousel({ items, lang }: { items: ClubEvent[]; lang: Lang }) {
   const { t } = useTranslation();
   const [i, setI] = useState(0);
+  const [hold, setHold] = useState(false);
   const n = items.length;
-  useEffect(() => { if (n < 2) return; const id = setInterval(() => setI((x) => (x + 1) % n), 8000); return () => clearInterval(id); }, [n]);
-  if (!n) return null;
-  const loc = lang === 'en' ? 'en-US' : 'es-MX';
+  useEffect(() => {
+    if (n < 2 || hold || prefersReducedMotion()) return;
+    const id = setInterval(() => setI((x) => x + 1), 8000);
+    return () => clearInterval(id);
+  }, [n, hold]);
+  if (!n) return <div className="mx-auto h-[435px] w-[88vw] animate-pulse rounded-[18px] bg-white/5 md:w-[84.5vw]" />;
+  const at = ((i % n) + n) % n;
+  const arrow = 'absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-ink/45 hover:bg-ink/80 max-md:hidden';
+  const chevron = (d: string) => <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
   return (
-    <section aria-roledescription="carrusel" aria-label={t('events.featured')} className="relative overflow-x-clip">
-      <div className="overflow-hidden">
-        <div className="flex gap-4 transition-transform duration-[700ms] ease-[var(--ease-out)]" style={{ paddingInline: 'calc((100vw - min(86vw, 1100px)) / 2)', transform: `translateX(calc(${-i} * (min(86vw, 1100px) + 16px)))` }}>
-          {items.map((e, k) => {
-            const d = new Date(e.starts_at);
+    <section aria-roledescription="carrusel" aria-label={t('events.featured')} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
+      <div className="overflow-x-clip">
+        <div className="relative mx-auto h-[440px] w-[88vw] md:h-[clamp(400px,32vw,600px)] md:w-[84.5vw]">
+          {[-2, -1, 0, 1, 2].map((o) => {
+            const k = i + o, e = items[((k % n) + n) % n], [date, time] = when(e, lang), on = o === 0;
             return (
-              <article key={e.id} aria-hidden={k !== i} className={`relative aspect-[4/5] w-[min(86vw,1100px)] shrink-0 overflow-hidden rounded-[22px] border border-[var(--cream-16)] transition-opacity duration-[700ms] sm:aspect-[16/10] md:aspect-[21/8] ${k === i ? 'opacity-100' : 'opacity-40'}`}>
-                <img src={e.poster} alt="" className="absolute inset-0 size-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-transparent" />
-                <div className="relative flex h-full max-w-[640px] flex-col justify-end gap-3 p-6 md:p-10">
-                  <p className="t-label">{t('events.featured')}</p>
-                  <h2 className="t-h1 border-l-4 border-ball pl-4 !text-[clamp(36px,5vw,64px)]">{e.title}</h2>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Badge t="status">{t(`events.status.${e.status}`)}</Badge>
-                    <span className="t-data text-[17px]">{e.subtitle} | {d.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' })} | {d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })}</span>
+              <article key={k} inert={!on} aria-hidden={!on} style={{ transform: `translateX(calc(${o} * (100% + 1.4vw)))` }}
+                className={`absolute inset-0 overflow-hidden rounded-[18px] transition-[transform,opacity] duration-[700ms] ease-[var(--ease-out)] ${on ? '' : 'opacity-60'}`}>
+                <img src={e.hero ?? e.poster} alt="" className="absolute inset-0 size-full object-cover object-[50%_30%]" />
+                <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(7_20_16/.88),rgb(7_20_16/.45)_52%,transparent_80%)]" />
+                <div className="absolute inset-x-5 bottom-8 md:inset-x-[4vw] md:bottom-[12%]">
+                  <div className="max-w-[620px] border-l-[6px] border-ball pl-4">
+                    <h2 className="t-data text-[clamp(42px,4.7vw,78px)] font-bold leading-[.96] !tracking-[0]">{e.title}</h2>
+                    <p className="mt-3 flex w-fit flex-wrap items-stretch bg-ink/70">
+                      <span className="t-data grid place-items-center bg-ball px-3 py-1 text-[19px] font-semibold leading-6 text-ink">{t(`events.status.${e.status}`)}</span>
+                      <span className="px-3 py-1.5 text-[15px]">{e.subtitle.split(' · ')[0]} | {date} | {time}</span>
+                    </p>
                   </div>
-                  {k === i && (
-                    <div className="mt-2 flex flex-wrap gap-3">
-                      {e.type === 'liga'
-                        ? <ButtonLink to="/torneos" variant="secondary" size="sm">{t('events.seeTable')}</ButtonLink>
-                        : <a href={contactLink(t('events.signupMsg', { title: e.title, when: d.toLocaleString(loc) }))} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-full bg-cream px-4 text-[14px] font-medium text-ink">{t(`events.actions.${e.action}`)}</a>}
-                      <a href={`data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor({ title: e.title, startISO: e.starts_at, endISO: e.ends_at ?? new Date(d.getTime() + 2 * 3600e3).toISOString(), location: CLUB.address, description: e.subtitle }))}`} download={`${e.id}.ics`} className="inline-flex h-9 items-center rounded-full border border-[var(--cream-40)] px-4 text-[14px] hover:border-cream">{t('events.addCal')}</a>
-                    </div>
-                  )}
+                  <div className="mt-5 flex flex-wrap gap-2.5 md:pl-6">
+                    {e.type === 'liga' ? (
+                      <><Link to="/torneos" className={btnCream}>{t('events.seeTableShort')}</Link><Link to="/torneos" state={{ tab: 'calendar' }} className={btnLine}>{t('events.seeCalendar')}</Link></>
+                    ) : (
+                      <a href={contactLink(t('events.signupMsg', { title: e.title, when: `${date} ${time}` }))} target="_blank" rel="noreferrer" className={btnCream}>{t(`events.actions.${e.action}`)}</a>
+                    )}
+                  </div>
                 </div>
               </article>
             );
           })}
+          <button aria-label={t('events.prev')} onClick={() => setI(i - 1)} className={`${arrow} left-3`}>{chevron('M11 3 5 9l6 6')}</button>
+          <button aria-label={t('events.next')} onClick={() => setI(i + 1)} className={`${arrow} right-3`}>{chevron('m7 3 6 6-6 6')}</button>
         </div>
       </div>
-      <div className="mt-4 flex items-center justify-center gap-4">
-        <button aria-label={t('events.prev')} onClick={() => setI((i - 1 + n) % n)} className="grid size-9 place-items-center rounded-full border border-[var(--cream-16)] hover:bg-white/8">‹</button>
-        <div className="flex gap-1.5" role="tablist">
-          {items.map((e, k) => <button key={e.id} role="tab" aria-selected={k === i} aria-label={e.title} onClick={() => setI(k)} className={`h-[3px] rounded-full transition-all ${k === i ? 'w-6 bg-ball' : 'w-2 bg-white/30'}`} />)}
-        </div>
-        <button aria-label={t('events.next')} onClick={() => setI((i + 1) % n)} className="grid size-9 place-items-center rounded-full border border-[var(--cream-16)] hover:bg-white/8">›</button>
+      <div className="mt-2 flex justify-center">
+        {items.map((e, k) => (
+          <button key={e.id} aria-label={e.title} aria-current={k === at} onClick={() => setI(i + k - at)} className="grid h-7 place-items-center px-[3px]"><i className={`block h-[5px] rounded-full transition-all ${k === at ? 'w-6 bg-ball' : 'w-2 bg-white/30'}`} /></button>
+        ))}
       </div>
     </section>
   );
 }
 
-function QuickBook({ lang }: { lang: Lang }) {
+function Field({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: React.ReactNode }) {
+  return (
+    <label className="block min-w-0 flex-1 rounded-[10px] border border-[var(--cream-16)] bg-ink/25 px-4 py-2 focus-within:border-ball hover:border-[var(--cream-40)]">
+      <span className="block text-[11px] text-[var(--cream-64)]">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full appearance-none truncate bg-transparent text-[15px] outline-none focus-visible:outline-none max-md:text-[16px]">{children}</select>
+    </label>
+  );
+}
+
+/** "Reserva tu cancha": day, hour and format; answers with the nearest free court. */
+function BookingBar({ lang }: { lang: Lang }) {
   const { t } = useTranslation();
   const nav = useNavigate();
   const setAssigned = useStore((s) => s.setAssigned);
-  const [a, setA] = useState<api.Assigned | null>(null);
-  const [alts, setAlts] = useState<api.Assigned[]>([]);
+  const days = useMemo(() => Array.from({ length: CLUB.daysAhead }, (_, k) => dayISO(new Date(new Date().setHours(12, 0, 0, 0) + k * DAY))), []);
+  const [day, setDay] = useState('');
+  const [start, setStart] = useState('');
+  const [mode, setMode] = useState<'doubles' | 'solo'>('doubles');
+  const [data, setData] = useState<(DayData & { day: string }) | null>(null);
+  useEffect(() => { void api.nextFreeSlot().then((a) => { setDay(a?.slot.day ?? days[0]); setStart(a?.slot.start ?? ''); }); }, [days]);
   useEffect(() => {
-    void (async () => {
-      const first = await api.nextFreeSlot();
-      setA(first);
-      if (!first) return;
-      const { slots, taken } = await api.daySlots(first.slot.day);
-      const later = slots.filter((s) => s.startISO > first.slot.startISO).map((s) => ({ slot: s, free: freeCourtsAt(COURTS, s, taken) })).filter((x) => x.free.length).slice(0, 2).map((x) => ({ slot: x.slot, court: x.free[0], free: x.free }));
-      const tm = new Date(`${first.slot.day}T00:00:00`); tm.setDate(tm.getDate() + 1);
-      const tmr = await api.daySlots(dayISO(tm));
-      const evening = tmr.slots.filter((s) => s.start >= '19:00').map((s) => ({ slot: s, free: freeCourtsAt(COURTS, s, tmr.taken) })).find((x) => x.free.length);
-      setAlts([...later, ...(evening ? [{ slot: evening.slot, court: evening.free[0], free: evening.free }] : [])]);
-    })();
-  }, []);
-  const go = (x: api.Assigned) => { setAssigned(x); nav('/reservar'); };
-  const today = a && a.slot.day === dayISO(new Date());
+    if (!day) return;
+    let alive = true;
+    void api.daySlots(day).then((x) => { if (alive) setData({ ...x, day }); });
+    return () => { alive = false; };
+  }, [day]);
+  const open = useMemo(() => (data?.slots ?? []).filter((s) => Date.parse(s.startISO) > Date.now() + LEAD_MS), [data]);
+  useEffect(() => { if (open.length && !open.some((s) => s.start === start)) setStart(open[0].start); }, [open, start]);
+  const slot = data?.day === day ? open.find((s) => s.start === start) : undefined;
+  const free = slot && data ? freeCourtsAt(COURTS.filter((c) => c.singles === (mode === 'solo')), slot, data.taken) : [];
+  const court = free[0];
   return (
-    <section className="glass rounded-[22px] p-5 md:flex md:items-center md:gap-8 md:p-6">
-      <div className="min-w-0 flex-1">
-        <p className="t-label flex items-center gap-2"><LiveDot />{t('events.quickKicker')}</p>
-        {a ? (
-          <>
-            <p className="t-data mt-2 text-[34px] font-bold leading-none md:text-[40px]">{today ? t('court.today') : a.slot.day} {a.slot.start} · {a.court.name[lang]}</p>
-            <p className="mt-1 text-[14px] text-[var(--cream-64)]">{SURFACE_LABEL[a.court.surface][lang]} · {a.court.singles ? '1 v 1' : lang === 'en' ? 'doubles' : 'dobles'} · 90 min</p>
-          </>
-        ) : <p className="t-data mt-2 h-10 w-64 animate-pulse rounded bg-white/5" />}
+    <section className="flex flex-col gap-4 rounded-[16px] border border-[#2b5a47] bg-panel p-5 xl:flex-row xl:items-center md:px-6">
+      <div className="shrink-0 xl:w-[196px]"><h2 className="t-data text-[25px] font-semibold leading-tight !tracking-[.02em]">{t('events.bookTitle')}</h2><p className="text-[12px] text-[var(--cream-64)]">{t('events.bookSub')}</p></div>
+      <div className="grid flex-[2] grid-cols-2 gap-3 md:flex">
+        <Field label={t('events.day')} value={day} onChange={setDay}>{days.map((d) => <option key={d} value={d} className="bg-panel">{dayLabel(d, lang, t)}</option>)}</Field>
+        <Field label={t('events.hour')} value={start} onChange={setStart}>{open.map((s) => <option key={s.start} value={s.start} className="bg-panel">{s.start} · 90 min</option>)}</Field>
+        <Field label={t('events.mode')} value={mode} onChange={(v) => setMode(v as 'doubles' | 'solo')}><option value="doubles" className="bg-panel">{t('events.doubles')}</option><option value="solo" className="bg-panel">1 v 1</option></Field>
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-2 md:mt-0">
-        <span className="t-label mr-1">{t('events.otherTime')}</span>
-        {alts.map((x) => (
-          <button key={x.slot.startISO} onClick={() => go(x)} className="t-data h-10 rounded-[10px] border border-[var(--cream-16)] px-3 text-[16px] hover:border-cream">
-            {x.slot.day === a?.slot.day ? x.slot.start : `${t('events.tomorrow')} ${x.slot.start}`}
-          </button>
+      <div aria-live="polite" className={`flex min-h-[56px] flex-1 items-center gap-3 rounded-[10px] border px-4 py-2 ${court ? 'border-[#3f7d57] bg-free/10' : 'border-[var(--cream-16)]'}`}>
+        <i aria-hidden className={`size-2 shrink-0 rounded-full ${court ? 'bg-free' : 'bg-white/30'}`} />
+        <span><b className="block text-[15px] font-medium leading-tight">{court ? t('events.courtFree', { court: court.name[lang] }) : t('events.noneFree')}</b>
+          <span className="text-[12px] text-[var(--cream-64)]">{court ? `${SURFACE_LABEL[court.surface][lang]} · ${court.price ? `$${court.price}` : t('court.priceTbd')}` : t('events.noneFreeSub')}</span></span>
+      </div>
+      <div className="flex items-center gap-4">
+        <button disabled={!court} onClick={() => { if (court && slot) { setAssigned({ slot, court, free }); nav('/reservar'); } }} className="t-data h-[54px] flex-1 rounded-[10px] bg-ball px-7 text-[21px] font-semibold text-ink hover:brightness-110 disabled:opacity-40">{t('nav.book')}</button>
+        <Link to="/reservar" className="flex h-11 items-center gap-2 whitespace-nowrap text-[13px] font-medium hover:text-white">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" /></svg>{t('events.see3d')}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** The nine courts with the next hour each one is free. Once today is over it shows tomorrow. */
+function Available({ lang }: { lang: Lang }) {
+  const { t } = useTranslation();
+  const nav = useNavigate();
+  const setAssigned = useStore((s) => s.setAssigned);
+  const [d, setD] = useState<{ tomorrow: boolean; rows: { court: Court; slot: Slot | null }[] } | null>(null);
+  const load = useCallback(async () => {
+    for (const k of [0, 1]) {
+      const { slots, taken } = await api.daySlots(dayISO(new Date(Date.now() + k * DAY)));
+      const open = slots.filter((s) => Date.parse(s.startISO) > Date.now() + LEAD_MS);
+      if (!open.length && k === 0) continue;
+      setD({ tomorrow: k === 1, rows: COURTS.map((court) => ({ court, slot: open.find((s) => !isTaken(court.id, s, taken)) ?? null })) });
+      return;
+    }
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+  const first = d?.rows.map((r) => r.slot?.start ?? '99').sort()[0];
+  const dot = { glass: 'bg-glass-court', clay: 'bg-clay', solo: 'bg-solo' };
+  return (
+    <section>
+      <div className="flex items-end justify-between gap-4"><h2 className={h2}>{d?.tomorrow ? t('events.availTomorrow') : t('events.availToday')}</h2><Link to="/reservar" className="shrink-0 text-[13px] font-medium hover:underline">{t('events.wholeDay')} →</Link></div>
+      <ul className="no-scrollbar mt-5 flex gap-2.5 overflow-x-auto max-md:-mx-5 max-md:px-5 lg:grid lg:grid-cols-9">
+        {(d?.rows ?? COURTS.map((court) => ({ court, slot: null }))).map(({ court, slot }) => (
+          <li key={court.id} className="w-[128px] shrink-0 lg:w-auto">
+            <button disabled={!slot} onClick={() => { if (slot) { setAssigned({ slot, court, free: [court] }); nav('/reservar'); } }}
+              className={`h-[96px] w-full rounded-[12px] border bg-[#0d271d] px-3.5 text-left transition-colors hover:border-cream disabled:opacity-45 ${slot && slot.start === first ? 'border-[#3f7d57]' : 'border-[var(--cream-16)]'}`}>
+              <span className="flex items-center gap-2 whitespace-nowrap text-[12px] text-cream/80"><i aria-hidden className={`size-2 rounded-[2px] ${dot[court.surface]}`} />{court.name[lang]}{court.singles && ' · 1v1'}</span>
+              <span className="mt-1.5 block font-data text-[29px] font-semibold leading-none">{slot ? slot.start : d ? t('events.fullCourt') : '–'}</span>
+            </button>
+          </li>
         ))}
-      </div>
-      <button disabled={!a} onClick={() => a && go(a)} className="mt-4 w-full rounded-[14px] bg-ball px-8 py-3 text-ink transition hover:brightness-110 disabled:opacity-50 md:mt-0 md:w-auto">
-        <span className="t-data block text-[24px] font-bold leading-none">{t('events.quickCta')}</span>
-        <span className="block text-[12px]">{t('events.quickSub')}</span>
-      </button>
+      </ul>
     </section>
   );
 }
 
 function EventCard({ e, lang }: { e: ClubEvent; lang: Lang }) {
   const { t } = useTranslation();
-  const d = new Date(e.starts_at);
-  const loc = lang === 'en' ? 'en-US' : 'es-MX';
-  const href = e.type === 'liga' ? undefined : contactLink(t('events.infoMsg', { title: e.title }));
+  const [date, time] = when(e, lang);
+  const league = e.type === 'liga', bits = e.subtitle.split(' · ');
+  const title = league ? bits.slice(0, 2).join(' · ') : e.title;
+  const tag = { liga: 'Palmas Padel League', americano: t(`events.levels.${e.level}`), torneo: t(`events.levels.${e.level}`), clinica: e.subtitle, social: 'La Bolea' }[e.type];
   const body = (
     <>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[14px] border border-[var(--cream-16)]">
-        <img src={e.poster} alt="" loading="lazy" className="size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.05]" />
-        <Badge t={e.type === 'liga' ? 'status' : 'type'} className="absolute left-3 top-3">{t(`events.types.${e.type}`)}</Badge>
-        {e.spots_left != null && <span className="t-data absolute right-3 top-3 rounded-[6px] bg-ink/80 px-2 text-[13px]">{e.spots_left ? t('events.spotsLeft', { n: e.spots_left }) : t('events.full')}</span>}
+      <div className="relative aspect-[1.6] overflow-hidden rounded-[12px]">
+        <img src={e.poster} alt="" loading="lazy" className="size-full object-cover object-[50%_30%] transition-transform duration-[600ms] group-hover:scale-[1.04]" />
+        <span className={`absolute left-2.5 top-2.5 rounded-[4px] px-2 py-0.5 font-mono text-[11px] uppercase tracking-[.1em] text-ink ${league ? 'bg-ball' : 'bg-cream'}`}>{t(`events.types.${e.type}`)}</span>
       </div>
-      <h3 className="mt-3 text-[16px] font-semibold leading-snug">{e.title}</h3>
-      <p className="t-data text-[15px] text-[var(--cream-64)]">{d.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' })} · {d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })}</p>
-      <p className="mt-1 text-[13px] text-[var(--cream-64)]">{e.subtitle}</p>
+      <h3 className="mt-3 text-[16px] font-medium leading-snug">{title}</h3>
+      <p className="text-[13px] text-[var(--cream-64)]">{date} · {time}{e.spots_left != null && ` · ${e.spots_left ? t('events.spots', { n: e.spots_left }) : t('events.full')}`}</p>
+      <p className="mt-2 flex items-center gap-2 text-[13px] text-cream/80"><span className="rounded-[3px] bg-cream/75 px-1.5 py-px font-mono text-[9px] uppercase tracking-[.08em] text-ink">{t(`events.tags.${e.type}`)}</span>{tag}</p>
     </>
   );
-  return e.type === 'liga'
+  return league
     ? <Link to="/torneos" className="group block">{body}</Link>
-    : <a href={href} target="_blank" rel="noreferrer" className="group block">{body}</a>;
+    : <a href={contactLink(t('events.infoMsg', { title: e.title }))} target="_blank" rel="noreferrer" className="group block">{body}</a>;
 }
 
+function Upcoming({ events, lang }: { events: ClubEvent[]; lang: Lang }) {
+  const { t } = useTranslation();
+  const [span, setSpan] = useState<'week' | 'month'>('week');
+  const now = Date.now(), until = now + (span === 'week' ? 7 : 31) * DAY;
+  // league first, then by date
+  const shown = events.filter((e) => Date.parse(e.ends_at ?? e.starts_at) > now && Date.parse(e.starts_at) < until)
+    .sort((a, b) => Number(b.type === 'liga') - Number(a.type === 'liga') || a.starts_at.localeCompare(b.starts_at));
+  const tab = (on: boolean) => `h-9 rounded-[8px] px-3.5 text-[13px] font-medium ${on ? 'bg-cream text-ink' : 'border border-[var(--cream-40)] hover:border-cream'}`;
+  return (
+    <section>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 className={h2}>{t('events.upcoming')}</h2>
+        <div className="flex gap-2"><button aria-pressed={span === 'week'} onClick={() => setSpan('week')} className={tab(span === 'week')}>{t('events.thisWeek')}</button><button aria-pressed={span === 'month'} onClick={() => setSpan('month')} className={tab(span === 'month')}>{t('events.thisMonth')}</button></div>
+      </div>
+      <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{shown.map((e) => <li key={e.id}><EventCard e={e} lang={lang} /></li>)}</ul>
+      {events.length > 0 && !shown.length && <p className="mt-4 text-[var(--cream-64)]">{t('events.none')}</p>}
+      {api.isMock() && <p className="t-tag mt-6">{t('events.sample')}</p>}
+    </section>
+  );
+}
+
+function League({ table, cup }: { table: Standing[]; cup: Tournament | null }) {
+  const { t } = useTranslation();
+  return (
+    <div className={`${card} p-6`}>
+      <div className="flex items-end justify-between"><h2 className="t-data text-[31px] font-semibold leading-none !tracking-[.01em]">{t('events.leagueTitle')}</h2>{cup && <span className="font-mono text-[11px] uppercase text-[var(--cream-64)]">{t('events.matchesCount', { a: cup.matches_played ?? 0, b: cup.matches_total ?? 0 })}</span>}</div>
+      <table className="mt-5 w-full text-left text-[15px]">
+        <thead className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--cream-64)]"><tr><th className="w-10 pb-2 font-normal">{t('league.pos')}</th><th className="pb-2 font-normal">{t('league.team')}</th><th className="pb-2 text-right font-normal">{t('league.pts')}</th></tr></thead>
+        <tbody>{table.slice(0, 5).map((r) => <tr key={r.competitor} className="h-10 border-t border-[var(--cream-16)]"><td className={r.position <= 2 ? 'font-semibold' : ''}>{r.position}</td><td>{r.competitorName}</td><td className={`text-right ${r.position <= 2 ? 'font-semibold' : ''}`}>{r.rankingPoints}</td></tr>)}</tbody>
+      </table>
+      <Link to="/torneos" className="mt-5 inline-block text-[13px] font-medium hover:underline">{t('events.fullLeague')} →</Link>
+    </div>
+  );
+}
+
+function Directions() {
+  const { t } = useTranslation();
+  const hours = useTodayHours();
+  return (
+    <div className={`${card} p-6`}>
+      <h2 className="t-data text-[31px] font-semibold leading-none !tracking-[.01em]">{t('events.howTo')}</h2>
+      <a href={CLUB.mapsUrl} target="_blank" rel="noreferrer" aria-label={t('events.openMaps')} className="mt-4 block overflow-hidden">
+        <svg viewBox="0 0 548 160" className="block h-[160px] w-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
+          <rect width="548" height="160" fill="#113527" />
+          <g stroke="#2b4d3f" strokeWidth="5" fill="none"><path d="M0 33 548 13M0 163l548-24" /><path d="m134-2 50 164M346-2l-26 164" strokeWidth="7" /></g>
+          <path d="M0 117 548 66" stroke="#4d6557" strokeWidth="10" />
+          <rect x="222" y="65" width="84" height="46" rx="3" fill="#5e4530" /><circle cx="264" cy="73" r="15" fill="#f76114" /><circle cx="264" cy="73" r="5" fill="#071410" />
+        </svg>
+      </a>
+      <address className="mt-4 text-[14px] not-italic leading-[22px] text-[var(--cream-64)]"><b className="block font-medium text-cream">Gral. Agustín Sanginés 206</b>Carlos Pacheco, 22890 Ensenada, B.C.{hours && <span className="block">{t('events.hours', { hours })}</span>}</address>
+      <div className="mt-4 flex flex-wrap gap-2"><a href={CLUB.mapsUrl} target="_blank" rel="noreferrer" className={btnCream}>{t('events.openMaps')}</a><a href={CLUB.wazeUrl} target="_blank" rel="noreferrer" className={btnLine}>{t('events.waze')}</a><a href={contactLink('Hola')} target="_blank" rel="noreferrer" className={btnLine}>{t('events.call')}</a></div>
+    </div>
+  );
+}
+
+function MoreClub({ lang }: { lang: Lang }) {
+  const { t } = useTranslation();
+  const tiles = [{ to: '/restaurante', img: '/photo/entrance-dusk.webp', title: 'La Bolea', sub: t('events.boleaDesc') }, { to: '/shop', img: '/video/loop-shop.webp', title: 'Shop', sub: t('events.shopDesc') }];
+  return (
+    <section>
+      <h2 className={h2}>{t('events.more')}</h2>
+      <div className="mt-5 grid gap-5 md:grid-cols-3">
+        {tiles.map((x) => (
+          <Link key={x.to} to={x.to} className="group relative h-[248px] overflow-hidden rounded-[16px]">
+            <img src={x.img} alt="" loading="lazy" className="size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-transparent" />
+            <div className="absolute bottom-0 p-5"><p className="t-data text-[27px] font-semibold leading-tight">{x.title}</p><p className="text-[13px] text-cream/80">{x.sub}</p></div>
+          </Link>
+        ))}
+        <a href={contactLink(MEMBERSHIP.name[lang])} target="_blank" rel="noreferrer" className="flex min-h-[248px] flex-col rounded-[16px] border border-[#2b5a47] bg-panel p-5 hover:border-cream">
+          <p className="font-mono text-[10px] uppercase tracking-[.16em] text-[var(--cream-64)]">{t('events.membership')}</p>
+          <p className="t-data mt-1 text-[28px] font-semibold leading-tight">{MEMBERSHIP.name[lang].replace(/^Membresía | Membership$/, '')}</p>
+          <p><span className="font-data text-[42px] font-semibold leading-none">{MEMBERSHIP.price}</span> <span className="text-[13px] text-[var(--cream-64)]">{MEMBERSHIP.period[lang]}</span></p>
+          <p className="mt-2 text-[13px] text-[var(--cream-64)]">{MEMBERSHIP.perks.map((p) => p[lang]).join(' · ')}</p>
+          <p className="text-[13px] text-[var(--cream-64)]">{MEMBERSHIP.hours.map((h) => `${h[lang]} ${h.t}`).join(' · ')}</p>
+          <span className="mt-auto inline-flex items-center gap-2 pt-3 text-[13px] font-medium">{t('events.membershipCta')}<Arrow /></span>
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/** Eventos: what's on, a quick booking, and the rest of the club on one page. */
 export default function Eventos() {
   useMeta('events');
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const lang = (i18n.language === 'en' ? 'en' : 'es') as Lang;
-  const loc = lang === 'en' ? 'en-US' : 'es-MX';
   const setStop = useStore((s) => s.setStop);
-  useBackdrop('/photo/night-match.webp', { dim: 0.82, blur: true });
-  useEffect(() => setStop('overview'), [setStop]);
-
+  useBackdrop('solid');
+  useEffect(() => setStop('map'), [setStop]);
   const [events, setEvents] = useState<ClubEvent[]>([]);
   const [table, setTable] = useState<Standing[]>([]);
-  const [type, setType] = useState<EventType | 'all'>('all');
-  const [week, setWeek] = useState<0 | 1>(0);
-  const [level, setLevel] = useState<ClubEvent['level']>('todos');
-  const [day, setDay] = useState(() => dayISO(new Date()));
-  const [dayTouched, setDayTouched] = useState(false);
+  const [cup, setCup] = useState<Tournament | null>(null);
   useEffect(() => {
     void api.events().then(setEvents);
-    void api.tournament('palmasleague').then((x) => api.standings(x.id)).then(setTable);
+    void api.tournament('palmasleague').then((x) => { setCup(x); return api.standings(x.id); }).then(setTable).catch((e) => console.error('liga', e));
   }, []);
-
-  const wk0 = startOfWeek(); wk0.setDate(wk0.getDate() + week * 7);
-  const wk1 = new Date(wk0); wk1.setDate(wk1.getDate() + 7);
-  const filtered = useMemo(() => events.filter((e) => (type === 'all' || e.type === type) && (level === 'todos' || e.level === level || e.level === 'todos')), [events, type, level]);
-  const inWeek = filtered.filter((e) => { const d = new Date(e.starts_at); return d >= wk0 && d < wk1; });
-  const cols = useColumns();
-  const gap = useGapFill(inWeek.length, cols);
-  const days = Array.from({ length: 7 }, (_, k) => { const d = new Date(wk0); d.setDate(d.getDate() + k); return d; });
-  const agenda = filtered.filter((e) => dayISO(new Date(e.starts_at)) === day);
-  // open the calendar on the first day from today that has something on
-  useEffect(() => {
-    if (dayTouched || !events.length) return;
-    const today = dayISO(new Date());
-    const first = events.map((e) => dayISO(new Date(e.starts_at))).filter((d) => d >= today).sort()[0];
-    if (first) setDay(first);
-  }, [events, dayTouched]);
-  const featured = events.filter((e) => e.featured);
-
-  const chip = (on: boolean) => `h-9 shrink-0 rounded-full px-4 text-[14px] transition-colors ${on ? 'bg-cream text-ink' : 'border border-[var(--cream-16)] text-cream hover:border-cream'}`;
-
   return (
     <>
-      <div className="relative px-[var(--gutter)] pt-24 md:pt-28">
-        <InfoBar />
-      </div>
-      <div className="relative mt-5">
-        <Featured items={featured} lang={lang} />
-      </div>
-
-      <div className="relative mx-auto mt-8 grid max-w-[1280px] grid-cols-[minmax(0,1fr)] gap-10 px-[var(--gutter)] md:box-content">
-        <QuickBook lang={lang} />
-
-        {/* filters */}
-        <section className="glass flex flex-wrap items-center gap-3 rounded-[18px] p-3 md:p-4" aria-label={t('events.filter')}>
-          <span className="t-data px-2 text-[16px] font-semibold">{t('events.filter')}</span>
-          <div className="no-scrollbar flex gap-2 overflow-x-auto max-md:-mr-3 max-md:w-full">
-            <button className={chip(type === 'all')} aria-pressed={type === 'all'} onClick={() => setType('all')}>{t('events.all')}</button>
-            {TYPES.map((k) => <button key={k} className={chip(type === k)} aria-pressed={type === k} onClick={() => setType(k)}>{t(`events.typesPlural.${k}`)}</button>)}
-          </div>
-          <div className="ml-auto flex gap-2">
-            <label className="flex flex-col rounded-[10px] border border-[var(--cream-16)] px-3 py-1 text-[11px] text-[var(--cream-64)]">{t('events.when')}
-              <select value={week} onChange={(e) => setWeek(Number(e.target.value) as 0 | 1)} className="bg-transparent text-[14px] text-cream outline-none">
-                <option value={0} className="bg-panel">{t('events.thisWeek')}</option><option value={1} className="bg-panel">{t('events.nextWeek')}</option>
-              </select>
-            </label>
-            <label className="flex flex-col rounded-[10px] border border-[var(--cream-16)] px-3 py-1 text-[11px] text-[var(--cream-64)]">{t('events.level')}
-              <select value={level} onChange={(e) => setLevel(e.target.value as ClubEvent['level'])} className="bg-transparent text-[14px] text-cream outline-none">
-                {(['todos', 'principiante', 'intermedio', 'avanzado'] as const).map((l) => <option key={l} value={l} className="bg-panel">{t(`events.levels.${l}`)}</option>)}
-              </select>
-            </label>
-          </div>
-        </section>
-
-        {/* this week */}
-        <section>
-          <div className="flex items-end justify-between">
-            <h2 className="t-h2">{week ? t('events.nextWeekTitle') : t('events.weekTitle')}</h2>
-            <a href="#calendario" className="text-[14px] text-[var(--cream-64)] hover:text-cream">{t('events.fullCal')} →</a>
-          </div>
-          {api.isMock() && <p className="t-label mt-2 text-[10px]">{t('sampleData')}</p>}
-          <ul className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
-            {inWeek.map((e) => <li key={e.id}><EventCard e={e} lang={lang} /></li>)}
-            {gap.span > 0 && inWeek.length > 0 && <PromoTile span={gap.span} square={gap.square} exclude="event" />}
-          </ul>
-          {!inWeek.length && <p className="mt-6 text-[var(--cream-64)]">{t('events.none')}</p>}
-        </section>
-
-        {/* calendar */}
-        <section id="calendario" className="scroll-mt-28">
-          <div className="flex items-end justify-between">
-            <h2 className="t-h2">{t('events.calendar')}</h2>
-            <div className="flex items-center gap-2">
-              <button aria-label={t('events.prev')} onClick={() => setWeek(0)} disabled={week === 0} className="grid size-9 place-items-center rounded-full border border-[var(--cream-16)] disabled:opacity-30">‹</button>
-              <span className="t-data text-[15px]">{days[0].getDate()} – {days[6].toLocaleDateString(loc, { day: 'numeric', month: 'short' })}</span>
-              <button aria-label={t('events.next')} onClick={() => setWeek(1)} disabled={week === 1} className="grid size-9 place-items-center rounded-full border border-[var(--cream-16)] disabled:opacity-30">›</button>
-            </div>
-          </div>
-          <div className="no-scrollbar mt-5 grid grid-flow-col auto-cols-[minmax(64px,1fr)] gap-2 overflow-x-auto">
-            {days.map((d) => {
-              const iso = dayISO(d), on = iso === day, isToday = iso === dayISO(new Date());
-              const has = filtered.some((e) => dayISO(new Date(e.starts_at)) === iso);
-              return (
-                <button key={iso} onClick={() => { setDay(iso); setDayTouched(true); }} aria-pressed={on}
-                  className={`rounded-[14px] px-2 py-3 text-center transition-colors ${on ? 'bg-cream text-ink' : 'glass hover:border-cream'}`}>
-                  <span className="t-label block !text-current text-[10px] opacity-70">{isToday ? t('events.today') : d.toLocaleDateString(loc, { weekday: 'short' })}</span>
-                  <span className="t-data block text-[26px] font-semibold leading-tight">{d.getDate()}</span>
-                  <span className={`mx-auto mt-1 block size-1.5 rounded-full ${has ? 'bg-ball' : 'bg-transparent'}`} />
-                </button>
-              );
-            })}
-          </div>
-          <ul className="glass mt-4 divide-y divide-[var(--cream-16)] rounded-[18px]">
-            {!agenda.length && <li className="p-6 text-[var(--cream-64)]">{type === 'all' && level === 'todos' ? t('events.noneDay') : t('events.none')}</li>}
-            {agenda.map((e) => {
-              const d = new Date(e.starts_at);
-              const note = e.spots_left != null ? (e.spots_left ? t('events.spotsLeft', { n: e.spots_left }) : t('events.full')) : e.type === 'liga' ? t('events.free') : t('events.open');
-              return (
-                <li key={e.id} className="grid grid-cols-[64px_1fr_auto] items-center gap-3 p-4 md:grid-cols-[90px_110px_1fr_180px_auto] md:gap-5">
-                  <span className="t-data text-[20px] font-semibold">{d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })}</span>
-                  <span className="max-md:hidden"><Badge t={e.type === 'liga' ? 'status' : 'type'}>{t(`events.types.${e.type}`)}</Badge></span>
-                  <span className="min-w-0"><span className="block truncate font-medium">{e.title}</span><span className="block truncate text-[13px] text-[var(--cream-64)]">{e.subtitle}{e.price ? ` · ${e.price}` : ''}</span></span>
-                  <span className="text-[13px] text-[var(--cream-64)] max-md:hidden">{note}</span>
-                  {e.type === 'liga'
-                    ? <ButtonLink to="/torneos" variant="tertiary" size="sm">{t(`events.actions.${e.action}`)}</ButtonLink>
-                    : e.action === 'inscribirme'
-                      ? <a href={contactLink(t('events.signupMsg', { title: e.title, when: d.toLocaleString(loc) }))} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-full bg-ball px-4 text-[14px] font-medium text-ink">{t('events.actions.inscribirme')}</a>
-                      : <a href={contactLink(t('events.infoMsg', { title: e.title }))} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-full border border-[var(--cream-40)] px-4 text-[14px]">{t('events.actions.detalles')}</a>}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        {/* league + directions */}
-        <section className="grid gap-6 lg:grid-cols-2">
-          <div className="glass rounded-[18px] p-5">
-            <div className="flex items-center justify-between"><h2 className="t-data text-[24px] font-bold">{t('events.leagueTitle')}</h2><Link to="/torneos" className="text-[14px] text-[var(--cream-64)] hover:text-cream">{t('events.fullTable')} →</Link></div>
-            <ol className="mt-3">
-              {table.slice(0, 5).map((r) => (
-                <li key={r.competitor} className="flex items-center gap-3 border-t border-[var(--cream-16)] py-2.5 first:border-0">
-                  <span className="t-data w-5 text-[17px] text-[var(--cream-64)]">{r.position}</span>
-                  <span className="flex-1">{r.competitorName}</span>
-                  <span className="t-data text-[20px] font-semibold">{r.rankingPoints}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="glass overflow-hidden rounded-[18px]">
-            <div className="p-5 pb-3"><h2 className="t-data text-[24px] font-bold">{t('events.howTo')}</h2><p className="mt-1 text-[14px] text-[var(--cream-64)]">{CLUB.address}</p></div>
-            <iframe title={t('events.howTo')} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-[200px] w-full border-0 opacity-90 [filter:invert(.9)_hue-rotate(180deg)_saturate(.6)]"
-              src={`https://maps.google.com/maps?q=${encodeURIComponent('Club de Padel Las Palmas, Ensenada')}&z=16&output=embed`} />
-            <div className="grid grid-cols-3 gap-2 p-4">
-              <a href={CLUB.mapsUrl} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center justify-center rounded-full bg-cream text-[14px] font-medium text-ink">{t('events.go')}</a>
-              <a href={CLUB.wazeUrl} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--cream-40)] text-[14px]">{t('events.waze')}</a>
-              <a href={contactLink('Hola')} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--cream-40)] text-[14px]">{t('events.call')}</a>
-            </div>
-          </div>
-        </section>
-
-        {/* more at the club */}
-        <section>
-          <h2 className="t-data text-[28px] font-bold">{t('events.more')}</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
-            <Link to="/restaurante" className="group relative aspect-[16/10] overflow-hidden rounded-[18px] border border-[var(--cream-16)]">
-              <img src="/photo/entrance-dusk.webp" alt="" loading="lazy" className="size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/90 to-transparent" />
-              <div className="absolute bottom-0 p-5"><p className="t-data text-[24px] font-bold">La Bolea</p><p className="text-[13px] text-[var(--cream-64)]">{t('events.boleaDesc')}</p></div>
-            </Link>
-            <Link to="/shop" className="group relative aspect-[16/10] overflow-hidden rounded-[18px] border border-[var(--cream-16)]">
-              <img src="/video/loop-shop.webp" alt="" loading="lazy" className="size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/90 to-transparent" />
-              <div className="absolute bottom-0 p-5"><p className="t-data text-[24px] font-bold">Shop</p><p className="text-[13px] text-[var(--cream-64)]">{t('events.shopDesc')}</p></div>
-            </Link>
-            <a href={contactLink(MEMBERSHIP.name[lang])} target="_blank" rel="noreferrer" className="flex flex-col rounded-[18px] border border-[var(--cream-16)] bg-panel p-5 hover:border-cream">
-              <p className="t-label">{t('events.membership')}</p>
-              <p className="t-data mt-2 text-[24px] font-bold">{MEMBERSHIP.name[lang]}</p>
-              <p className="mt-1"><span className="t-data text-[40px] font-bold">{MEMBERSHIP.price}</span> <span className="text-[14px] text-[var(--cream-64)]">{MEMBERSHIP.period[lang]}</span></p>
-              <p className="text-[13px] text-[var(--cream-64)]">{MEMBERSHIP.perks.map((p) => p[lang]).join(' · ')}</p>
-              <p className="text-[13px] text-[var(--cream-64)]">{MEMBERSHIP.hours.map((h) => `${h[lang]} ${h.t}`).join(' · ')}</p>
-              <span className="mt-auto inline-flex items-center gap-2 pt-4 text-[14px]">{t('events.membershipCta')}<Arrow /></span>
-            </a>
-          </div>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <a href={contactLink(t('events.teamTile'))} target="_blank" rel="noreferrer" className="group relative min-h-[150px] overflow-hidden rounded-[18px] border border-[var(--cream-16)]">
-              <img src="/photo/women-night.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-50" />
-              <div className="relative p-5"><p className="font-serif text-[30px] leading-tight">{t('events.teamTile')}</p><p className="mt-1 text-[13px] text-[var(--cream-64)]">{t('events.teamTileSub')}</p></div>
-            </a>
-            <a href={contactLink(t('events.privateTile'))} target="_blank" rel="noreferrer" className="group relative min-h-[150px] overflow-hidden rounded-[18px] border border-[var(--cream-16)]">
-              <img src="/photo/social-buckets.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-50" />
-              <div className="relative p-5"><p className="font-serif text-[30px] leading-tight">{t('events.privateTile')}</p><p className="mt-1 text-[13px] text-[var(--cream-64)]">{t('events.privateTileSub')}</p></div>
-            </a>
-          </div>
-        </section>
-
+      <div className="relative pt-[120px] md:pt-[140px]"><Carousel items={events.filter((e) => e.featured)} lang={lang} /></div>
+      <div className="page-x relative mt-5 grid grid-cols-[minmax(0,1fr)] gap-14">
+        <BookingBar lang={lang} />
+        <Available lang={lang} />
+        <Upcoming events={events} lang={lang} />
+        <section className="grid gap-5 lg:grid-cols-2"><League table={table} cup={cup} /><Directions /></section>
+        <MoreClub lang={lang} />
       </div>
       <Footer />
       <BottomBar />

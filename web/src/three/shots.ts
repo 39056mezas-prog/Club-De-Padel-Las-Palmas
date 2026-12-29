@@ -1,58 +1,38 @@
-/* Camera stops in the Spirula scan of the club.
-
-   The capture (splat_edited.ply, 999k splats) was exported Z-up in arbitrary units.
-   capture/scripts/prepare-splat.sh levels it, turns it Y-up and crops floaters; the scene
-   scales it to metres with SPLAT_TO_METRES (≈16, measured from the blue court's length).
-
-   Stops are written in SPLAT units (what web/dev/splat-preview.html reports) and converted once.
-   Only courts the scan captured get a 3D stop; the rest show the club's own walk-through
-   footage of that area until the next capture covers them. */
+/* Camera stops in the 3D club, in metres (three/club/layout.ts).
+   Court stops are computed from each court's place, so moving a court in the plan moves its shot. */
 import type { StopId } from '../app/store';
-
-export const SPLAT_TO_METRES = 16;
-
-export const SPLAT_URL = {
-  desktop: '/3d/club.sog',       // 970k splats, SH0, ~13.5 MB
-  mobile: '/3d/club-mobile.sog', // 437k most visible splats, ~6.2 MB
-} as const;
+import { COURT_PLACES, sx, sz } from './club/layout';
 
 export interface Shot { pos: [number, number, number]; target: [number, number, number]; fov: number }
 
-const s = (pos: [number, number, number], target: [number, number, number], fov = 58): Shot => ({
-  pos: pos.map((v) => v * SPLAT_TO_METRES) as Shot['pos'],
-  target: target.map((v) => v * SPLAT_TO_METRES) as Shot['target'],
-  fov,
-});
+/** Every map view looks from the same side of the club, so moves read as one glide. */
+const YAW = 23; // degrees from due south, towards the west
+function from(target: Shot['target'], dist: number, pitch: number, fov: number, yaw = YAW): Shot {
+  const a = (yaw * Math.PI) / 180, e = (pitch * Math.PI) / 180;
+  return {
+    target, fov,
+    pos: [target[0] - Math.sin(a) * Math.cos(e) * dist, target[1] + Math.sin(e) * dist, target[2] + Math.cos(a) * Math.cos(e) * dist],
+  };
+}
 
-export const STOPS: Partial<Record<StopId, Shot>> = {
-  /* where the walk-in clip hands over: the scan's white-trunked tree, fence on the right and the
-     blue court beyond, the same elements the clip's last frame shows (public/video/walkin-end.webp) */
-  gate: s([-0.25, 0.08, -0.05], [0.7, 0.04, 0.1], 50),
-  /* neutral backdrop for other pages: the same walkway, a step back and wider */
-  overview: s([-0.62, 0.09, -0.04], [0.6, 0.05, -0.1], 70),
-  bolea: s([-0.62, 0.09, -0.04], [0.6, 0.05, -0.1], 70),
-  /* courts the scan captured, framed left of centre so the booking card doesn't cover them */
-  'court-1': s([-0.3, 0.075, -0.07], [0.75, 0.0, -0.35], 45),
-  'court-2': s([-0.3, 0.065, 0.0], [0.1, 0.0, 0.5], 62),
+const courtShot = (n: number): Shot => {
+  const c = COURT_PLACES.find((p) => p.n === n)!;
+  return from([c.x * 0.18 + 4, 0, c.z * 0.18 + 5], 148, 50, 40); // leans towards the court, all nine stay in view
 };
 
-/** Which courts have a live 3D view today. ⚠ Numbers are provisional: confirm with the club. */
-export const COURT_STOP: Record<number, StopId | undefined> = { 1: 'court-1', 2: 'court-2' };
-
-/** Real footage for courts the scan doesn't cover yet (from the club's walk-through). */
-export const COURT_VIDEO: Record<number, { video: string; poster: string } | undefined> = {
-  3: { video: '/video/loop-clay.mp4', poster: '/video/loop-clay.webp' },
-  4: { video: '/video/loop-clay.mp4', poster: '/video/loop-clay.webp' },
-  5: { video: '/video/loop-clay.mp4', poster: '/video/loop-clay.webp' },
-  6: { video: '/video/loop-clay.mp4', poster: '/video/loop-clay.webp' },
-  7: { video: '/video/loop-glass.mp4', poster: '/video/loop-glass.webp' },
-  8: { video: '/video/loop-glass.mp4', poster: '/video/loop-glass.webp' },
-  9: { video: '/video/loop-court.mp4', poster: '/video/loop-court.webp' },
+export const STOPS: Record<StopId, Shot> = {
+  sky: from([0, 0, 0], 170, 40, 40),
+  map: from([4, 0, 6], 146, 50, 40),
+  gallery: from([sx(0.5), 13, sz(0.3)], 78, 9, 52, 10),
+  bolea: from([sx(0.368), 4, sz(0.516)], 48, 24, 44, -60),
+  ...(Object.fromEntries(COURT_PLACES.map((c) => [`court-${c.n}`, courtShot(c.n)])) as Record<`court-${number}`, Shot>),
 };
 
-/** Stills for the no-WebGL tier and for confirmation backdrops. */
+export const stopFor = (s: StopId): Shot | undefined => STOPS[s];
+
+/** A real photo for each court: the "Llegaste" card and devices without WebGL. */
 export const COURT_PHOTO: Record<number, string> = {
-  1: '/poster/ch4-court1.webp', 2: '/poster/ch4b-court2.webp', 3: '/photo/court3-dusk.webp',
-  4: '/photo/clay-dusk.webp', 5: '/poster/ch5b-red.webp', 6: '/photo/clay-dusk.webp',
+  1: '/photo/court-dusk.webp', 2: '/poster/ch4b-court2.webp', 3: '/photo/court3-dusk.webp',
+  4: '/photo/clay-dusk.webp', 5: '/photo/clay-dusk.webp', 6: '/photo/clay-dusk.webp',
   7: '/photo/court-dusk.webp', 8: '/photo/court-night.webp', 9: '/photo/court-serve.webp',
 };

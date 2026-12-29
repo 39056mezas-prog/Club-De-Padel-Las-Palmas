@@ -28,7 +28,7 @@ export default function Shop() {
   const [open, setOpen] = useState<Product | null>(null);
   const dlg = useRef<HTMLDialogElement>(null);
   useBackdrop('/video/loop-shop.webp', { dim: 0.55, video: '/video/loop-shop.mp4' });
-  useEffect(() => setStop('overview'), [setStop]);
+  useEffect(() => setStop('map'), [setStop]);
   useEffect(() => { void api.products().then(setItems); }, []);
   useEffect(() => { if (open) dlg.current?.showModal(); else dlg.current?.close(); }, [open]);
 

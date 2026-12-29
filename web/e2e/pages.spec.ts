@@ -1,13 +1,23 @@
 import { expect, test } from '@playwright/test';
 
-test('Eventos: featured, quick booking into Reservar, calendar', async ({ page }) => {
+test('Eventos: carousel, courts free today, booking bar into Reservar', async ({ page }) => {
   await page.goto('/eventos?tier=poster');
   await expect(page.getByRole('heading', { name: 'Palmas Padel League 2026' }).first()).toBeVisible();
-  await expect(page.getByText('Próxima cancha libre')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Calendario' })).toBeVisible();
-  await page.getByRole('button', { name: /^Reservar/ }).last().click();
+  await expect(page.getByRole('heading', { name: /^Disponible/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Próximos eventos' })).toBeVisible();
+  await page.getByRole('button', { name: 'Reservar', exact: true }).click();
   await expect(page).toHaveURL(/\/reservar$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Cancha');
+  await expect(page.getByRole('complementary')).toContainText('Cancha');
+  await expect(page.getByRole('button', { name: /Confirmar reserva/ })).toBeEnabled();
+});
+
+test('Galería: filter and open a photo', async ({ page }) => {
+  await page.goto('/galeria?tier=poster');
+  await page.getByRole('button', { name: 'La Bolea', exact: true }).click();
+  await page.getByRole('button', { name: 'Tacos en La Bolea' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
 });
 
 test('Shop: filter, open a product, no buy button', async ({ page }) => {
@@ -28,7 +38,7 @@ test('English toggle switches the copy', async ({ page, isMobile }) => {
 });
 
 test('Search: opens from the nav, Enter goes to the result', async ({ page }) => {
-  await page.goto('/club?tier=poster');
+  await page.goto('/eventos?tier=poster');
   await page.getByRole('button', { name: 'Buscar' }).click();
   await page.getByRole('textbox', { name: 'Buscar' }).fill('gorras');
   await expect(page.getByRole('option').first()).toContainText('Gorras P');

@@ -37,7 +37,7 @@ export function PromoTile({ span, square, exclude }: { span: number; square?: bo
         <div className="absolute inset-x-0 bottom-0 p-5">
           <Badge t="status">{t('promo.nextEvent')}</Badge>
           <p className={`mt-3 font-serif leading-[1.02] ${square ? 'text-[24px]' : 'text-[34px]'}`}>{next.title}</p>
-          <p className="t-data mt-1 text-[15px] text-[var(--cream-64)]">{when.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })} · {when.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}</p>
+          <p className="t-data mt-1 text-[15px] text-[var(--cream-64)]">{when.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })} · {when.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</p>
           {!square && <span className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-ball px-4 text-[14px] font-medium text-ink">{t('promo.seeEvent')}<Arrow /></span>}
         </div>
       </Link>

@@ -9,40 +9,45 @@
     "book": "Book",
     "menu": "Menu",
     "search": "Search",
-    "close": "Close"
+    "close": "Close",
+    "club": "The club",
+    "bolea": "La Bolea",
+    "gallery": "Gallery",
+    "tournaments": "League",
+    "leagueShort": "League"
   },
   "kicker": "Las Palmas · Padel Club · Ensenada, B.C.",
   "cielo": {
-    "title": "Somos #MasQuePadel",
     "cta": "Explore the club",
-    "step": "01 · Sky"
+    "step": "01 · Sky",
+    "title1": "Somos",
+    "title2": "#MasQuePadel"
   },
   "entrada": {
     "kicker": "Las Palmas · Padel Club",
     "title1": "Welcome to",
     "title2": "Las Palmas.",
     "sub": "Choose where to start. We'll take you there.",
-    "hint": "Hover or use ← → to explore",
     "cards": {
       "courts": {
         "title": "See courts",
-        "desc": "We find the nearest free court. Book in two taps."
+        "desc": "Find your next court"
       },
       "league": {
         "title": "League",
-        "desc": "Palmas Padel League 2026: live table and fixtures."
+        "desc": "League table and matches"
       },
       "events": {
         "title": "Events",
-        "desc": "Americanos, clinics and nights at La Bolea."
+        "desc": "Americanos, clinics and nights"
       },
       "shop": {
         "title": "Shop",
-        "desc": "Club tees, caps and gear. Buy in store."
+        "desc": "Tees, caps and accessories"
       },
       "restaurant": {
         "title": "Restaurant ·\nLa Bolea",
-        "desc": "Kitchen and bar right by the court."
+        "desc": "Kitchen and bar by the court"
       }
     },
     "bookCourt": "Book a court"
@@ -104,7 +109,7 @@
     "kicker": "Kitchen & bar, courtside",
     "title": "La Bolea",
     "sub": "You'll stay longer than you planned. Seafood, tacos, a full bar and the terrace lit until late.",
-    "sample": "Sample menu",
+    "sample": "Sample menu — to be replaced.",
     "back": "Back to the club"
   },
   "league": {
@@ -124,14 +129,18 @@
     "sets": "Sets",
     "pts": "Pts",
     "played": "{{a}} of {{b}} matches played",
-    "sample": "Sample data · 22 Nov",
-    "vs": "vs"
-  },
-  "soon": {
-    "kicker": "Coming next",
-    "events": "Events arrives in the next drop: weekly agenda, americanos and the league in the mockup layout.",
-    "shop": "The Shop catalog arrives in the next drop. Meanwhile, visit the store by the entrance.",
-    "back": "Back to the entrance"
+    "sample": "Sample data · connect Supabase for live data",
+    "vs": "vs",
+    "org": "Las Palmas Padel Club",
+    "summary": "8 teams · {{ties}} ties · {{a}}/{{b}} matches played",
+    "season": "Season",
+    "heading": "Table 2026",
+    "count": "{{a}}/{{b}} matches",
+    "wl": "W–L",
+    "games": "Games",
+    "dif": "Diff",
+    "tie": "Tied",
+    "note": "The top two go through. PTS are league points; the table is sorted by points, then set difference, then game difference."
   },
   "fallback": {
     "no3d": "Your device shows photos instead of the 3D club. Everything else works the same."
@@ -227,7 +236,39 @@
     "privateTileSub": "Companies, birthdays and private tournaments · Courts + La Bolea",
     "signupMsg": "Hi, I'd like to sign up for: {{title}} ({{when}})",
     "infoMsg": "Hi, I'd like info about: {{title}}",
-    "noneDay": "Nothing scheduled this day. The courts are open: book any time."
+    "noneDay": "Nothing scheduled this day. The courts are open: book any time.",
+    "searchBox": "Search events, courts…",
+    "seeTableShort": "See table",
+    "seeCalendar": "Calendar and results",
+    "bookTitle": "Book your court",
+    "bookSub": "We give you the nearest free one",
+    "day": "Day",
+    "hour": "Time",
+    "mode": "Format",
+    "doubles": "Doubles",
+    "courtFree": "{{court}} free",
+    "noneFree": "No courts at that time",
+    "noneFreeSub": "Try another time",
+    "see3d": "See in 3D",
+    "availToday": "Available today",
+    "availTomorrow": "Available tomorrow",
+    "wholeDay": "See the whole day",
+    "fullCourt": "Full",
+    "upcoming": "Upcoming events",
+    "thisMonth": "This month",
+    "tags": {
+      "liga": "Series",
+      "americano": "Level",
+      "torneo": "Level",
+      "clinica": "Topic",
+      "social": "Place"
+    },
+    "spots": "{{n}} spots",
+    "matchesCount": "{{a}}/{{b}} matches",
+    "fullLeague": "See full table, matches and calendar",
+    "openMaps": "Open in Google Maps",
+    "hours": "Hours: {{hours}}",
+    "sample": "Sample events, hours and availability"
   },
   "promo": {
     "nextEvent": "Next event",
@@ -293,7 +334,7 @@
     },
     "book": {
       "title": "Book a court · Las Palmas Padel Club",
-      "desc": "We find the nearest free court. Confirm with your name and WhatsApp."
+      "desc": "The club's nine courts in 3D. Pick yours, the day and the time, and confirm with your name and WhatsApp."
     },
     "done": {
       "title": "Court held · Las Palmas",
@@ -314,6 +355,10 @@
     "bolea": {
       "title": "La Bolea · Kitchen and bar by the court",
       "desc": "Seafood, tacos, a full bar and the terrace lit until late, at Las Palmas Padel Club."
+    },
+    "gallery": {
+      "title": "Gallery · Las Palmas Padel Club",
+      "desc": "Photos of the club: padel at night, clay at dusk and the table at La Bolea."
     }
   },
   "search": {
@@ -327,6 +372,43 @@
       "events": "Events",
       "products": "Shop",
       "menu": "La Bolea"
+    }
+  },
+  "book": {
+    "eyebrow": "The club, in 3D",
+    "title": "Book your court.",
+    "sub": "All nine courts where they really are. Turn the map and pick one.",
+    "legend": "Map colours",
+    "glass": "Glass",
+    "clay": "Clay",
+    "solo": "1v1 · Court 9",
+    "pick": "Pick a court",
+    "close": "Close court",
+    "hour": "Time · 90 min",
+    "name": "Name",
+    "tour": "Watch the walk-in",
+    "tourAgain": "Watch the walk-in again",
+    "here": "Book"
+  },
+  "arrive": {
+    "kicker": "You're here",
+    "surface": "Surface",
+    "noTime": "Not chosen",
+    "back": "Back to the map"
+  },
+  "status": {
+    "here": "You're at",
+    "drag": "Drag to turn"
+  },
+  "gallery": {
+    "eyebrow": "Gallery",
+    "title": "Somos #MasQuePadel.",
+    "filter": "Filter photos",
+    "tags": {
+      "all": "All",
+      "padel": "Padel",
+      "club": "The club",
+      "bolea": "La Bolea"
     }
   }
 }

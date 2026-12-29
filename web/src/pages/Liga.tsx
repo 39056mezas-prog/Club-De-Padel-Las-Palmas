@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
 import * as api from '../lib/api';
@@ -6,23 +7,27 @@ import { subscribeLeague } from '../lib/realtime';
 import type { Match, Round, Standing, Team, Tournament } from '../lib/types';
 import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
-import { Badge, LiveDot } from '../ui/Badge';
-import { GlassPanel } from '../ui/GlassPanel';
-import { ButtonLink } from '../ui/Button';
+import { Badge } from '../ui/Badge';
 import { Footer } from '../ui/Footer';
 import { BottomBar } from '../ui/BottomBar';
-import { courtById } from '../content/courts';
 
+const TABS = ['table', 'matches', 'calendar'] as const;
+type Tab = (typeof TABS)[number];
+/* One colour per team, in seed order. */
+const TEAM_COLOR = ['#ff5a3c', '#0fc6b4', '#3f7ddb', '#dba62f', '#a272f5', '#33b061', '#f2619c', '#33a1dd'];
+
+/** Torneos: the league's table, matches and calendar. */
 export default function Liga() {
   useMeta('league');
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en-US' : 'es-MX';
   const setStop = useStore((s) => s.setStop);
-  const [tab, setTab] = useState<'table' | 'matches' | 'calendar'>('table');
+  const asked = (useLocation().state as { tab?: Tab } | null)?.tab;
+  const [tab, setTab] = useState<Tab>(asked ?? 'table');
   const [tick, setTick] = useState(0);
   const [d, setD] = useState<{ t: Tournament; s: Standing[]; m: Match[]; r: Round[]; teams: Team[] } | null>(null);
-  useBackdrop('/photo/night-match.webp', { dim: 0.72, blur: true });
-  useEffect(() => setStop('overview'), [setStop]);
+  useBackdrop('solid');
+  useEffect(() => setStop('map'), [setStop]);
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -35,46 +40,75 @@ export default function Liga() {
   useEffect(() => subscribeLeague('palmasleague', () => setTick((x) => x + 1)), []);
   const name = (id: string) => d?.teams.find((x) => x.id === id)?.name ?? id;
 
+  const team = (id: string) => { const i = d?.teams.findIndex((x) => x.id === id) ?? -1; return { abbr: d?.teams[i]?.abbr ?? '', color: TEAM_COLOR[Math.max(i, 0) % TEAM_COLOR.length] }; };
+  const count = d ? { a: d.t.matches_played ?? 0, b: d.t.matches_total ?? 0 } : { a: 0, b: 0 };
+  const num = 'px-2 text-right text-[14px] text-cream/75 tabular-nums max-md:hidden';
+
   return (
     <>
-    <section className="relative min-h-dvh px-[var(--gutter)] pb-16 pt-28">
-      <div className="relative mx-auto max-w-[1280px]">
-        <div className="flex flex-wrap items-center gap-3"><Badge t="status">{t('league.live')}</Badge><span className="t-label">{t('league.kicker')}</span></div>
-        <h1 className="t-h1 mt-4">Palmas Padel League <em className="italic">2026</em></h1>
-        {d && <p className="mt-3 text-[var(--cream-64)]">{t('league.group')} · 8 · {t('league.played', { a: d.t.matches_played, b: d.t.matches_total })}</p>}
-
-        <div className="mt-8 flex gap-1 border-b border-[var(--cream-16)]" role="tablist">
-          {(['table', 'matches', 'calendar'] as const).map((k) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-              className={`relative h-11 px-4 text-[15px] ${tab === k ? 'text-cream after:absolute after:inset-x-3 after:-bottom-px after:h-[2px] after:bg-ball' : 'text-[var(--cream-64)] hover:text-cream'}`}>{t(`league.tabs.${k}`)}</button>
-          ))}
+    <section className="relative mx-auto min-h-dvh max-w-[1300px] px-3 pb-16 pt-[110px] md:px-[4.5vw] md:pt-[128px]">
+      <div className="relative flex min-h-[144px] items-center gap-4 overflow-hidden px-4 py-5 md:h-[176px] md:gap-7 md:px-8">
+        <img src="/photo/poster-jornada.webp" alt="" className="absolute inset-0 size-full object-cover object-[50%_62%] opacity-30" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink/80 via-transparent to-ink/60" />
+        <img src="/img/league-crest.webp" alt="Palmas Padel League" className="relative h-[70px] w-auto md:h-[112px]" />
+        <div className="relative min-w-0 flex-1">
+          <p className="t-tag">{t('league.org')}</p>
+          <h1 className="mt-1.5 text-[22px] font-light leading-[1.05] tracking-[-.01em] md:text-[38px]">Palmas Padel League 2026</h1>
+          {d && <p className="mt-2 text-[13px] text-[var(--cream-64)]">{t('league.summary', { ties: d.m.length, ...count })}</p>}
         </div>
+        {d && count.b > 0 && <div className="relative text-right max-md:hidden"><p className="t-tag">{t('league.season')}</p><p className="mt-1 text-[25px] font-semibold">{Math.round((count.a / count.b) * 100)}%</p></div>}
+      </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
-          <GlassPanel className="overflow-x-auto p-2 md:p-4">
-            {!d && <p className="p-8 text-center text-[var(--cream-64)]">…</p>}
-            {d && tab === 'table' && (
-              <table className="w-full min-w-[560px] text-left">
-                <thead className="t-label">
-                  <tr>{['pos', 'team', 'pj', 'pg', 'pp', 'sets', 'pts'].map((k) => <th key={k} className={`px-3 py-3 font-normal ${k === 'team' ? '' : 'text-right'}`}>{t(`league.${k}`)}</th>)}</tr>
-                </thead>
-                <tbody>
-                  {d.s.map((r) => (
-                    <tr key={r.competitor} className="border-t border-[var(--cream-16)]">
-                      <td className="t-data px-3 py-3 text-right text-[18px] text-[var(--cream-64)]">{r.position}</td>
-                      <td className="px-3 py-3 font-medium">{r.competitorName}</td>
-                      <td className="t-data px-3 py-3 text-right text-[18px]">{r.played}</td>
-                      <td className="t-data px-3 py-3 text-right text-[18px]">{r.wins}</td>
-                      <td className="t-data px-3 py-3 text-right text-[18px]">{r.losses}</td>
-                      <td className="t-data px-3 py-3 text-right text-[18px] text-[var(--cream-64)]">{r.setsWon}–{r.setsLost}</td>
-                      <td className="t-data px-3 py-3 text-right text-[22px] font-semibold">{r.rankingPoints}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
+      {api.isMock() && <p className="t-tag mt-7 inline-flex items-center gap-2.5 rounded-full border border-ball/60 bg-ball/8 px-4 py-2 !text-[var(--color-ball-text)]"><i className="size-1.5 shrink-0 rounded-full bg-ball" />{t('league.sample')}</p>}
+      <h2 className="mt-6 text-[26px] font-light md:text-[38px]">{t('league.heading')}</h2>
+
+      <div className="mt-8 flex border-b border-[var(--cream-16)] md:mt-10" role="tablist">
+        {TABS.map((k) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+            className={`relative h-12 px-[18px] text-[12px] uppercase tracking-[.16em] ${tab === k ? 'text-cream after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-ball' : 'text-[var(--cream-64)] hover:text-cream'}`}>{t(`league.tabs.${k}`)}</button>
+        ))}
+      </div>
+
+      <div className="glass-card anim-rise mt-8 overflow-hidden">
+        <div className="flex h-[62px] items-center gap-3 border-b border-[var(--cream-16)] bg-white/4 px-5">
+          <span aria-hidden className="grid size-7 place-items-center rounded-full bg-ball/20 text-[12px] font-semibold text-[var(--color-ball-text)]">A</span>
+          <h3 className="text-[16px] font-medium">{t('league.group')}</h3>
+          {d && <span className="ml-auto font-mono text-[11px] text-[var(--cream-64)]">{t('league.count', count)}</span>}
+        </div>
+        {!d && <p className="p-8 text-center text-[var(--cream-64)]">…</p>}
+        {d && tab === 'table' && (
+          <table className="w-full text-left">
+            <thead className="t-tag">
+              <tr>
+                <th className="w-[52px] py-2 pl-2 font-normal">{t('league.pos')}</th><th className="px-2 font-normal">{t('league.team')}</th>
+                {['pj', 'wl', 'sets', 'games', 'dif'].map((k) => <th key={k} className="px-2 text-right font-normal max-md:hidden">{t(`league.${k}`)}</th>)}
+                <th className="pr-3 text-right font-normal">{t('league.pts')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.s.map((r) => {
+                const tm = team(r.competitor), top = r.position <= 2;
+                return (
+                  <tr key={r.competitor} className={`h-[55px] border-t ${r.position === 3 ? 'border-t-ball' : 'border-t-white/8'}`}>
+                    <td className="pl-2"><span className={`grid size-[27px] place-items-center rounded-[7px] text-[14px] font-semibold ${top ? 'bg-ball/20 text-[var(--color-ball-text)]' : ''}`}>{r.position}</span></td>
+                    <td className="px-2">
+                      <span className="flex items-center gap-3">
+                        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full text-[8px] font-bold text-ink ring-2 ring-ink/60" style={{ background: tm.color }}>{tm.abbr}</span>
+                        <span className="text-[14px] font-medium"><span className="max-md:hidden">{r.competitorName}</span><span className="md:hidden" title={r.competitorName}>{tm.abbr || r.competitorName}</span></span>
+                        {r.tied && <span className="rounded-full border border-ball/60 px-2 py-[2px] text-[8px] uppercase tracking-[.14em] text-[var(--color-ball-text)] md:ml-1">{t('league.tie')}</span>}
+                      </span>
+                    </td>
+                    <td className={num}>{r.played}</td><td className={num}>{r.wins}–{r.losses}</td><td className={num}>{r.setsWon}–{r.setsLost}</td><td className={num}>{r.pointsFor}–{r.pointsAgainst}</td>
+                    <td className={`${num} ${r.pointDiff > 0 ? '!text-free' : r.pointDiff < 0 ? '!text-[#f08a78]' : ''}`}>{r.pointDiff > 0 ? '+' : ''}{r.pointDiff}</td>
+                    <td className="pr-3 text-right text-[18px] font-semibold tabular-nums">{r.rankingPoints}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
             {d && tab === 'calendar' && (
-              <ol className="relative ml-3 border-l border-[var(--cream-16)] py-2">
+              <ol className="relative ml-3 border-l border-[var(--cream-16)] py-2 pr-4 max-md:ml-4 md:m-6">
                 {d.r.map((rd) => {
                   const when = new Date(rd.starts_at);
                   const live = rd.status === 'in_progress';
@@ -85,7 +119,7 @@ export default function Liga() {
                         <span className="t-data w-28 text-[18px] font-semibold">{when.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                         <span className="font-medium">{rd.label}</span>
                         {live ? <Badge t="status">{t('league.live')}</Badge> : <span className="t-label text-[10px]">{t(`liga2.roundStatus.${rd.status}`)}</span>}
-                        <span className="ml-auto text-[13px] text-[var(--cream-64)]">{t('liga2.ties', { n: d.m.filter((m) => m.round_id === rd.id).length })} · {when.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}</span>
+                        <span className="ml-auto text-[13px] text-[var(--cream-64)]">{t('liga2.ties', { n: d.m.filter((m) => m.round_id === rd.id).length })} · {when.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</span>
                       </div>
                     </li>
                   );
@@ -110,35 +144,8 @@ export default function Liga() {
                 ))}
               </ul>
             )}
-          </GlassPanel>
-          <div className="grid content-start gap-4">
-            {api.isMock() && <p className="t-label flex items-center gap-2"><LiveDot className="!bg-ball" />{t('league.sample')}</p>}
-            {d && (
-              <GlassPanel className="p-5">
-                <div className="flex items-baseline justify-between"><h2 className="font-serif text-[28px]">{t('liga2.upcoming')}</h2><button onClick={() => setTab('matches')} className="text-[13px] text-[var(--cream-64)] hover:text-cream">{t('liga2.seeAll')} →</button></div>
-                <ul className="mt-3 grid gap-2">
-                  {d.m.filter((m) => m.status !== 'completed').slice(0, 3).map((m) => {
-                    const when = new Date(m.scheduled_at);
-                    return (
-                      <li key={m.id} className="rounded-[14px] border border-[var(--cream-16)] bg-white/3 p-3 text-center">
-                        <p className="flex items-center justify-center gap-3 font-semibold"><span className="truncate">{name(m.sideA)}</span><span className="t-label text-[10px]">{t('league.vs')}</span><span className="truncate">{name(m.sideB)}</span></p>
-                        <p className="t-data mt-1 text-[14px] text-[var(--cream-64)]">{when.toLocaleDateString(lang, { day: 'numeric', month: 'short' })} · {when.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })} · {t('liga2.court', { n: courtById(m.court_id)?.n ?? '–' })}</p>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </GlassPanel>
-            )}
-            <GlassPanel className="overflow-hidden">
-              <img src="/photo/court-night.webp" alt="" className="aspect-[16/10] w-full object-cover" />
-              <div className="p-5">
-                <p className="font-serif text-[28px] leading-tight">{lang === 'en-US' ? 'Sign up your team' : 'Inscribe a tu equipo'}</p>
-                <ButtonLink to="/eventos" size="sm" arrow className="mt-4">{lang === 'en-US' ? 'Next season' : 'Próxima temporada'}</ButtonLink>
-              </div>
-            </GlassPanel>
-          </div>
-        </div>
       </div>
+      <p className="mt-4 text-[11px] text-[var(--cream-64)]">{t('league.note')}</p>
     </section>
     <Footer />
     <BottomBar />
