@@ -25,7 +25,7 @@ export function PromoTile({ span, square, exclude }: { span: number; square?: bo
   useEffect(() => { const id = setInterval(() => setI((x) => x + 1), 7000); return () => clearInterval(id); }, []);
   const kind = kinds[i % Math.max(kinds.length, 1)];
   const style = { gridColumn: `span ${span} / span ${span}` };
-  const base = `relative overflow-hidden rounded-[18px] border border-[var(--cream-16)] bg-panel ${square ? 'aspect-square' : 'min-h-[260px]'}`;
+  const base = `relative overflow-hidden rounded-[20px] bg-white/70 ${square ? 'aspect-square' : 'min-h-[260px]'}`;
 
   if (!d) return <div style={style} className={`${base} animate-pulse`} />;
 
@@ -33,13 +33,13 @@ export function PromoTile({ span, square, exclude }: { span: number; square?: bo
     const when = new Date(next.starts_at);
     return (
       <Link to="/eventos" style={style} className={`${base} group block`}>
-        <img src={next.poster} alt="" className="absolute inset-0 size-full object-cover opacity-70 transition-transform duration-[600ms] group-hover:scale-[1.04]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-5">
+        <img src={next.poster} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
           <Badge t="status">{t('promo.nextEvent')}</Badge>
-          <p className={`mt-3 font-serif leading-[1.02] ${square ? 'text-[24px]' : 'text-[34px]'}`}>{next.title}</p>
-          <p className="t-data mt-1 text-[15px] text-[var(--cream-64)]">{when.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })} · {when.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</p>
-          {!square && <span className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-ball px-4 text-[14px] font-medium text-ink">{t('promo.seeEvent')}<Arrow /></span>}
+          <p className={`mt-3 font-title leading-[1.08] ${square ? 'text-[24px]' : 'text-[34px]'}`}>{next.title}</p>
+          <p className="t-data mt-1 text-[15px] text-white/85">{when.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })} · {when.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</p>
+          {!square && <span className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-medium text-cream">{t('promo.seeEvent')}<Arrow /></span>}
         </div>
       </Link>
     );
@@ -47,12 +47,12 @@ export function PromoTile({ span, square, exclude }: { span: number; square?: bo
   if (kind === 'signup') {
     return (
       <Link to="/torneos" style={style} className={`${base} group block`}>
-        <img src="/photo/night-match.webp" alt="" className="absolute inset-0 size-full object-cover opacity-60 transition-transform duration-[600ms] group-hover:scale-[1.04]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-5">
-          <p className={`font-serif leading-[1.02] ${square ? 'text-[24px]' : 'text-[34px]'}`}>{t('promo.signup')}</p>
-          {!square && <p className="mt-1 text-[14px] text-[var(--cream-64)]">{t('promo.signupSub')}</p>}
-          <span className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-ball px-4 text-[14px] font-medium text-ink">{t('promo.signupCta')}<Arrow /></span>
+        <img src="/photo/night-match.webp" alt="" className="absolute inset-0 size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+          <p className={`font-title leading-[1.08] ${square ? 'text-[24px]' : 'text-[34px]'}`}>{t('promo.signup')}</p>
+          {!square && <p className="mt-1 text-[14px] text-white/85">{t('promo.signupSub')}</p>}
+          <span className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-medium text-cream">{t('promo.signupCta')}<Arrow /></span>
         </div>
       </Link>
     );

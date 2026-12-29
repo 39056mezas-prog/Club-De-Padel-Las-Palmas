@@ -1,22 +1,15 @@
 import { Link } from './SiteLink';
 import { Arrow } from './Button';
 
-interface Props { to: string; img: string; title: string; desc: string; active?: boolean; onFocus?: () => void }
-
-/** Photo card. The chosen one has the orange outline and says what it opens. */
-export function DiscoveryCard({ to, img, title, desc, active, onFocus }: Props) {
+/** A photo with its title under it, on the sheet. */
+export function DiscoveryCard({ to, img, title, desc, onFocus }: { to: string; img: string; title: string; desc: string; onFocus?: () => void }) {
   return (
-    <Link to={to} onMouseEnter={onFocus} onFocus={onFocus} data-active={active || undefined}
-      className="group relative block h-[300px] overflow-hidden rounded-[14px] border border-[var(--cream-40)] bg-panel outline-none transition-[box-shadow,border-color] duration-[220ms] focus-visible:outline-none data-[active]:border-transparent data-[active]:shadow-[0_0_0_3px_var(--color-ball),0_0_34px_-4px_rgba(247,97,20,.55)] md:h-[clamp(230px,36dvh,420px)]">
-      <img src={img} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-[600ms] ease-[var(--ease-out)] group-hover:scale-[1.04]" />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/25 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-5">
-        <div>
-          <h2 className="whitespace-pre-line font-title text-[25px] leading-[1.02] text-cream">{title}</h2>
-          <p className="mt-1.5 hidden text-[13px] leading-snug text-[var(--cream-64)] group-data-[active]:block">{desc}</p>
-        </div>
-        <span className="grid size-7 shrink-0 place-items-center rounded-full border border-cream/80 transition-colors group-hover:border-ball group-data-[active]:border-ball group-data-[active]:text-[var(--color-ball-text)]"><Arrow /></span>
-      </div>
+    <Link to={to} onFocus={onFocus} className="group block rounded-[20px]">
+      <span className="block aspect-[4/3] overflow-hidden rounded-[20px]"><img src={img} alt="" className="size-full object-cover transition-transform duration-[600ms] ease-[var(--ease-out)] group-hover:scale-[1.04]" /></span>
+      <span className="mt-4 flex items-start justify-between gap-3">
+        <span><h2 className="t-h3">{title}</h2><span className="mt-1 block text-[15px] text-[var(--cream-64)]">{desc}</span></span>
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-white/80 transition-colors group-hover:bg-brand group-hover:text-white"><Arrow /></span>
+      </span>
     </Link>
   );
 }

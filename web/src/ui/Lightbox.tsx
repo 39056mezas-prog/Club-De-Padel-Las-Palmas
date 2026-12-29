@@ -11,14 +11,14 @@ export function Lightbox({ set, at, onAt }: { set: Photo[]; at: number | null; o
   useEffect(() => { if (open) dlg.current?.showModal(); else dlg.current?.close(); }, [open]);
   const go = (d: number) => at !== null && onAt((at + d + set.length) % set.length);
   const ph = at !== null ? set[at] : null;
-  const round = 'grid size-11 shrink-0 place-items-center rounded-full border border-[var(--cream-40)] bg-ink/70 text-[20px] hover:border-cream';
+  const round = 'grid size-11 shrink-0 place-items-center rounded-full bg-white/90 text-[20px] text-cream hover:bg-white';
   return (
     <dialog ref={dlg} aria-label={ph?.[lang]} onClose={() => onAt(null)} onClick={(e) => { if (e.target === dlg.current) onAt(null); }}
       onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }}
-      className="pointer-events-auto m-auto max-w-[94vw] bg-transparent p-0 text-cream backdrop:bg-ink/90">
+      className="pointer-events-auto m-auto max-w-[94vw] bg-transparent p-0 text-white backdrop:bg-black/80 backdrop:backdrop-blur-md">
       {ph && (
         <figure>
-          <img src={`/photo/${ph.id}.webp`} alt={ph[lang]} className="mx-auto max-h-[78dvh] max-w-[94vw] rounded-[14px] object-contain" />
+          <img src={`/photo/${ph.id}.webp`} alt={ph[lang]} className="mx-auto max-h-[78dvh] max-w-[94vw] rounded-[20px] object-contain" />
           <figcaption className="mt-3 flex items-center justify-between gap-4">
             <button className={round} aria-label={t('events.prev')} onClick={() => go(-1)}>‹</button>
             <span className="text-center text-[14px]">{ph[lang]}</span>
