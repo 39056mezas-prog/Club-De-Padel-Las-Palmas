@@ -5,7 +5,7 @@ The club's site rebuilt as a real 3D website. The plan lives in the claude.ai pr
 ## Layout
 - `web/`: the site (Vite, React 19, TS, Tailwind 4, React Three Fiber 9, react-router 7, i18next, zustand)
 - `src/engine`, `src/server`, `tests`, `scripts`: tournament engine and backend (from padel-tournaments-main, unchanged)
-- `supabase/`: migrations 0001–0005, functions/tournament-ops and functions/booking-hold; `docs/GO-LIVE.md` is the launch checklist
+- `supabase/`: migrations 0001–0005, functions/tournament-ops and functions/booking-hold; `docs/GO-LIVE.md` is the launch checklist. **`supabase/las-palmas/` is what the site really uses**: the club's bookings, packaged in their own schema inside the owner's `conectando-ensenada` project so they can be moved later (its README says how). Never touch anything else in that project
 - `capture/`: the Spirula → web splat pipeline (`capture/README.md`)
 - `legacy/`: the static site that is still live on `main`
 
@@ -24,7 +24,7 @@ The club's site rebuilt as a real 3D website. The plan lives in the claude.ai pr
 - The layouts follow the owner's nine reference pictures. Each part of the site has its own bar in `ui/Nav.tsx` (`barFor`).
 - The walk-in is a ~2.5 s clip (`public/video/walkin*.{webm,mp4}`) played from "Ver el recorrido", and it ends on the "Llegaste" card. Tap or Esc cuts it short. Never turn it back into a long video with a skip button.
 - Tiers come from `three/quality.ts`: desktop, mobile, or poster (no WebGL2, photos instead). You can force one with `?tier=`.
-- Data comes from `web/src/lib/api.ts`, which keeps the same contract as legacy `js/api.js`. It runs in mock mode unless `VITE_SUPABASE_*` is set. Live mode uses the `court_availability` and `next_free_slot` RPCs, and holds go to the `booking-hold` edge function.
+- Data comes from `web/src/lib/api.ts`, which keeps the same contract as legacy `js/api.js`. It runs in mock mode unless `VITE_BOOKING_URL` (the `las-palmas-booking` function) is set. That `booking` mode shows no made-up content: real holds and hours, the league table of `TABLE_DATE`, no sample events, matches or menu. The older `supabase` mode (`VITE_SUPABASE_*`, a project of its own) uses the `court_availability` and `next_free_slot` RPCs, and holds go to the `booking-hold` edge function.
 - Grids close their last row with `ui/PromoTile.tsx`.
 
 ## Rules

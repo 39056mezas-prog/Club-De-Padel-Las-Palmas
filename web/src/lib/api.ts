@@ -1,6 +1,9 @@
 /* DATA ADAPTER — same contract as legacy js/api.js.
    mode 'mock' : in-memory rows shaped like the Supabase tables.
-   mode 'supabase' : set VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY.
+   mode 'booking' : set VITE_BOOKING_URL (the las-palmas-booking edge function). Courts, hours and
+                    holds are real; the league table is the club's last published one; events stay
+                    empty until the club sends them. No key is needed. See supabase/las-palmas.
+   mode 'supabase' : set VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY (a project of its own).
    Writes never touch tables directly: holds go through the booking-hold edge function. */
 import * as M from './mock';
 import { CLUB } from '../content/club';
@@ -12,7 +15,8 @@ import { SlotTakenError, type BookingRow, type ClubCourtRow, type ClubHoursRow, 
 
 const env = import.meta.env as Record<string, string | undefined>;
 export const cfg = {
-  mode: (env.VITE_SUPABASE_URL && env.VITE_SUPABASE_PUBLISHABLE_KEY ? 'supabase' : 'mock') as 'mock' | 'supabase',
+  mode: (env.VITE_BOOKING_URL ? 'booking' : env.VITE_SUPABASE_URL && env.VITE_SUPABASE_PUBLISHABLE_KEY ? 'supabase' : 'mock') as 'mock' | 'booking' | 'supabase',
+  bookingUrl: env.VITE_BOOKING_URL ?? '',
   url: env.VITE_SUPABASE_URL ?? '',
   key: env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '',
   clubId: CLUB.id,
@@ -21,6 +25,12 @@ export const isMock = () => cfg.mode === 'mock';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const headers = () => ({ apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, Accept: 'application/json' });
+
+async function bk<T>(op: string, params: Record<string, string> = {}): Promise<T> {
+  const r = await fetch(`${cfg.bookingUrl}?${new URLSearchParams({ op, ...params })}`);
+  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+  return r.json() as Promise<T>;
+}
 
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const r = await fetch(`${cfg.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { ...headers(), 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
@@ -43,6 +53,7 @@ export async function courts(): Promise<ClubCourtRow[]> {
 }
 
 export async function hours(): Promise<ClubHoursRow[]> {
+  if (cfg.mode === 'booking') return bk('hours');
   if (cfg.mode === 'supabase') return sb('club_hours', { select: '*' });
   await sleep(10);
   return M.club_hours;
@@ -52,8 +63,11 @@ export async function hours(): Promise<ClubHoursRow[]> {
 export async function availability(day: string): Promise<TakenRange[]> {
   const from = new Date(`${day}T00:00:00`);
   const to = new Date(from); to.setDate(from.getDate() + 1);
-  if (cfg.mode === 'supabase') {
-    const rows = await rpc<{ court_number: number; starts_at: string; ends_at: string; status: string }[]>('court_availability', { p_from: from.toISOString(), p_to: to.toISOString() });
+  if (!isMock()) {
+    type Row = { court_number: number; starts_at: string; ends_at: string; status: string };
+    const rows = cfg.mode === 'booking'
+      ? await bk<Row[]>('availability', { from: from.toISOString(), to: to.toISOString() })
+      : await rpc<Row[]>('court_availability', { p_from: from.toISOString(), p_to: to.toISOString() });
     return rows.map((r) => ({ club_court_id: `c${r.court_number}`, during: [r.starts_at, r.ends_at], status: r.status === 'closed' ? 'confirmed' : (r.status as TakenRange['status']) }));
   }
   await sleep(60);
@@ -68,10 +82,11 @@ const code = () => Array.from(crypto.getRandomValues(new Uint8Array(3))).map((b)
 /** Hold a slot for 15 min. Throws SlotTakenError on a clash (HTTP 409 from the edge function). */
 export async function hold(req: HoldRequest): Promise<BookingRow> {
   const idempotencyKey = req.idempotencyKey ?? crypto.randomUUID();
-  if (cfg.mode === 'supabase') {
-    const r = await fetch(`${cfg.url}/functions/v1/booking-hold`, {
+  if (!isMock()) {
+    const own = cfg.mode === 'booking';
+    const r = await fetch(own ? cfg.bookingUrl : `${cfg.url}/functions/v1/booking-hold`, {
       method: 'POST',
-      headers: { ...headers(), 'Content-Type': 'application/json' },
+      headers: { ...(own ? {} : headers()), 'Content-Type': 'application/json' },
       body: JSON.stringify({ court_number: Number(req.courtId.replace(/\D/g, '')), start: req.startISO, name: req.name, phone: req.phone, idempotency_key: idempotencyKey, website: '' }),
     });
     if (r.status === 409) throw new SlotTakenError();
@@ -97,8 +112,11 @@ export type Assigned = NextFree<(typeof COURTS)[number]>;
 /** Earliest free slot + nearest free court + the other courts free then (for ‹ ›).
     Supabase mode will call the next_free_slot RPC; mock mode computes it with the same rules. */
 export async function nextFreeSlot(fromDay = new Date(), days: number = CLUB.daysAhead): Promise<Assigned | null> {
-  if (cfg.mode === 'supabase') {
-    const row = (await rpc<{ slot_start: string; slot_end: string; court_numbers: number[] }[]>('next_free_slot', { p_from: fromDay.toISOString(), p_days: days }))[0];
+  if (!isMock()) {
+    type Row = { slot_start: string; slot_end: string; court_numbers: number[] };
+    const row = (cfg.mode === 'booking'
+      ? await bk<Row[]>('next', { from: fromDay.toISOString(), days: String(days) })
+      : await rpc<Row[]>('next_free_slot', { p_from: fromDay.toISOString(), p_days: days }))[0];
     if (!row) return null;
     const st = new Date(row.slot_start);
     const free = row.court_numbers.map((n) => COURTS.find((c) => c.n === n)!).filter(Boolean);
@@ -122,7 +140,10 @@ export async function daySlots(day: string): Promise<{ slots: Slot[]; taken: Tak
   return { slots: slotsForDay(day, CLUB.slotStarts, CLUB.slotMinutes, hrs), taken };
 }
 
-/* ── tournaments ── */
+/* ── tournaments ──
+   The mock table is the club's real one on this date; the mock matches and rounds are not real,
+   so 'booking' mode leaves them out. */
+export const TABLE_DATE = '2026-11-22';
 export async function tournaments(): Promise<Tournament[]> {
   if (cfg.mode === 'supabase') return sb('tournaments', { select: '*', visibility: 'eq.public', order: 'starts_at.desc' });
   await sleep(30);
@@ -142,11 +163,13 @@ export async function standings(tournamentId: string): Promise<Standing[]> {
 }
 export async function matches(tournamentId: string): Promise<Match[]> {
   if (cfg.mode === 'supabase') return sb('matches', { select: '*,rounds(number,status),match_results(score,status,outcome)', tournament_id: `eq.${tournamentId}` });
+  if (cfg.mode === 'booking') return [];
   await sleep(60);
   return M.matches.filter((m) => m.tournament_id === tournamentId);
 }
 export async function rounds(tournamentId: string): Promise<Round[]> {
   if (cfg.mode === 'supabase') return sb('rounds', { select: '*', tournament_id: `eq.${tournamentId}`, order: 'number.asc' });
+  if (cfg.mode === 'booking') return [];
   await sleep(30);
   return M.rounds.filter((r) => r.tournament_id === tournamentId);
 }
@@ -159,6 +182,7 @@ export async function competitors(tournamentId: string): Promise<Team[]> {
 /* ── events & shop catalog (public read; staff edit in Supabase) ── */
 export async function events(): Promise<ClubEvent[]> {
   if (cfg.mode === 'supabase') return sb('events', { select: '*', order: 'starts_at.asc', starts_at: `gte.${new Date(Date.now() - 86400000).toISOString()}` });
+  if (cfg.mode === 'booking') return [];
   await sleep(40);
   return sampleEvents();
 }

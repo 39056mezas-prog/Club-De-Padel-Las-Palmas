@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
-import { MENU } from '../content/menu';
+import { MENU, menuSections } from '../content/menu';
 import { FOOD } from '../content/photos';
 import { CLUB } from '../content/club';
 import { useBackdrop } from '../app/backdrop';
@@ -25,7 +25,7 @@ export default function Bolea() {
         <p className="text-[15px]">{t('bolea.kicker')}</p>
         <h1 className="t-light mt-3">{t('bolea.title')}</h1>
         <p className="mt-3 text-[15px] font-light leading-[22px] text-[var(--cream-64)]">{t('bolea.sub')}</p>
-        {MENU.sections.map((s) => (
+        {menuSections().map((s) => (
           <div key={s.title.es} className="mt-6">
             <h2 className="t-tag !text-[var(--color-ball-text)]">{s.title[lang]}</h2>
             <ul className="mt-2">
@@ -37,7 +37,8 @@ export default function Bolea() {
             </ul>
           </div>
         ))}
-        {MENU.isSample && <p className="mt-5 text-[10px] italic text-[var(--cream-64)]">{t('bolea.sample')}</p>}
+        {!menuSections().length && <p className="mt-6 text-[15px] leading-[22px]">{t('bolea.ask')}</p>}
+        {MENU.isSample && menuSections().length > 0 && <p className="mt-5 text-[10px] italic text-[var(--cream-64)]">{t('bolea.sample')}</p>}
         <a href={CLUB.instagramBolea} target="_blank" rel="noreferrer" className="mt-4 inline-block font-mono text-[11px] tracking-[.08em] text-[var(--cream-64)] hover:text-cream">@labolearestaurante</a>
       </div>
       <ul className="grid grid-cols-2 gap-[10px] md:grid-cols-4">

@@ -9,7 +9,7 @@ import { CLUB, MEMBERSHIP } from '../content/club';
 import { COURTS, courtKind, type Court } from '../content/courts';
 import { dayISO, freeCourtsAt, isTaken, type Slot } from '../lib/slots';
 import { contactLink } from '../lib/contact';
-import { dayLabel } from '../lib/format';
+import { dayLabel, longDate } from '../lib/format';
 import { useTodayHours } from '../lib/useTodayHours';
 import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
@@ -199,6 +199,7 @@ function EventCard({ e, lang }: { e: ClubEvent; lang: Lang }) {
 }
 
 function Upcoming({ events, lang }: { events: ClubEvent[]; lang: Lang }) {
+  const announced = events.length > 0 || api.isMock();
   const { t } = useTranslation();
   const [span, setSpan] = useState<'week' | 'month'>('week');
   const now = Date.now(), until = now + (span === 'week' ? 7 : 31) * DAY;
@@ -210,9 +211,10 @@ function Upcoming({ events, lang }: { events: ClubEvent[]; lang: Lang }) {
     <section>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className={h2}>{t('events.upcoming')}</h2>
-        <div className="flex gap-2"><button aria-pressed={span === 'week'} onClick={() => setSpan('week')} className={tab(span === 'week')}>{t('events.thisWeek')}</button><button aria-pressed={span === 'month'} onClick={() => setSpan('month')} className={tab(span === 'month')}>{t('events.thisMonth')}</button></div>
+        {announced && <div className="flex gap-2"><button aria-pressed={span === 'week'} onClick={() => setSpan('week')} className={tab(span === 'week')}>{t('events.thisWeek')}</button><button aria-pressed={span === 'month'} onClick={() => setSpan('month')} className={tab(span === 'month')}>{t('events.thisMonth')}</button></div>}
       </div>
       <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{shown.map((e) => <li key={e.id}><EventCard e={e} lang={lang} /></li>)}</ul>
+      {!announced && <p className="text-[var(--cream-64)]">{t('events.soon')} <a href={CLUB.instagram} target="_blank" rel="noreferrer" className="text-cream underline underline-offset-4">@padelpalmas</a></p>}
       {events.length > 0 && !shown.length && <p className="mt-4 text-[var(--cream-64)]">{t('events.none')}</p>}
       {api.isMock() && <p className="t-tag mt-6">{t('events.sample')}</p>}
     </section>
@@ -280,6 +282,24 @@ function MoreClub({ lang }: { lang: Lang }) {
   );
 }
 
+/** With no announced events the page opens on the league, which is always real. */
+function LeagueHero({ lang }: { lang: Lang }) {
+  const { t } = useTranslation();
+  return (
+    <section className="relative mx-auto h-[440px] w-[88vw] overflow-hidden rounded-[18px] md:h-[clamp(400px,32vw,600px)] md:w-[84.5vw]">
+      <img src="/photo/women-night.webp" alt="" className="absolute inset-0 size-full object-cover object-[50%_30%]" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(7_20_16/.88),rgb(7_20_16/.45)_52%,transparent_80%)]" />
+      <div className="absolute inset-x-5 bottom-8 md:inset-x-[4vw] md:bottom-[12%]">
+        <div className="max-w-[620px] border-l-[6px] border-ball pl-4">
+          <h2 className="t-data text-[clamp(42px,4.7vw,78px)] font-bold leading-[.96] !tracking-[0]">Palmas Padel League 2026</h2>
+          <p className="mt-3 w-fit bg-ink/70 px-3 py-1.5 text-[15px]">{t('league.asOf', { date: longDate(api.TABLE_DATE, lang) })}</p>
+        </div>
+        <div className="mt-5 md:pl-6"><Link to="/torneos" className={btnCream}>{t('events.seeTableShort')}</Link></div>
+      </div>
+    </section>
+  );
+}
+
 /** Eventos: what's on, a quick booking, and the rest of the club on one page. */
 export default function Eventos() {
   useMeta('events');
@@ -288,7 +308,7 @@ export default function Eventos() {
   const setStop = useStore((s) => s.setStop);
   useBackdrop('solid');
   useEffect(() => setStop('map'), [setStop]);
-  const [events, setEvents] = useState<ClubEvent[]>([]);
+  const [events, setEvents] = useState<ClubEvent[] | null>(null);
   const [table, setTable] = useState<Standing[]>([]);
   const [cup, setCup] = useState<Tournament | null>(null);
   useEffect(() => {
@@ -297,11 +317,11 @@ export default function Eventos() {
   }, []);
   return (
     <>
-      <div className="relative pt-[120px] md:pt-[140px]"><Carousel items={events.filter((e) => e.featured)} lang={lang} /></div>
+      <div className="relative pt-[120px] md:pt-[140px]">{events && !events.length ? <LeagueHero lang={lang} /> : <Carousel items={(events ?? []).filter((e) => e.featured)} lang={lang} />}</div>
       <div className="page-x relative mt-5 grid grid-cols-[minmax(0,1fr)] gap-14">
         <BookingBar lang={lang} />
         <Available lang={lang} />
-        <Upcoming events={events} lang={lang} />
+        {events && <Upcoming events={events} lang={lang} />}
         <section className="grid gap-5 lg:grid-cols-2"><League table={table} cup={cup} /><Directions /></section>
         <MoreClub lang={lang} />
       </div>

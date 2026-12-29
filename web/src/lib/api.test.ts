@@ -2,6 +2,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from './api';
 import { SlotTakenError } from './types';
 
+describe('api.ts in booking mode', () => {
+  const urls: string[] = [];
+  beforeEach(() => {
+    api.cfg.mode = 'booking'; api.cfg.bookingUrl = 'https://x.supabase.co/functions/v1/las-palmas-booking';
+    urls.length = 0;
+  });
+  afterEach(() => { vi.unstubAllGlobals(); api.cfg.mode = 'mock'; });
+
+  it('reads and holds go to the one function, without a key', async () => {
+    let init: RequestInit | undefined;
+    vi.stubGlobal('fetch', vi.fn(async (u: string, i?: RequestInit) => { urls.push(u); init = i ?? init; return i ? new Response('{}', { status: 409 }) : Response.json([{ court_number: 3, starts_at: 'a', ends_at: 'b', status: 'held' }]); }));
+    expect(await api.availability('2026-12-02')).toEqual([{ club_court_id: 'c3', during: ['a', 'b'], status: 'held' }]);
+    expect(urls[0]).toContain('las-palmas-booking?op=availability&from=');
+    await expect(api.hold({ courtId: 'c4', startISO: 's', endISO: 'e', name: 'Ana', phone: '6461234567' })).rejects.toBeInstanceOf(SlotTakenError);
+    expect(urls[1]).toBe(api.cfg.bookingUrl);
+    expect(Object.keys(init!.headers as object)).toEqual(['Content-Type']);
+  });
+
+  it('shows no made-up events or matches', async () => {
+    const t = await api.tournament('palmasleague');
+    expect(await api.events()).toEqual([]);
+    expect(await api.matches(t.id)).toEqual([]);
+    expect((await api.standings(t.id)).length).toBe(8);
+  });
+});
+
 describe('api.ts in Supabase mode', () => {
   const calls: { url: string; body: unknown }[] = [];
   let reply: (url: string) => Response;

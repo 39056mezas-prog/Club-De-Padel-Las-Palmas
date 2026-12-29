@@ -1,4 +1,6 @@
 /* ⚠️ SAMPLE STRUCTURE — replace with La Bolea's real menu, then set isSample:false. */
+import { isMock } from '../lib/api';
+
 export const MENU = {
   isSample: true,
   sections: [
@@ -20,3 +22,6 @@ export const MENU = {
   ],
   gallery: ['/photo/tacos.webp', '/photo/michelada.webp', '/photo/sharing.webp', '/photo/dish-plate.webp', '/photo/toast.webp', '/photo/drinks-two.webp'],
 } as const;
+
+/** What visitors may see: a made-up menu never shows on the connected site. */
+export const menuSections = () => (MENU.isSample && !isMock() ? [] : MENU.sections);

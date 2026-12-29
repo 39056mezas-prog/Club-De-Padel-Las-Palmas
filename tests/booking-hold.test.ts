@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handle, parseRange, validate, type Deps } from '../supabase/functions/booking-hold/handler.ts';
+import { handle, parseRange, validate, type Deps } from '../supabase/functions/las-palmas-booking/handler.ts';
 
 const row = { id: 'b1', code: 'LP-ABC123', club_court_id: 'uuid', during: '["2026-12-02 18:00:00+00","2026-12-02 19:30:00+00")', status: 'held', hold_expires_at: '2026-12-01T18:15:00Z', contact_name: 'Ana', contact_phone: '6461234567', created_at: new Date().toISOString() };
 const deps = (over: Partial<Deps> = {}): Deps => ({ rpc: async () => ({ data: row, error: null }), hashIp: async (ip) => `h:${ip}`, allowedOrigins: ['https://laspalmaspadel.com'], ...over });

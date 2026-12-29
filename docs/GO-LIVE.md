@@ -1,5 +1,7 @@
 # Going live with Supabase
 
+> December 29, 2026: the free Supabase plan had no room for a new project, so the owner chose to keep the bookings inside `conectando-ensenada`. Steps 1 to 5 below are for a project of its own; what runs today is described in `supabase/las-palmas/README.md`.
+
 The site runs on sample data until `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set. Everything the live mode needs is in the repo and tested: `bash scripts/test-db.sh` runs 70 database checks, 33 of them for the website.
 
 ## 1. Create the project (one approval)

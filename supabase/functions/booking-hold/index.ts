@@ -1,6 +1,6 @@
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-import { handle } from './handler.ts';
+import { handle } from '../las-palmas-booking/handler.ts';
 
 /* Secrets (supabase secrets set …):
      IP_SALT            random string, so IP hashes can't be reversed

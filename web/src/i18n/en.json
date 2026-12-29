@@ -110,6 +110,7 @@
     "title": "La Bolea",
     "sub": "You'll stay longer than you planned. Seafood, tacos, a full bar and the terrace lit until late.",
     "sample": "Sample menu — to be replaced.",
+    "ask": "Ask for the menu at your table. For today's dishes, follow us on Instagram.",
     "back": "Back to the club"
   },
   "league": {
@@ -130,6 +131,7 @@
     "pts": "Pts",
     "played": "{{a}} of {{b}} matches played",
     "sample": "Sample data · connect Supabase for live data",
+    "asOf": "Table as of {{date}}",
     "vs": "vs",
     "org": "Las Palmas Padel Club",
     "summary": "8 teams · {{ties}} ties · {{a}}/{{b}} matches played",
@@ -226,7 +228,7 @@
     "waze": "Waze",
     "call": "WhatsApp",
     "more": "More at the club",
-    "boleaDesc": "Kitchen and bar by the court · See menu",
+    "boleaDesc": "Kitchen and bar by the court",
     "shopDesc": "Sweatshirts, tees, caps and racket bags",
     "membership": "Membership",
     "membershipCta": "I want the membership",
@@ -239,6 +241,7 @@
     "noneDay": "Nothing scheduled this day. The courts are open: book any time.",
     "searchBox": "Search events, courts…",
     "seeTableShort": "See table",
+    "soon": "Upcoming events are announced on Instagram.",
     "seeCalendar": "Calendar and results",
     "bookTitle": "Book your court",
     "bookSub": "We give you the nearest free one",
@@ -265,7 +268,7 @@
     },
     "spots": "{{n}} spots",
     "matchesCount": "{{a}}/{{b}} matches",
-    "fullLeague": "See full table, matches and calendar",
+    "fullLeague": "See the full table",
     "openMaps": "Open in Google Maps",
     "hours": "Hours: {{hours}}",
     "sample": "Sample events, hours and availability"

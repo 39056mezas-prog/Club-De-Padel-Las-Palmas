@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../lib/api';
 import type { ClubEvent } from '../content/events';
 import type { Standing } from '../lib/types';
+import { longDate } from '../lib/format';
 import { Badge, LiveDot } from './Badge';
 import { Arrow } from './Button';
 
@@ -58,7 +59,7 @@ export function PromoTile({ span, square, exclude }: { span: number; square?: bo
   }
   return (
     <Link to="/torneos" style={style} className={`${base} group flex flex-col p-5`}>
-      <p className="t-label flex items-center gap-2"><LiveDot />{t('promo.live')} · Palmas Padel League</p>
+      <p className="t-label flex items-center gap-2">{api.cfg.mode === 'booking' ? t('league.asOf', { date: longDate(api.TABLE_DATE, lang) }) : <><LiveDot />{t('promo.live')} · Palmas Padel League</>}</p>
       <ol className="mt-3 grid gap-1.5">
         {d.table.slice(0, 4).map((r) => (
           <li key={r.competitor} className="flex items-center gap-3 text-[14px]">

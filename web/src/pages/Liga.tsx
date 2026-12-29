@@ -5,6 +5,7 @@ import { useMeta } from '../lib/seo';
 import * as api from '../lib/api';
 import { subscribeLeague } from '../lib/realtime';
 import type { Match, Round, Standing, Team, Tournament } from '../lib/types';
+import { longDate } from '../lib/format';
 import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
 import { Badge } from '../ui/Badge';
@@ -41,6 +42,9 @@ export default function Liga() {
   const name = (id: string) => d?.teams.find((x) => x.id === id)?.name ?? id;
 
   const team = (id: string) => { const i = d?.teams.findIndex((x) => x.id === id) ?? -1; return { abbr: d?.teams[i]?.abbr ?? '', color: TEAM_COLOR[Math.max(i, 0) % TEAM_COLOR.length] }; };
+  // matches and calendar appear once there are real ones
+  const tabs = TABS.filter((k) => k === 'table' || !d || (k === 'matches' ? d.m.length : d.r.length) > 0);
+  const shown = tabs.includes(tab) ? tab : 'table';
   const count = d ? { a: d.t.matches_played ?? 0, b: d.t.matches_total ?? 0 } : { a: 0, b: 0 };
   const num = 'px-2 text-right text-[14px] text-cream/75 tabular-nums max-md:hidden';
 
@@ -54,18 +58,19 @@ export default function Liga() {
         <div className="relative min-w-0 flex-1">
           <p className="t-tag">{t('league.org')}</p>
           <h1 className="mt-1.5 text-[22px] font-light leading-[1.05] tracking-[-.01em] md:text-[38px]">Palmas Padel League 2026</h1>
-          {d && <p className="mt-2 text-[13px] text-[var(--cream-64)]">{t('league.summary', { ties: d.m.length, ...count })}</p>}
+          {d && <p className="mt-2 text-[13px] text-[var(--cream-64)]">{t('league.summary', { ties: d.m.length || 28, ...count })}</p>}
         </div>
         {d && count.b > 0 && <div className="relative text-right max-md:hidden"><p className="t-tag">{t('league.season')}</p><p className="mt-1 text-[25px] font-semibold">{Math.round((count.a / count.b) * 100)}%</p></div>}
       </div>
 
+      {!api.isMock() && <p className="t-tag mt-7">{t('league.asOf', { date: longDate(api.TABLE_DATE, lang) })}</p>}
       {api.isMock() && <p className="t-tag mt-7 inline-flex items-center gap-2.5 rounded-full border border-ball/60 bg-ball/8 px-4 py-2 !text-[var(--color-ball-text)]"><i className="size-1.5 shrink-0 rounded-full bg-ball" />{t('league.sample')}</p>}
       <h2 className="mt-6 text-[26px] font-light md:text-[38px]">{t('league.heading')}</h2>
 
       <div className="mt-8 flex border-b border-[var(--cream-16)] md:mt-10" role="tablist">
-        {TABS.map((k) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-            className={`relative h-12 px-[18px] text-[12px] uppercase tracking-[.16em] ${tab === k ? 'text-cream after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-ball' : 'text-[var(--cream-64)] hover:text-cream'}`}>{t(`league.tabs.${k}`)}</button>
+        {tabs.map((k) => (
+          <button key={k} role="tab" aria-selected={shown === k} onClick={() => setTab(k)}
+            className={`relative h-12 px-[18px] text-[12px] uppercase tracking-[.16em] ${shown === k ? 'text-cream after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-ball' : 'text-[var(--cream-64)] hover:text-cream'}`}>{t(`league.tabs.${k}`)}</button>
         ))}
       </div>
 
@@ -76,7 +81,7 @@ export default function Liga() {
           {d && <span className="ml-auto font-mono text-[11px] text-[var(--cream-64)]">{t('league.count', count)}</span>}
         </div>
         {!d && <p className="p-8 text-center text-[var(--cream-64)]">…</p>}
-        {d && tab === 'table' && (
+        {d && shown === 'table' && (
           <table className="w-full text-left">
             <thead className="t-tag">
               <tr>
@@ -107,7 +112,7 @@ export default function Liga() {
             </tbody>
           </table>
         )}
-            {d && tab === 'calendar' && (
+            {d && shown === 'calendar' && (
               <ol className="relative ml-3 border-l border-[var(--cream-16)] py-2 pr-4 max-md:ml-4 md:m-6">
                 {d.r.map((rd) => {
                   const when = new Date(rd.starts_at);
@@ -126,7 +131,7 @@ export default function Liga() {
                 })}
               </ol>
             )}
-            {d && tab === 'matches' && (
+            {d && shown === 'matches' && (
               <ul>
                 {d.r.map((rd) => (
                   <li key={rd.id} className="border-t border-[var(--cream-16)] px-3 py-4 first:border-0">

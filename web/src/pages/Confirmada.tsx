@@ -88,18 +88,18 @@ export default function Confirmada() {
 
           <GlassPanel className="overflow-hidden [animation-delay:160ms]">
             <p className="t-label px-5 pt-5">{t('done.meanwhile')}</p>
-            <Link to={pick?.type === 'social' ? '/restaurante' : '/eventos'} className="group mt-3 block">
+            <Link to={!pick || pick.type === 'social' ? '/restaurante' : '/eventos'} className="group mt-3 block">
               <div className="relative aspect-[16/8] overflow-hidden">
                 <img src={pick?.poster ?? '/photo/sharing.webp'} alt="" className="size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 to-transparent" />
                 <div className="absolute bottom-0 p-5">
                   <Badge t="type">{t('done.tonight')}</Badge>
-                  <p className="t-data mt-2 text-[26px] font-semibold leading-none">{pick?.title ?? 'Noche en La Bolea'}</p>
+                  <p className="t-data mt-2 text-[26px] font-semibold leading-none">{pick?.title ?? 'La Bolea'}</p>
                   {pick && <p className="t-data mt-1 text-[14px] text-[var(--cream-64)]">{new Date(pick.starts_at).toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>}
                 </div>
               </div>
             </Link>
-            <p className="t-label px-5 pt-4">{t('done.upcoming')}</p>
+            {upcoming.length > 1 && <p className="t-label px-5 pt-4">{t('done.upcoming')}</p>}
             <ul className="no-scrollbar flex gap-3 overflow-x-auto px-5 pb-1 pt-3">
               {upcoming.filter((e) => e.id !== pick?.id).slice(0, 4).map((e) => (
                 <li key={e.id} className="w-[150px] shrink-0">

@@ -19,6 +19,9 @@ export function endTime(start: string): string {
   return `${String(Math.floor(tot / 60) % 24).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
 }
 
+/** "2026-11-22" → "22 de noviembre de 2026" */
+export const longDate = (day: string, lang: string) => new Date(`${day}T12:00:00`).toLocaleDateString(locale(lang.slice(0, 2)), { day: 'numeric', month: 'long', year: 'numeric' });
+
 export const maskPhone = (p: string) => {
   const d = p.replace(/\D/g, '');
   return d.length >= 3 ? `${d.slice(0, 3)} ••• ••` : p;
