@@ -81,3 +81,37 @@ export function skyTexture(): THREE.Texture {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+
+const make = (key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): THREE.Texture => {
+  if (cache.has(key)) return cache.get(key)!;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d')!);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  cache.set(key, t);
+  return t;
+};
+
+/** The same court in one tone with hairlines, for the model (ClubPlan). */
+export const planCourtTexture = (base: string, line: string) => make(`plan:${base}:${line}`, 256, 512, (g) => {
+  g.fillStyle = base; g.fillRect(0, 0, 256, 512);
+  g.strokeStyle = line; g.lineWidth = 4;
+  for (const y of [78, 434]) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
+  for (const [a, b] of [[78, 290], [420, 434]]) { g.beginPath(); g.moveTo(128, a); g.lineTo(128, b); g.stroke(); } // gap for the number
+});
+
+/** A bare number, painted on the near half of the court. */
+export const planNumber = (n: number, ink: string) => make(`pnum:${n}:${ink}`, 128, 128, (g) => {
+  g.fillStyle = ink; g.font = '500 74px "Inter Variable", Inter, Arial, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 64, 69);
+});
+
+/** A small place name. */
+export function planWord(text: string, ink: string) {
+  const w = 40 + text.length * 34;
+  return { ratio: w / 64, map: make(`pword:${text}:${ink}`, w, 64, (g) => {
+    g.fillStyle = ink; g.font = '500 50px "Inter Variable", Inter, Arial, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, 34);
+  }) };
+}

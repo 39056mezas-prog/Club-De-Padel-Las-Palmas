@@ -15,6 +15,8 @@ export type Tier = 'desktop' | 'mobile' | 'poster';
 interface Contact { name: string; phone: string }
 export interface Confirmed { booking: BookingRow; court: Court; slot: Slot }
 
+export interface MapSlot { left: number; top: number; width: number; height: number; tone: 'light' | 'dark' }
+
 interface State {
   /* world */
   stop: StopId;
@@ -24,9 +26,9 @@ interface State {
   setTier: (t: Tier) => void;
   setWorldReady: (b: boolean) => void;
 
-  /** The 3D club sits in a square window (the court selector) instead of filling the screen. */
-  mapFrame: boolean;
-  setMapFrame: (on: boolean) => void;
+  /** Where the page wants the court selector, in page pixels. null = the 3D is the backdrop. */
+  mapSlot: MapSlot | null;
+  setMapSlot: (m: MapSlot | null) => void;
 
   /* the 3D club, driven by the booking */
   freeCourts: number[] | null;    // null = no hour chosen yet, every court looks the same
@@ -59,8 +61,8 @@ export const useStore = create<State>((set) => ({
   setTier: (tier) => set({ tier }),
   setWorldReady: (worldReady) => set({ worldReady }),
 
-  mapFrame: false,
-  setMapFrame: (mapFrame) => set({ mapFrame }),
+  mapSlot: null,
+  setMapSlot: (mapSlot) => set({ mapSlot }),
 
   freeCourts: null,
   selectedCourt: null,

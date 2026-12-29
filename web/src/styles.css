@@ -9,6 +9,9 @@
 @import "@fontsource/barlow-condensed/700.css";
 @import "@fontsource/jetbrains-mono/400.css";
 
+/* a short, wide window: a laptop with browser zoom */
+@custom-variant short (@media (min-width: 768px) and (max-height: 600px));
+
 /* ── Design tokens: one system across the site (plan § Design language) ── */
 @theme {
   --color-ink: #071410;        /* background */
@@ -98,34 +101,6 @@ body {
 .glass-card { border-radius: 18px; }
 .arrive-card { background: rgb(8 32 25 / .95); border: 1px solid var(--cream-16); border-radius: 22px 22px 0 0; }
 
-/* ── Reservar: the 3D map leads, the booking sits beside it (below it on a phone) ── */
-.map-area { position: fixed; left: 12px; right: 12px; top: 80px; height: calc(46dvh - 92px); }
-.book-side { position: fixed; left: 0; right: 0; top: 46dvh; bottom: 0; border-radius: 20px 20px 0 0; }
-.world.map-frame { inset: auto; left: 12px; right: 12px; top: 80px; height: calc(46dvh - 92px); z-index: 2; overflow: hidden; border-radius: 18px; border: 1px solid rgb(236 239 226 / .28); box-shadow: 0 30px 70px -24px #000; }
-.map-frame .world { position: absolute; }
-.map-frame .world-shade { background: radial-gradient(circle at 50% 46%, transparent 55%, rgb(7 20 16 / .45) 110%); }
-@media (min-width: 768px) {
-  .map-area, .world.map-frame { left: 22px; right: 398px; top: max(82px, calc(50dvh - 320px)); height: min(calc(100dvh - 100px), 700px); }
-  .book-side { left: auto; right: 22px; width: 360px; top: max(82px, calc(50dvh - 320px)); bottom: auto; max-height: min(calc(100dvh - 100px), 700px); border-radius: 18px; }
-}
-/* a short, wide window (a laptop with zoom): tighter, so day and hour still fit without scrolling */
-@media (min-width: 768px) and (max-height: 600px) {
-  .book-side h1 { font-size: 22px; }
-  .book-side h2 { margin-top: 8px; }
-  .book-side h2 + div { margin-top: 4px; }
-  .book-side select { height: 40px; }
-  .book-side .pick { height: 36px; }
-  .book-side .book-in { padding-top: 12px; padding-bottom: 10px; }
-  .book-side .book-pick { margin-top: 8px; }
-  .book-side .book-meta { margin-top: 2px; }
-  .book-side .book-foot { padding-block: 8px; }
-  .book-side .book-foot button { height: 42px; }
-}
-.pick { display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--cream-16); transition: border-color .16s, background-color .16s; }
-.pick:hover:not(:disabled) { border-color: var(--color-cream); }
-.pick:disabled { opacity: .3; text-decoration: line-through; }
-.pick[aria-pressed='true'] { background: var(--color-cream); border-color: var(--color-cream); color: var(--color-ink); font-weight: 600; }
-
 /* ── Motion tokens (mirrors src/ui/motion.ts) ── */
 @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -147,8 +122,42 @@ body {
 
 /* The persistent 3D world sits under everything. */
 .world { position: fixed; inset: 0; z-index: 0; }
+.world.world-slot { position: absolute; inset: auto; z-index: 2; }
+.world-slot > .world { position: absolute; }
 .world canvas { display: block; }
 .world-shade { background: linear-gradient(90deg, rgb(7 20 16 / .72), transparent 45%), radial-gradient(ellipse 70% 80% at 54% 46%, rgb(7 20 16 / .12) 30%, rgb(7 20 16 / .88) 120%); }
 
 /* wide pages: 5.6% margins, like the agenda layout */
 .page-x { padding-inline: max(20px, 5.6vw, calc((100vw - 1560px) / 2)); }
+
+/* ── Reservar: the booking desk ── */
+html[data-tone='light'] {
+  color-scheme: light;
+  --color-ink: #f5f2ea; --color-cream: #17271f; --color-panel: #ffffff;
+  --cream-16: rgb(23 39 31 / .16); --cream-64: rgb(23 39 31 / .68); --cream-40: rgb(23 39 31 / .5);
+  --desk-cta: #1d4635; --desk-cta-ink: #ffffff; --desk-sheet: #fffdf8;
+}
+html[data-tone='dark'] { --color-ink: #0a1a14; --desk-cta: var(--color-ball); --desk-cta-ink: #0a1a14; --desk-sheet: #10241c; }
+html[data-tone='light'] .glass-nav { background: rgb(255 253 248 / .82); border-color: rgb(23 39 31 / .1); box-shadow: none; }
+html[data-tone='light'] .glass-nav img { filter: invert(1) hue-rotate(180deg) brightness(.8); }
+html[data-tone='light'] .glass-nav .bg-ball { background: var(--desk-cta); color: #fff; }
+html[data-tone='dark'] .glass-nav { box-shadow: none; }
+.desk { font-size: 15px; }
+.desk-title { font-family: var(--font-title); font-weight: 400; letter-spacing: -.015em; line-height: 1.06; }
+.desk-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding-inline: 28px; background: var(--desk-cta); color: var(--desk-cta-ink); font-size: 14px; font-weight: 500; border-radius: 4px; white-space: nowrap; transition: opacity .3s var(--ease-out), background-color .3s var(--ease-out); }
+.desk-cta:hover { opacity: .9; }
+.desk-cta:disabled { background: transparent; color: var(--cream-64); box-shadow: inset 0 0 0 1px var(--cream-16); cursor: default; }
+.desk :focus-visible { outline: 2px solid var(--color-cream); outline-offset: 2px; }
+.desk-opt { transition: background-color .25s var(--ease-out), color .25s var(--ease-out), box-shadow .25s var(--ease-out); border-radius: 4px; }
+.desk-opt:hover:not(:disabled):not([aria-pressed='true']) { box-shadow: inset 0 0 0 1px var(--cream-40); }
+.desk-opt[aria-pressed='true'] { background: var(--color-cream); color: var(--color-ink); }
+.desk-opt:disabled { color: var(--cream-40); text-decoration: line-through; text-decoration-thickness: 1px; }
+.desk-field { height: 48px; width: 100%; border: 0; border-bottom: 1px solid var(--cream-40); background: transparent; font-size: 16px; outline: none; border-radius: 0; }
+@media (min-width: 768px) and (max-height: 600px) { .desk-field { height: 38px; } }
+.desk-field:focus-visible { outline: none; border-bottom-color: var(--color-cream); box-shadow: 0 1px 0 var(--color-cream); }
+.desk-field[aria-invalid] { border-bottom-color: #c23b12; }
+.desk-dialog { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(460px, 100vw); max-width: none; background: var(--desk-sheet); color: var(--color-cream); }
+.desk-dialog::backdrop { background: rgb(10 22 16 / .42); }
+.desk-dialog[open] { animation: desk-in .5s var(--ease-out); }
+@keyframes desk-in { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .desk-dialog[open] { animation: none; } }

@@ -408,5 +408,15 @@
       "club": "The club",
       "bolea": "La Bolea"
     }
+  },
+  "desk": {
+    "continue": "Continue",
+    "back": "Back",
+    "yourBooking": "Your booking",
+    "free": "Free",
+    "taken": "Taken",
+    "yours": "Your court",
+    "only9": "Court 9: 1v1, shorter",
+    "onMap": "Pick it on the map"
   }
 }

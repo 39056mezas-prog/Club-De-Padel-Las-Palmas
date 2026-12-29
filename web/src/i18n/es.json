@@ -408,5 +408,15 @@
       "club": "El club",
       "bolea": "La Bolea"
     }
+  },
+  "desk": {
+    "continue": "Continuar",
+    "back": "Volver",
+    "yourBooking": "Tu reserva",
+    "free": "Libre",
+    "taken": "Ocupada",
+    "yours": "Tu cancha",
+    "only9": "Cancha 9: 1v1, más corta",
+    "onMap": "Elígela en el mapa"
   }
 }

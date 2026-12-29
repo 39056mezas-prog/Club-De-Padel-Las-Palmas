@@ -71,7 +71,7 @@ function TransitionPlayer() {
 
 export function World() {
   const tier = useStore((s) => s.tier);
-  const frame = useStore((s) => s.mapFrame);
+  const slot = useStore((s) => s.mapSlot);
   const { src, blur } = useBackdropStore();
   const clip = useTransition((s) => s.clip);
   const [mount, setMount] = useState(false);
@@ -92,17 +92,17 @@ export function World() {
     return () => { removeEventListener('load', onLoad); cancel?.(); };
   }, [tier]);
 
-  const active = !src || blur || !!clip || frame; // render only while visible
+  const active = !src || blur || !!clip || !!slot; // render only while visible
   return (
     <>
-      <div className={`world ${frame ? 'map-frame map-area' : ''} transition-[filter] duration-[600ms] ${blur && !src ? 'blur-lg' : ''}`} aria-hidden>
+      <div className={`world ${slot ? 'world-slot' : ''} transition-[filter] duration-[600ms] ${blur && !src ? 'blur-lg' : ''}`} style={slot ? { left: slot.left, top: slot.top, width: slot.width, height: slot.height } : undefined} aria-hidden>
         {mount && tier !== 'poster' && (
           <Suspense fallback={null}>
             <div className="world">
               <ClubScene tier={tier} active={active} />
             </div>
             {/* the club fades into the dark at the edges, so the title and the panel read */}
-            <div className="world world-shade pointer-events-none" />
+            {!slot && <div className="world world-shade pointer-events-none" />}
           </Suspense>
         )}
       </div>
