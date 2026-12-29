@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { Link } from './SiteLink';
-import { ON_PLAYTOMIC } from '../lib/bookOn';
 import { useTranslation } from 'react-i18next';
 import { CLUB } from '../content/club';
 import { useTodayHours } from '../lib/useTodayHours';
@@ -119,8 +118,8 @@ export function Nav() {
     return (
       <header className="fixed inset-x-0 top-0 z-40 bg-ink">
         <div className="page-x flex h-9 items-center gap-5 text-[12px] text-[var(--cream-64)]">
-          {!ON_PLAYTOMIC && <span className="flex items-center gap-2 text-cream"><LiveDot />{hours ? t('info.open', { hours }) : t('info.closed')}</span>}
-          <span className={ON_PLAYTOMIC ? 'truncate' : 'max-lg:hidden'}>{CLUB.address}</span>
+          <span className="flex items-center gap-2 text-cream"><LiveDot />{hours ? t('info.open', { hours }) : t('info.closed')}</span>
+          <span className="max-lg:hidden">{CLUB.address}</span>
           <span className="ml-auto flex items-center gap-4">
             {CLUB.whatsapp && <a href={contactLink('Hola')} target="_blank" rel="noreferrer" className="hover:text-cream max-md:hidden">{t('info.whatsapp')}</a>}
             <a href={CLUB.instagram} target="_blank" rel="noreferrer" className="hover:text-cream max-md:hidden">{t('info.instagram')}</a>

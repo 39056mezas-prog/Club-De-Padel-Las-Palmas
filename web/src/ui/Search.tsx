@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../lib/api';
 import { COURTS, courtKind } from '../content/courts';
 import { menuSections } from '../content/menu';
-import { ON_PLAYTOMIC, toPlaytomic } from '../lib/bookOn';
 import type { ClubEvent } from '../content/events';
 import type { Product } from '../content/products';
 
@@ -37,7 +36,7 @@ export function Search({ open, onClose }: { open: boolean; onClose: () => void }
     { group: 'pages', label: t('nav.shop'), to: '/shop' },
     { group: 'pages', label: t('gallery.eyebrow'), to: '/galeria' },
     { group: 'pages', label: 'La Bolea', sub: t('nav.restaurant'), to: '/restaurante' },
-    ...(ON_PLAYTOMIC ? [] : COURTS).map((c) => ({ group: 'courts' as const, label: c.name[lang], sub: `${courtKind(c, lang)} · ${c.meta[lang]}`, to: '/reservar', state: { court: c.n } })),
+    ...COURTS.map((c) => ({ group: 'courts' as const, label: c.name[lang], sub: `${courtKind(c, lang)} · ${c.meta[lang]}`, to: '/reservar', state: { court: c.n } })),
     ...events.map((e) => ({ group: 'events' as const, label: e.title, sub: `${t(`events.types.${e.type}`)} · ${new Date(e.starts_at).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-MX', { weekday: 'short', day: 'numeric', month: 'short' })}`, to: '/eventos' })),
     ...products.map((p) => ({ group: 'products' as const, label: p.name, sub: p.kind[lang], to: '/shop' })),
     ...menuSections().flatMap((s) => s.items.map((it) => ({ group: 'menu' as const, label: it.name[lang], sub: s.title[lang], to: '/restaurante' }))),
@@ -51,8 +50,7 @@ export function Search({ open, onClose }: { open: boolean; onClose: () => void }
 
   const go = (h: Hit) => {
     onClose();
-    const out = toPlaytomic(h.to);
-    if (out) window.open(out, '_blank', 'noopener'); else nav(h.to, { state: h.state });
+    nav(h.to, { state: h.state });
   };
 
   return (

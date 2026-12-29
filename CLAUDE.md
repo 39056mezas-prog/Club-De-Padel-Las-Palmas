@@ -25,7 +25,8 @@ The club's site rebuilt as a real 3D website. The plan lives in the claude.ai pr
 - The walk-in is a ~2.5 s clip (`public/video/walkin*.{webm,mp4}`) played from "Ver el recorrido", and it ends on the "Llegaste" card. Tap or Esc cuts it short. Never turn it back into a long video with a skip button.
 - Tiers come from `three/quality.ts`: desktop, mobile, or poster (no WebGL2, photos instead). You can force one with `?tier=`.
 - Data comes from `web/src/lib/api.ts`, which keeps the same contract as legacy `js/api.js`. It runs in mock mode unless `VITE_BOOKING_URL` (the `las-palmas-booking` function) is set. That `booking` mode shows no made-up content: real holds and hours, the league table of `TABLE_DATE`, no sample events, matches or menu. The older `supabase` mode (`VITE_SUPABASE_*`, a project of its own) uses the `court_availability` and `next_free_slot` RPCs, and holds go to the `booking-hold` edge function.
-- `VITE_BOOK_ON=playtomic` (set for production in Vercel, not for previews) sends every link to `/reservar` to the club's Playtomic page and hides our free times and opening hours (`lib/bookOn.ts`). It stays until the club has a WhatsApp number to confirm holds. Use `Link` from `ui/SiteLink.tsx`, never the router's, so new links follow it.
+- The owner wants no Playtomic on the site (December 29, 2026): this site replaces it. Every booking link goes to `/reservar`. Use `Link` from `ui/SiteLink.tsx`, never the router's.
+- A web booking is confirmed at once (`auto_confirm` in `las_palmas.club_booking_settings`), so nobody arrives to a released court. The club sees, cancels and blocks courts at `/recepcion` with the staff key (`pages/Recepcion.tsx`, not linked from the site). Never commit that key.
 - Grids close their last row with `ui/PromoTile.tsx`.
 
 ## Rules

@@ -11,6 +11,7 @@ import { GlassPanel } from '../ui/GlassPanel';
 import { Badge } from '../ui/Badge';
 import { Arrow } from '../ui/Button';
 import { CLUB } from '../content/club';
+import { contactLink } from '../lib/contact';
 import { courtKind } from '../content/courts';
 import { dayLabel, endTime, icsFor, maskPhone } from '../lib/format';
 
@@ -43,7 +44,8 @@ export default function Confirmada() {
   const time = `${slot.start} – ${endTime(slot.start)}`;
   const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor({ title: `Pádel · ${court.name[lang]} · Las Palmas`, startISO: slot.startISO, endISO: slot.endISO, location: CLUB.address, description: `${t('done.code')}: ${booking.code ?? booking.id.slice(0, 6)}` }))}`;
   const share = `https://wa.me/?text=${encodeURIComponent(t('done.share', { court: court.name[lang], day, time: slot.start }))}`;
-  const clubWa = CLUB.whatsapp ? `https://wa.me/${CLUB.whatsapp}?text=${encodeURIComponent(`${t('done.change')} · ${booking.code ?? ''}`)}` : CLUB.playtomic;
+  const clubWa = contactLink(`${t('done.change')} · ${booking.code ?? ''}`);
+  const sure = booking.status === 'confirmed'; // a hold still waits for the club
 
   return (
     <section className="desk relative min-h-dvh">
@@ -53,7 +55,7 @@ export default function Confirmada() {
             <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="m6 13.5 4.5 4.5L20 8.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </div>
           <h1 className="desk-title mt-5 text-[36px] md:text-[44px]">{t('done.title')} <em className="not-italic">{court.name[lang]}.</em></h1>
-          <p className="mt-3 text-[var(--cream-64)]">{t('done.holdNote')}</p>
+          <p className="mt-3 text-[var(--cream-64)]">{t(sure ? 'done.sureNote' : 'done.holdNote')}</p>
 
           <div className="mt-7 rounded-[18px] border border-[var(--cream-16)] bg-white/50 p-5">
             <div className="flex items-center justify-between">
@@ -69,7 +71,7 @@ export default function Confirmada() {
           </div>
 
           <ol className="mt-6 grid gap-3 sm:grid-cols-3">
-            {[t('done.s1'), t('done.s2'), t('done.s3')].map((s, i) => (
+            {[t(sure ? 'done.sure1' : 'done.s1'), t(sure ? 'done.sure2' : 'done.s2'), t('done.s3')].map((s, i) => (
               <li key={s} className="flex items-start gap-3">
                 <span className={`t-data grid size-7 shrink-0 place-items-center rounded-full text-[14px] ${i === 0 ? 'bg-free text-ink' : 'border border-[var(--cream-40)]'}`}>{i === 0 ? '✓' : i + 1}</span>
                 <span className="text-[14px] leading-snug">{s}</span>

@@ -79,7 +79,7 @@ export async function availability(day: string): Promise<TakenRange[]> {
 
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(3))).map((b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
 
-/** Hold a slot for 15 min. Throws SlotTakenError on a clash (HTTP 409 from the edge function). */
+/** Book a slot: confirmed at once, or held for 15 min if the club turns auto_confirm off. Throws SlotTakenError on a clash (HTTP 409 from the edge function). */
 export async function hold(req: HoldRequest): Promise<BookingRow> {
   const idempotencyKey = req.idempotencyKey ?? crypto.randomUUID();
   if (!isMock()) {
@@ -100,11 +100,40 @@ export async function hold(req: HoldRequest): Promise<BookingRow> {
   if (clash) throw new SlotTakenError();
   const row: BookingRow = {
     id: crypto.randomUUID(), club_court_id: req.courtId, during_start: req.startISO, during_end: req.endISO,
-    status: 'held', source: 'web', contact_name: req.name || null, contact_phone: req.phone || null,
-    hold_expires_at: new Date(Date.now() + 15 * 60000).toISOString(), created_at: new Date().toISOString(), code: `LP-${code()}`,
+    status: 'confirmed', source: 'web', contact_name: req.name || null, contact_phone: req.phone || null,
+    created_at: new Date().toISOString(), code: `LP-${code()}`,
   };
   M.bookings.push(row);
   return row;
+}
+
+/* ── staff page (/recepcion) ── */
+export interface StaffBooking { code: string; court_number: number; starts_at: string; ends_at: string; status: string; source: string; contact_name: string | null; contact_phone: string | null; created_at: string }
+export class StaffKeyError extends Error { constructor() { super('forbidden'); this.name = 'StaffKeyError'; } }
+
+async function staff<T>(key: string, action: string, args: Record<string, unknown>): Promise<T> {
+  const r = await fetch(cfg.bookingUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'staff', key, action, ...args }) });
+  if (r.status === 403) throw new StaffKeyError();
+  if (r.status === 409) throw new SlotTakenError();
+  if (!r.ok) throw new Error(`${r.status}`);
+  return r.json() as Promise<T>;
+}
+/** Bookings of one local day, with names. Mock mode shows the sample rows. */
+export async function staffBookings(key: string, day: string): Promise<StaffBooking[]> {
+  const from = new Date(`${day}T00:00:00`);
+  const to = new Date(from); to.setDate(from.getDate() + 1);
+  if (cfg.mode === 'booking') return staff(key, 'list', { from: from.toISOString(), to: to.toISOString() });
+  return M.bookings.filter((b) => b.status !== 'cancelled' && new Date(b.during_start) < to && from < new Date(b.during_end))
+    .map((b) => ({ code: b.code ?? b.id, court_number: Number(b.club_court_id.replace(/\D/g, '')), starts_at: b.during_start, ends_at: b.during_end, status: b.status, source: b.source, contact_name: b.contact_name, contact_phone: b.contact_phone ?? null, created_at: b.created_at }))
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at) || a.court_number - b.court_number);
+}
+export async function staffCancel(key: string, code: string): Promise<void> {
+  if (cfg.mode === 'booking') { await staff(key, 'cancel', { code }); return; }
+  const b = M.bookings.find((x) => (x.code ?? x.id) === code); if (b) b.status = 'cancelled';
+}
+export async function staffBlock(key: string, court: number, startISO: string, name: string): Promise<void> {
+  if (cfg.mode === 'booking') { await staff(key, 'block', { court_number: court, start: startISO, name }); return; }
+  await hold({ courtId: `c${court}`, startISO, endISO: new Date(Date.parse(startISO) + CLUB.slotMinutes * 60000).toISOString(), name, phone: '' });
 }
 
 export type Assigned = NextFree<(typeof COURTS)[number]>;

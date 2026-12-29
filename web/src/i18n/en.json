@@ -1,10 +1,4 @@
 {
-  "playtomic": {
-    "title": "Book on Playtomic",
-    "sub": "Taking you to the club’s page to choose a day, time and court.",
-    "cta": "Open Playtomic",
-    "pitch": "Choose a day, time and court on the club’s Playtomic page."
-  },
   "nav": {
     "home": "Home",
     "courts": "Courts",
@@ -81,7 +75,7 @@
     "yourName": "Your name",
     "yourPhone": "WhatsApp (10 digits)",
     "taken": "Someone just took that slot. Finding you another.",
-    "none": "No free courts in the next few days. Message us on WhatsApp.",
+    "none": "No free courts in the next few days.",
     "loading": "Finding the nearest free court…",
     "today": "Today",
     "tomorrow": "Tomorrow",
@@ -109,7 +103,10 @@
     "share": "I booked {{court}} at Las Palmas · {{day}} {{time}}. Game?",
     "holdNote": "Held for 15 minutes while the club confirms.",
     "upcoming": "Upcoming events",
-    "tonight": "After the match"
+    "tonight": "After the match",
+    "sureNote": "Your court is confirmed. Keep your code and show it when you arrive.",
+    "sure1": "Confirmed",
+    "sure2": "Keep your code"
   },
   "bolea": {
     "kicker": "Kitchen & bar, courtside",
@@ -347,7 +344,7 @@
     },
     "done": {
       "title": "Court held · Las Palmas",
-      "desc": "Your court is held. The club confirms on WhatsApp."
+      "desc": "Your court at Las Palmas is booked."
     },
     "events": {
       "title": "Events · Las Palmas Padel Club",
@@ -430,5 +427,26 @@
     "turn": "Tap one on the map",
     "tagline": "Enjoy the game in a one-of-a-kind setting",
     "date": "Date"
+  },
+  "staff": {
+    "title": "Front desk",
+    "enter": "Staff key",
+    "open": "Enter",
+    "wrong": "That key is not right.",
+    "fail": "Could not connect. Try again.",
+    "empty": "No bookings this day.",
+    "new": "New",
+    "web": "Website",
+    "walk_in": "Front desk",
+    "cancel": "Cancel",
+    "sure": "Sure? Cancel",
+    "block": "Block a court",
+    "blockSub": "For games sold at the desk or by phone, so nobody books them on the site.",
+    "who": "Name or note",
+    "save": "Block",
+    "taken": "That court is already taken at that hour.",
+    "exit": "Sign out",
+    "refresh": "Updates by itself every 30 seconds",
+    "message": "Message on WhatsApp"
   }
 }

@@ -1,5 +1,5 @@
 -- The club itself. Skip this file when you are moving existing data with import_json().
--- TODO(club): confirm hours and slot grid.
+-- Hours as the club published them on its own page in December 2026. TODO(club): confirm them and the slot grid.
 with c as (
   insert into las_palmas.clubs (name, city) values ('Las Palmas Club de Pádel', 'Ensenada') returning id
 ), courts as (
@@ -11,7 +11,7 @@ with c as (
 ), hours as (
   insert into las_palmas.club_hours (club_id, weekday, opens, closes)
   select c.id, wd, case when wd in (0, 6) then '08:00'::time else '06:00'::time end,
-                   case when wd in (0, 6) then '22:00'::time else '23:00'::time end
+                   case when wd = 0 then '20:00'::time else '24:00'::time end
     from c, generate_series(0, 6) wd
 )
 insert into las_palmas.club_booking_settings (club_id, slot_starts)

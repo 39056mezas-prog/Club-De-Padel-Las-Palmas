@@ -21,3 +21,12 @@ for f in supabase/tests/[1-9]*.sql; do
   psql -h "$DIR" -p "$PORT" -U postgres -d padel -v ON_ERROR_STOP=1 -f "$f" 2>&1 | sed -n 's/^psql:[^:]*:[0-9]*: NOTICE:  //p; /FAIL\|ERROR\|ALL /p'
   test "${PIPESTATUS[0]}" -eq 0
 done
+
+# The las_palmas package lives in a database of its own. Plain Postgres has no pg_cron, so it is stubbed.
+echo "── supabase/las-palmas"
+psql -h "$DIR" -p "$PORT" -U postgres -qc "create database palmas"
+{ echo "create schema extensions; create schema cron; create function cron.schedule(text, text, text) returns bigint language sql as 'select 1::bigint';"
+  cat supabase/las-palmas/0*.sql | sed '/^create extension if not exists pg_cron/d'
+  cat supabase/tests/las-palmas.sql
+} | psql -h "$DIR" -p "$PORT" -U postgres -d palmas -v ON_ERROR_STOP=1 -q 2>&1 | sed -n '/FAIL\|ERROR\|ALL /p'
+test "${PIPESTATUS[1]}" -eq 0

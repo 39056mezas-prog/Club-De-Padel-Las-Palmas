@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Link } from '../ui/SiteLink';
-import { toPlaytomic } from '../lib/bookOn';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
 import { DiscoveryCard } from '../ui/DiscoveryCard';
@@ -37,8 +36,7 @@ export default function Entrada() {
         setActive(n);
         (listRef.current?.querySelectorAll('a')[n] as HTMLElement | undefined)?.focus({ preventScroll: false });
       } else if (e.key === 'Enter' && document.activeElement === document.body) {
-        const out = toPlaytomic(CARDS[active].to);
-        if (out) window.open(out, '_blank', 'noopener'); else nav(CARDS[active].to);
+        nav(CARDS[active].to);
       }
     };
     addEventListener('keydown', onKey);
