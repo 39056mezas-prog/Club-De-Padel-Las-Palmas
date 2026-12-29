@@ -417,6 +417,7 @@
     "taken": "Taken",
     "yours": "Your court",
     "only9": "Court 9: 1v1, shorter",
-    "onMap": "Pick it on the map"
+    "onMap": "Pick it on the map",
+    "turn": "Tap one on the map. Drag to turn it."
   }
 }

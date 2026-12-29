@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { COURTS, courtKind } from '../../content/courts';
 import { useStore } from '../../app/store';
 import { COURT_PHOTO, PHOTO_POS } from '../../three/shots';
@@ -22,28 +22,13 @@ export function MapSlot({ b, className = '' }: { b: Booking; className?: string 
   }, [b.poster, setMapSlot]);
   return (
     <div ref={el} className={`pointer-events-none relative ${className}`}>
-      {b.poster && <img src="/photo/aerial-top.webp" alt="" className="size-full object-cover" />}
+      {b.poster && <div className="glass-light absolute inset-0 px-4 pb-14 pt-20"><img src="/photo/aerial-top.webp" alt="" className="size-full rounded-2xl object-cover" /></div>}
     </div>
   );
-}
-
-/** The real club beside the desk: full height on a computer, a band on a phone. A new court fades in over the last one. */
-export function PhotoSide({ src, children }: { src: string; children?: ReactNode }) {
-  return (
-    <div className="photo-side relative h-[232px] overflow-hidden text-white md:h-[280px] lg:fixed lg:inset-y-0 lg:left-0 lg:h-auto lg:w-[25vw]">
-      <PhotoStack src={src} />
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/40 to-transparent px-5 pb-4 pt-16 lg:px-[clamp(20px,2.2vw,40px)] lg:pb-8 short:lg:pb-4">{children}</div>
-    </div>
-  );
-}
-function PhotoStack({ src }: { src: string }) {
-  const last = useRef(src), under = useRef(src);
-  if (last.current !== src) { under.current = last.current; last.current = src; }
-  return <><img src={under.current} alt="" style={{ objectPosition: PHOTO_POS[under.current] }} className="absolute inset-0 size-full object-cover" /><img key={src} src={src} alt="" style={{ objectPosition: PHOTO_POS[src] }} className="photo-in absolute inset-0 size-full object-cover" /></>;
 }
 
 export function Legend({ b, className = '' }: { b: Booking; className?: string }) {
-  const key = [['bg-[#3f6653]', 'desk.free'], ['bg-[#cbc9b8]', 'desk.taken'], ['bg-[#c4562b]', 'desk.yours']] as const;
+  const key = [['bg-[#3f6653]', 'desk.free'], ['bg-[#a9a995]', 'desk.taken'], ['bg-[#c4562b]', 'desk.yours']] as const;
   return (
     <div className={`flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-[13px] text-[var(--cream-64)] ${className}`}>
       {key.map(([c, k]) => <span key={k} className="flex items-center gap-2"><i aria-hidden className={`h-3.5 w-2 rounded-[1px] ${c}`} />{b.t(k)}</span>)}
@@ -57,7 +42,7 @@ export function CourtSelect({ b, className = '' }: { b: Booking; className?: str
   return (
     <span className={`relative block ${className}`}>
       <select aria-label={b.t('book.court')} value={b.n ?? ''} onChange={(e) => b.setN(e.target.value ? Number(e.target.value) : null)}
-        className="w-full cursor-pointer appearance-none truncate bg-transparent pr-6 outline-none [&>option]:bg-panel [&>option]:text-cream">
+        className="w-full cursor-pointer appearance-none truncate bg-transparent py-1 pr-6 outline-none [&>option]:bg-panel [&>option]:text-cream">
         <option value="">{b.t(b.poster ? 'book.pick' : 'desk.onMap')}</option>
         {COURTS.map((c) => <option key={c.n} value={c.n}>{c.name[b.lang]}{c.singles ? ' · 1v1' : ''}{b.free && !b.free.includes(c.n) ? ` · ${b.t('book.busy')}` : ''}</option>)}
       </select>
@@ -66,13 +51,13 @@ export function CourtSelect({ b, className = '' }: { b: Booking; className?: str
   );
 }
 
-export function Days({ b, className, item }: { b: Booking; className: string; item: string }) {
+export function Days({ b, className }: { b: Booking; className: string }) {
   return (
     <div role="group" aria-label={b.t('court.pickDay')} className={className}>
       {b.days.map((d) => (
-        <button key={d} aria-pressed={d === b.day} onClick={() => b.setDay(d)} className={`desk-opt flex flex-col items-center justify-center ${item}`}>
-          <span className="text-[12px] leading-4 opacity-75">{b.weekday(d)}</span>
-          <span className="text-[17px] leading-6 tabular-nums">{b.dayNum(d)}</span>
+        <button key={d} aria-pressed={d === b.day} onClick={() => b.setDay(d)} className="day flex flex-col items-center gap-1 rounded-2xl py-0.5 short:gap-0">
+          <span className="text-[12px] leading-4 text-[var(--cream-64)]">{b.weekday(d)}</span>
+          <span className="grid size-10 place-items-center rounded-full text-[18px] tabular-nums short:size-8 short:text-[16px]">{b.dayNum(d)}</span>
         </button>
       ))}
     </div>
@@ -115,9 +100,9 @@ export function Details({ b }: { b: Booking }) {
   return (
     <dialog ref={ref} aria-label={t('desk.yourBooking')} onClose={() => b.setDetails(false)} onClick={(e) => { if (e.target === ref.current) b.setDetails(false); }} className="desk desk-dialog pointer-events-auto">
       {show && court && (
-        <form noValidate onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className="flex min-h-full flex-col px-7 py-7 sm:px-10 sm:py-9 short:!py-3">
+        <form noValidate onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className="flex min-h-full flex-col px-6 py-5 sm:px-8 sm:py-7 short:!py-3">
           <button type="button" onClick={() => b.setDetails(false)} className="-ml-1 self-start px-1 py-2 text-[14px] text-[var(--cream-64)] hover:text-cream">← {t('desk.back')}</button>
-          <img src={COURT_PHOTO[court.n]} alt="" style={{ objectPosition: PHOTO_POS[COURT_PHOTO[court.n]]?.replace('50%', '78%') }} className="mt-4 h-[148px] w-full rounded object-cover [@media(max-height:640px)]:hidden" />
+          <img src={COURT_PHOTO[court.n]} alt="" style={{ objectPosition: PHOTO_POS[COURT_PHOTO[court.n]]?.replace('50%', '78%') }} className="mt-4 h-[148px] w-full rounded-[20px] object-cover [@media(max-height:640px)]:hidden" />
           <h2 className="desk-title mt-6 text-[34px] short:mt-0 short:text-[26px]">{court.name[b.lang]}</h2>
           <dl className="mt-4 short:mt-1">
             {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-6 border-b border-[var(--cream-16)] py-3 short:py-1"><dt className="text-[var(--cream-64)]">{k}</dt><dd className="text-right">{v}</dd></div>)}

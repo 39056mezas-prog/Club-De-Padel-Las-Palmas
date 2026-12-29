@@ -5,7 +5,7 @@ import { Link, Navigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
 import { useStore } from '../app/store';
-import { PhotoSide } from './reservar/parts';
+import { useBackdrop } from '../app/backdrop';
 import { COURT_PHOTO } from '../three/shots';
 import { GlassPanel } from '../ui/GlassPanel';
 import { Badge } from '../ui/Badge';
@@ -15,7 +15,7 @@ import { courtKind } from '../content/courts';
 import { dayLabel, endTime, icsFor, maskPhone } from '../lib/format';
 
 const Action = ({ href, onClick, children, download }: { href?: string; onClick?: () => void; children: React.ReactNode; download?: string }) => {
-  const cls = 'flex h-12 items-center justify-between gap-3 rounded-[6px] border border-[var(--cream-16)] px-4 text-[15px] transition-colors hover:border-cream hover:bg-white/5';
+  const cls = 'flex h-12 items-center justify-between gap-3 rounded-[18px] border border-[var(--cream-16)] px-4 text-[15px] transition-colors hover:border-cream hover:bg-white/5';
   return href
     ? <a href={href} download={download} target={download ? undefined : '_blank'} rel="noreferrer" className={cls}>{children}<Arrow /></a>
     : <button onClick={onClick} className={cls}>{children}<Arrow /></button>;
@@ -28,6 +28,7 @@ export default function Confirmada() {
   const lang = i18n.language === 'en' ? 'en' : 'es';
   const { confirmed, setStop } = useStore();
   const n = confirmed?.court.n;
+  useBackdrop(confirmed ? COURT_PHOTO[confirmed.court.n] : null, { dim: 0 });
   useEffect(() => { document.documentElement.dataset.tone = 'light'; return () => { delete document.documentElement.dataset.tone; }; }, []);
   useEffect(() => { if (n) setStop(`court-${n}`); }, [n, setStop]);
   const [upcoming, setUpcoming] = useState<ClubEvent[]>([]);
@@ -45,17 +46,16 @@ export default function Confirmada() {
   const clubWa = CLUB.whatsapp ? `https://wa.me/${CLUB.whatsapp}?text=${encodeURIComponent(`${t('done.change')} · ${booking.code ?? ''}`)}` : CLUB.playtomic;
 
   return (
-    <section className="desk relative min-h-dvh bg-ink lg:pl-[25vw]">
-      <PhotoSide src={COURT_PHOTO[court.n]} />
-      <div className="relative mx-auto grid max-w-[1100px] gap-6 px-5 pb-16 pt-7 md:px-[clamp(28px,4.4vw,80px)] lg:pt-[96px] xl:grid-cols-[1.25fr_1fr]">
+    <section className="desk relative min-h-dvh">
+      <div className="relative mx-auto grid max-w-[1100px] gap-3.5 px-3.5 pb-16 pt-[92px] md:px-6 lg:grid-cols-[1.25fr_1fr]">
         <GlassPanel strong className="p-7 md:p-9">
           <div className="grid size-14 place-items-center rounded-full bg-free/15 text-free" aria-hidden>
             <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="m6 13.5 4.5 4.5L20 8.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </div>
-          <h1 className="desk-title mt-5 text-[36px] md:text-[44px]">{t('done.title')} <em className="italic">{court.name[lang]}.</em></h1>
+          <h1 className="desk-title mt-5 text-[36px] md:text-[44px]">{t('done.title')} <em className="not-italic">{court.name[lang]}.</em></h1>
           <p className="mt-3 text-[var(--cream-64)]">{t('done.holdNote')}</p>
 
-          <div className="mt-7 rounded-[6px] border border-[var(--cream-16)] bg-ink/40 p-5">
+          <div className="mt-7 rounded-[18px] border border-[var(--cream-16)] bg-white/50 p-5">
             <div className="flex items-center justify-between">
               <span className="t-label">{t('done.ticket')}</span>
               <Badge t="free">{t('done.code')} {booking.code ?? booking.id.slice(0, 6).toUpperCase()}</Badge>
@@ -78,7 +78,7 @@ export default function Confirmada() {
           </ol>
         </GlassPanel>
 
-        <div className="grid content-start gap-6">
+        <div className="grid content-start gap-3.5">
           <GlassPanel className="grid gap-2 p-5 [animation-delay:80ms]">
             <Action href={ics} download="las-palmas-reserva.ics">{t('done.cal')}</Action>
             <Action href={CLUB.mapsUrl}>{t('done.map')}</Action>

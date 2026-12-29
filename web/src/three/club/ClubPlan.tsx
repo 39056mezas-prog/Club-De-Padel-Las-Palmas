@@ -9,7 +9,7 @@ import { prefersReducedMotion } from '../../ui/motion';
 import { COURT_PLACES, type CourtPlace } from './layout';
 import { planCourtTexture, planNumber, planWord } from './textures';
 
-const PLAN = { page: '#f5f2ea', lawn: '#d3d6c6', path: '#ece7dc', court: '#3f6653', hover: '#54806b', taken: '#cbc9b8', on: '#c4562b', line: 'rgba(255,255,255,.8)', ink: '#ffffff', inkTaken: '#7c7d6e', build: '#dfd8ca', slat: '#a68260', palm: '#6d8767', trunk: '#b39a78', rail: '#24382e', railO: 0.42, word: '#4d5a50' } as const;
+const PLAN = { page: '#ffffff', court: '#3f6653', hover: '#54806b', taken: '#b9b8a6', on: '#c4562b', line: 'rgba(255,255,255,.8)', ink: '#ffffff', inkTaken: '#5f6053', build: '#dfd8ca', slat: '#a68260', palm: '#6d8767', trunk: '#b39a78', rail: '#24382e', railO: 0.42, word: '#4d5a50' } as const;
 type Look = typeof PLAN;
 
 const WALL_H = 2.8;
@@ -63,35 +63,8 @@ function Word({ text, at, look, h = 17, pill }: { pill?: boolean; text: string; 
   return <sprite ref={ref} position={at} renderOrder={6}><spriteMaterial map={map} transparent depthTest={false} /></sprite>;
 }
 
-const LAWN: [number, number][] = [[-67, -43], [-8, -43], [4, -14], [47, -8], [47, 24], [5, 27], [-9, 43], [-67, 43]];
-function rounded(pts: [number, number][], r: number) {
-  const s = new THREE.Shape();
-  pts.forEach((p, i) => {
-    const a = pts[(i + pts.length - 1) % pts.length], c = pts[(i + 1) % pts.length];
-    const at = (q: [number, number]) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); return [p[0] + ((q[0] - p[0]) * r) / d, -(p[1] + ((q[1] - p[1]) * r) / d)] as const; };
-    const [x0, y0] = at(a), [x1, y1] = at(c);
-    if (i) s.lineTo(x0, y0); else s.moveTo(x0, y0);
-    s.quadraticCurveTo(p[0], -p[1], x1, y1);
-  });
-  s.closePath();
-  return s;
-}
-/** The grounds: a thin plate of lawn with the walk from the entrance laid into it. */
-function Lawn({ look }: { look: Look }) {
-  const [lawn, walk] = useMemo(() => [
-    new THREE.ExtrudeGeometry(rounded(LAWN, 7), { depth: 0.5, bevelEnabled: false }),
-    new THREE.ShapeGeometry(rounded([[-9.5, -40], [-6.5, -40], [-6.5, 13], [9, 22], [8, 24.5], [-9.5, 15]], 1.2)),
-  ], []);
-  return (
-    <group rotation-x={-Math.PI / 2} position-y={-0.5}>
-      <mesh geometry={lawn} receiveShadow castShadow><meshLambertMaterial color={look.lawn} /></mesh>
-      <mesh geometry={walk} position-z={0.56} receiveShadow><meshLambertMaterial color={look.path} /></mesh>
-    </group>
-  );
-}
-
 /* Slim palms, as in the club: a bent trunk line and nine arching leaves each. */
-const PALMS: [number, number, number][] = [[-58, -35, 1], [-3, 24, 0.9], [2, 3, 1.05], [-5, 6, 0.85], [-45, -32, 1.05], [-52, -20, 0.95], [-46, 12, 0.8], [-27, 13, 0.8], [-62, 16, 1], [-63, -16, 0.9], [27, -3, 0.95], [27, 21, 0.9], [8, 4, 0.8], [-10, 38, 0.9], [-63, 38, 0.95], [-25, -14, 0.8]];
+const PALMS: [number, number, number][] = [[-45, -32, 1.05], [-52, -21, 0.95], [2, 2, 1.05], [-5, 5, 0.85], [7, -6, 0.9], [-46, 12.5, 0.8], [-27, 13, 0.8], [27, -5, 0.95], [27, 22, 0.9], [-9, 34, 0.95]];
 const LEAVES = 9;
 function leaf() {
   const v: number[] = [], ix: number[] = [], n = 5;
@@ -121,7 +94,7 @@ function Palms({ look }: { look: Look }) {
 }
 
 /** Keeps every court in frame at any angle: the box around the club, seen from the camera, sets target and distance. */
-const EDGE = COURT_PLACES.flatMap((c) => [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [0, 3.5].map((y) => new THREE.Vector3(c.x + (a * c.w) / 2, y, c.z + (b * c.h) / 2))))).concat(LAWN.map(([x, z]) => new THREE.Vector3(x, 0, z)));
+const EDGE = COURT_PLACES.flatMap((c) => [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [0, 3.5].map((y) => new THREE.Vector3(c.x + (a * c.w) / 2, y, c.z + (b * c.h) / 2)))));
 const FOV = 14;
 
 function PlanRig() {
@@ -152,7 +125,7 @@ function PlanRig() {
     let r0 = 1e9, r1 = -1e9, u0 = 1e9, u1 = -1e9, d1 = -1e9;
     for (const p of EDGE) { const r = p.dot(t.r), u = p.dot(t.u); r0 = Math.min(r0, r); r1 = Math.max(r1, r); u0 = Math.min(u0, u); u1 = Math.max(u1, u); d1 = Math.max(d1, p.dot(t.out)); }
     const tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    const dist = Math.max((r1 - r0) / 2 / (tan * (size.width / size.height)), (u1 - u0) / 2 / tan) * 1.03 + d1;
+    const dist = Math.max((r1 - r0) / 2 / (tan * (size.width / size.height)), (u1 - u0) / 2 / tan) * 1.07 + d1;
     t.at.set(0, 0, 0).addScaledVector(t.r, (r0 + r1) / 2).addScaledVector(t.u, (u0 + u1) / 2);
     camera.position.copy(t.at).addScaledVector(t.out, dist);
     camera.lookAt(t.at);
@@ -162,6 +135,8 @@ function PlanRig() {
 
 export function ClubPlan() {
   const look = PLAN;
+  const gl = useThree((s) => s.gl);
+  useEffect(() => { gl.setClearAlpha(0); return () => gl.setClearAlpha(1); }, [gl]);
   const { freeCourts, selectedCourt, hoverCourt, setHoverCourt, requestPick } = useStore();
   const modeOf = (n: number): Mode => (n === selectedCourt ? 'on' : freeCourts && !freeCourts.includes(n) ? 'taken' : n === hoverCourt ? 'hover' : 'idle');
   const nOf = (e: ThreeEvent<PointerEvent | MouseEvent>) => { let o: THREE.Object3D | null = e.object; while (o && o.userData.n === undefined) o = o.parent; return (o?.userData.n as number | undefined) ?? null; };
@@ -169,12 +144,10 @@ export function ClubPlan() {
   const b = MAP_2D.restaurant, w = MAP_2D.restroom, ent = MAP_2D.entrance;
   return (
     <>
-      <color attach="background" args={[look.page]} />
       <hemisphereLight args={[0xffffff, 0xe4dfcc, 2.35]} />
       <directionalLight position={[-60, 110, -30]} intensity={1.35} color={0xfff9f0} castShadow shadow-mapSize={[2048, 2048]} shadow-radius={7} shadow-bias={-0.0006}
         shadow-camera-left={-80} shadow-camera-right={80} shadow-camera-top={80} shadow-camera-bottom={-80} shadow-camera-near={10} shadow-camera-far={300} />
-      <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[600, 600]} /><shadowMaterial opacity={0.12} color={0x2c3a30} /></mesh>
-      <Lawn look={look} />
+      <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[600, 600]} /><shadowMaterial opacity={0.2} color={0x2c3a30} /></mesh>
       <Palms look={look} />
       <mesh position={[b.x, 2, b.y]} castShadow><boxGeometry args={[b.w, 4, b.h]} /><meshLambertMaterial color={look.build} /></mesh>
       {/* the timber roof of La Bolea */}

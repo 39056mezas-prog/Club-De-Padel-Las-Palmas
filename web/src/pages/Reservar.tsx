@@ -15,7 +15,7 @@ export default function Reservar() {
   const setStop = useStore((s) => s.setStop);
   const arrived = b.arrived && !!b.court;
   useEffect(() => { setStop('map'); }, [setStop]);
-  useBackdrop(arrived ? COURT_PHOTO[b.court!.n] : null, { dim: 0.35 });
+  useBackdrop(b.court ? COURT_PHOTO[b.court.n] : '/photo/court3-dusk.webp', { dim: arrived ? 0.35 : 0 });
   useEffect(() => {
     if (arrived) return;
     document.documentElement.dataset.tone = 'light';

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useStore } from './store';
 import { useBackdropStore, useTransition } from './backdrop';
+import { PHOTO_POS } from '../three/shots';
 
 const ClubScene = lazy(() => import('../three/ClubScene'));
 
@@ -24,7 +25,7 @@ function PhotoLayer() {
             <video src={l.video} poster={l.src} autoPlay muted loop playsInline preload="auto"
               className={`size-full object-cover transition-[filter,transform] duration-[600ms] ${blur ? 'scale-110 blur-xl' : ''}`} />
           ) : (
-            <img src={l.src} alt="" fetchPriority={i === layers.length - 1 ? 'high' : 'low'}
+            <img src={l.src} alt="" style={{ objectPosition: PHOTO_POS[l.src] }} fetchPriority={i === layers.length - 1 ? 'high' : 'low'}
               className={`size-full object-cover transition-[filter,transform] duration-[600ms] ${blur ? 'scale-110 blur-xl' : ''} ${pan ? 'anim-pan' : ''}`} />
           )}
         </div>

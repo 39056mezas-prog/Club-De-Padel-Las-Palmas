@@ -417,6 +417,7 @@
     "taken": "Ocupada",
     "yours": "Tu cancha",
     "only9": "Cancha 9: 1v1, más corta",
-    "onMap": "Elígela en el mapa"
+    "onMap": "Elígela en el mapa",
+    "turn": "Toca una en el mapa. Arrastra para girarlo."
   }
 }

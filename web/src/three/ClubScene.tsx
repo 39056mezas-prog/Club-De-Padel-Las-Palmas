@@ -15,7 +15,7 @@ export default function ClubScene({ tier, active }: { tier: 'desktop' | 'mobile'
       frameloop={active ? 'always' : 'never'}
       shadows={{ type: THREE.PCFShadowMap }}
       dpr={light ? [1, 1.5] : [1, 1.75]}
-      gl={{ antialias: true, alpha: false, toneMapping: THREE.NoToneMapping }}
+      gl={{ antialias: true, alpha: true, toneMapping: THREE.NoToneMapping }}
       camera={{ fov: 40, near: 1, far: 1400, position: [-50, 110, 90] }}
       onCreated={({ gl }) => {
         gl.setClearColor('#071410');
