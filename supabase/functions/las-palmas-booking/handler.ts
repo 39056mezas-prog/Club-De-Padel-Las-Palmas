@@ -60,6 +60,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   const input = validate(body);
   if (typeof input === 'string') return json(400, { error: 'invalid', field: input }, cors);
 
+  // Supabase rewrites x-forwarded-for: a made-up address sent by the caller was ignored (tested December 29, 2026)
   const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('cf-connecting-ip') || '';
   const { data, error } = await deps.rpc({
     p_court_number: input.court_number, p_start: input.start, p_name: input.name.trim(),

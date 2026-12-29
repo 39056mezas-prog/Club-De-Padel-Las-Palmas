@@ -256,6 +256,16 @@ language sql volatile security definer set search_path = '' as $$
   select count(*)::int from x
 $$;
 
+create function las_palmas.opening_hours() returns table (weekday int, opens text, closes text)
+language sql stable security definer set search_path = '' as $$
+  select h.weekday, h.opens::text, h.closes::text from las_palmas.club_hours h order by h.weekday
+$$;
+
+create function las_palmas.hash_ip(p_ip text) returns text
+language sql stable security definer set search_path = '' as $$
+  select encode(sha256(convert_to(s.ip_salt || p_ip, 'UTF8')), 'hex') from las_palmas.club_booking_settings s limit 1
+$$;
+
 -- ---------- Moving it to another project ----------
 -- export_json() returns every row; import_json() loads them into an empty copy of this schema.
 
@@ -286,6 +296,18 @@ end $$;
 
 revoke all on all tables in schema las_palmas from public, anon, authenticated;
 revoke all on all functions in schema las_palmas from public, anon, authenticated;
+
+-- The website's function works as this role: it can call five functions and nothing else.
+create role las_palmas_web nologin noinherit;
+grant las_palmas_web to postgres;
+grant usage on schema las_palmas to las_palmas_web;
+grant execute on function
+  las_palmas.opening_hours(),
+  las_palmas.hash_ip(text),
+  las_palmas.court_availability(timestamptz, timestamptz),
+  las_palmas.next_free_slot(timestamptz, int),
+  las_palmas.request_hold(int, timestamptz, text, text, text, text)
+to las_palmas_web;
 
 -- Lapsed holds are cleared every minute. The job name belongs to this schema alone.
 create extension if not exists pg_cron;

@@ -14,17 +14,18 @@ const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 3 
 const webhook = Deno.env.get('STAFF_WEBHOOK_URL');
 const allowed = (Deno.env.get('ALLOWED_ORIGINS') ?? 'https://padelpalmas.vercel.app').split(',').map((s) => s.trim()).filter(Boolean);
 
-async function hashIp(ip: string) {
-  const [s] = await sql`select ip_salt from las_palmas.club_booking_settings limit 1`;
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode((s?.ip_salt ?? '') + ip));
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
+/** Every query runs as las_palmas_web, which can call five functions of our schema and nothing else,
+    so a mistake here can't reach the rest of the project. */
+const asWeb = <T>(q: (tx: postgres.TransactionSql) => PromiseLike<T>) =>
+  sql.begin(async (tx) => { await tx`set local role las_palmas_web`; return await q(tx); });
+
+const hashIp = async (ip: string) => (await asWeb((tx) => tx`select las_palmas.hash_ip(${ip}::text) as h`))[0].h as string;
 
 async function requestHold(a: Record<string, unknown>) {
   try {
-    const [r] = await sql`select to_jsonb(h) as row from las_palmas.request_hold(
+    const [r] = await asWeb((tx) => tx`select to_jsonb(h) as row from las_palmas.request_hold(
       ${a.p_court_number as number}::int, ${a.p_start as string}::timestamptz, ${a.p_name as string}::text,
-      ${a.p_phone as string}::text, ${a.p_idempotency_key as string}::text, ${a.p_ip_hash as string | null}::text) h`;
+      ${a.p_phone as string}::text, ${a.p_idempotency_key as string}::text, ${a.p_ip_hash as string | null}::text) h`);
     return { data: r.row as HoldRow, error: null };
   } catch (e) {
     const err = e as { code?: string; message: string };
@@ -36,9 +37,9 @@ async function requestHold(a: Record<string, unknown>) {
 Deno.serve((req) => {
   if (req.method === 'GET') {
     return read(new URL(req.url).searchParams, corsFor(req.headers.get('origin'), allowed), {
-      hours: () => sql`select weekday, opens::text, closes::text from las_palmas.club_hours order by weekday`,
-      availability: (from, to) => sql`select * from las_palmas.court_availability(${from}::timestamptz, ${to}::timestamptz)`,
-      next: (from, days) => sql`select * from las_palmas.next_free_slot(${from}::timestamptz, ${days}::int)`,
+      hours: () => asWeb((tx) => tx`select * from las_palmas.opening_hours()`),
+      availability: (from, to) => asWeb((tx) => tx`select * from las_palmas.court_availability(${from}::timestamptz, ${to}::timestamptz)`),
+      next: (from, days) => asWeb((tx) => tx`select * from las_palmas.next_free_slot(${from}::timestamptz, ${days}::int)`),
     });
   }
   return handle(req, {
