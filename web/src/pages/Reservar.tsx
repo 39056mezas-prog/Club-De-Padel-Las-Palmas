@@ -12,7 +12,6 @@ import { useBackdrop, useTransition, walkClip } from '../app/backdrop';
 import { COURT_PHOTO } from '../three/shots';
 import { prefersReducedMotion } from '../ui/motion';
 import { Arrow } from '../ui/Button';
-import { StatusLine } from '../ui/StatusLine';
 import { validPhone } from '../lib/format';
 
 type Lang = 'es' | 'en';
@@ -29,7 +28,7 @@ export default function Reservar() {
   const lang = (i18n.language === 'en' ? 'en' : 'es') as Lang;
   const nav = useNavigate();
   const loc = useLocation();
-  const { assigned, setAssigned, contact, setContact, setConfirmed, setStop, tier, pick, setCourtView, setHoverCourt, setMapFrame } = useStore();
+  const { assigned, setAssigned, contact, setContact, setConfirmed, setStop, tier, pick, setCourtView, setMapFrame } = useStore();
   const playClip = useTransition((s) => s.play);
 
   // a court or an hour chosen on another page (Eventos, search) arrives already picked
@@ -59,7 +58,12 @@ export default function Reservar() {
   const isFree = useCallback((c: Court, s: Slot) => !!ready && !isTaken(c.id, s, ready.taken) && Date.parse(s.startISO) > Date.now() + LEAD_MS, [ready]);
   const slot = ready?.slots.find((s) => s.start === start) ?? null;
   // the chosen hour only counts while this court is free then
+  // with no court yet, an hour is open while any court is free
+  const open = (s: Slot) => (court ? isFree(court, s) : COURTS.some((c) => isFree(c, s)));
   const slotOk = !!slot && !!court && isFree(court, slot);
+  // the last step opens under the hours: bring it into view where the panel scrolls
+  const contactRow = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (slotOk) contactRow.current?.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }, [slotOk]);
 
   /* ── the 3D club follows the booking ── */
   useEffect(() => { setStop(court ? `court-${court.n}` : 'map'); }, [court, setStop]);
@@ -74,9 +78,9 @@ export default function Reservar() {
   }, [pick]);
 
   const poster = tier === 'poster';
-  useBackdrop(view === 'arrived' && court ? COURT_PHOTO[court.n] : '/photo/court-dusk.webp', { dim: view === 'arrived' ? 0.35 : 0.64 });
-  useEffect(() => { setMapFrame(poster || view === 'arrived' ? null : n ? 'booking' : 'pick'); }, [poster, view, n, setMapFrame]);
-  useEffect(() => () => setMapFrame(null), [setMapFrame]);
+  useBackdrop(view === 'arrived' && court ? COURT_PHOTO[court.n] : '/photo/court-dusk.webp', { dim: view === 'arrived' ? 0.35 : 0.78 });
+  useEffect(() => { setMapFrame(!poster && view !== 'arrived'); }, [poster, view, setMapFrame]);
+  useEffect(() => () => setMapFrame(false), [setMapFrame]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { if (view === 'arrived') setView('map'); else setN(null); } };
@@ -137,76 +141,72 @@ export default function Reservar() {
 
   return (
     <section className="relative min-h-dvh">
-      {/* title */}
-      <div className={`${court ? 'max-md:hidden' : ''} relative max-w-[330px] px-5 pt-[84px] md:ml-12 md:px-0 md:pt-[96px] xl:pt-[max(84px,calc(50dvh_-_256px))]`}>
-        <p className="text-[15px]">{t('book.eyebrow')}</p>
-        <h1 className="t-light mt-2 md:mt-3">{t('book.title')}</h1>
-        <p className="mt-3 text-[15px] max-w-[285px] leading-[22px] text-[var(--cream-64)] max-md:hidden">{t('book.sub')}</p>
-        <ul className="t-tag mt-3 flex md:mt-7 md:max-xl:hidden" aria-label={t('book.legend')}>
-          <li className="flex items-center gap-2"><i className="size-2 rounded-full bg-solo" />{t('book.solo')}</li>
-        </ul>
-      </div>
-
-      {/* the same nine courts as buttons: quick, and the way in without 3D */}
-      {!court && (
-        <div role="group" aria-label={t('book.pick')} className={`book-panel pointer-events-auto mx-5 rounded-[16px] p-4 md:absolute md:right-12 md:top-[max(84px,calc(50dvh_-_256px))] md:mx-0 md:w-[366px] md:p-[21px] ${poster ? 'mt-6' : 'mt-[calc(var(--map-h)_+_36px)] md:mt-0'}`}>
-          <h2 className="text-[20px] font-light md:text-[27px]">{t('book.pick')}</h2>
-          <div className="mt-3 grid grid-cols-9 gap-1.5 md:mt-5 md:grid-cols-3 md:gap-2.5">
-            {COURTS.map((c) => (
-              <button key={c.n} aria-label={c.name[lang]} onClick={() => { setN(c.n); setMsg(null); }} onMouseEnter={() => setHoverCourt(c.n)} onMouseLeave={() => setHoverCourt(null)}
-                className="chip h-11 flex-col text-[17px] font-semibold md:h-[76px] md:text-[24px]">{c.n}{c.singles && <span className="text-[8px] font-normal uppercase tracking-[.12em] text-solo md:text-[10px]">1v1</span>}</button>
-            ))}
-          </div>
-        </div>
+      {/* what the map needs, written on the map */}
+      {!poster && (
+        <p className="map-area pointer-events-none z-[3] flex items-end justify-between gap-3 whitespace-nowrap px-4 pb-3 text-[11px] text-cream/85 md:px-5 md:pb-4 md:text-[13px]">
+          <span>{t('book.hint')}</span>
+          <span className="flex items-center gap-2"><i className="size-2 rounded-full bg-solo" />{t('book.solo')}</span>
+        </p>
       )}
 
-      {/* booking panel */}
-      {court && (
-        <aside key={court.id} ref={panel} aria-label={court.name[lang]}
-          className="book-panel anim-rise pointer-events-auto fixed inset-x-0 bottom-0 z-20 max-h-[62dvh] overflow-y-auto rounded-t-[20px] px-5 pb-5 pt-4 md:absolute md:inset-x-auto md:bottom-auto md:right-12 md:top-[max(84px,calc(50dvh_-_256px))] md:max-h-[calc(100dvh_-_104px)] md:w-[366px] md:rounded-[16px] md:p-[21px]">
-          <div className="flex items-start justify-between">
-            <div>
-              <h2 className="text-[27px] font-light leading-[30px]">{court.name[lang]}</h2>
-              <p className="t-tag mt-2 !text-[var(--color-ball-text)]">{courtKind(court, lang)} · {court.meta[lang]}</p>
-            </div>
-            <button aria-label={t('book.close')} onClick={() => setN(null)} className="grid size-7 shrink-0 place-items-center rounded-full border border-[var(--cream-16)] text-[13px] text-[var(--cream-64)] hover:border-cream hover:text-cream max-md:size-10">×</button>
-          </div>
+      <aside ref={panel} aria-label={t('book.here')} className="book-panel book-side pointer-events-auto z-20 flex flex-col overflow-hidden">
+        <div className="book-in min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-4 md:pt-5">
+          <h1 className="text-[26px] font-light leading-[1.1] tracking-[-.01em] md:text-[30px]">{t('book.title')}</h1>
 
-          <p className="t-tag mt-5">{t('court.day')}</p>
-          <div className="mt-2 flex flex-wrap gap-[5px] max-md:no-scrollbar max-md:flex-nowrap max-md:overflow-x-auto" role="group" aria-label={t('court.pickDay')}>
+          {/* the map is the way to choose; this names the choice, and works from the keyboard and without 3D */}
+          <div className="book-pick relative mt-3">
+            <select aria-label={t('book.court')} value={n ?? ''} onChange={(e) => { setN(e.target.value ? Number(e.target.value) : null); setMsg(null); }}
+              className={`h-12 w-full cursor-pointer appearance-none rounded-[12px] border bg-white/5 pl-4 pr-10 text-[17px] outline-none focus-visible:border-cream [&>option]:bg-ink [&>option]:text-cream ${court ? 'border-ball font-medium' : 'border-[var(--cream-40)] text-cream/80'}`}>
+              <option value="">{t(poster ? 'book.pick' : 'book.pickOnMap')}</option>
+              {COURTS.map((c) => <option key={c.n} value={c.n}>{c.name[lang]}{c.singles ? ' · 1v1' : ''}{free && !free.includes(c.n) ? ` · ${t('book.busy')}` : ''}</option>)}
+            </select>
+            <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[11px] text-cream/70">▾</span>
+          </div>
+          {court && (
+            <div className="book-meta mt-2 flex items-center justify-between text-[13px] text-[var(--cream-64)]">
+              <span>{courtKind(court, lang)} · {court.meta[lang]}</span>
+              <button className="py-1 underline underline-offset-4 hover:text-cream" onClick={() => void tour()}>{toured ? t('book.tourAgain') : t('book.tour')}</button>
+            </div>
+          )}
+
+          <h2 className="mt-4 text-[13px] font-medium">{t('court.day')}</h2>
+          <div className="mt-2 grid grid-cols-7 gap-[5px]" role="group" aria-label={t('court.pickDay')}>
             {days.map((d, i) => (
-              <button key={d} aria-pressed={d === day} onClick={() => setDay(d)} className={`chip h-[47px] w-[45px] shrink-0 flex-col ${d === day ? 'chip-on' : ''}`}>
-                <b className="text-[12px] font-semibold leading-4">{Number(d.slice(8))}</b>
-                <span className="text-[8px] uppercase leading-3 tracking-[.12em] opacity-70">{i === 0 ? t('court.today') : shortDay(d, lang)}</span>
+              <button key={d} aria-pressed={d === day} onClick={() => setDay(d)} className="pick h-[46px] flex-col">
+                <b className="text-[14px] font-semibold leading-4">{Number(d.slice(8))}</b>
+                <span className="text-[10px] leading-3 opacity-70">{i === 0 ? t('court.today') : shortDay(d, lang)}</span>
               </button>
             ))}
           </div>
 
-          <p className="t-tag mt-5">{t('book.hour')}</p>
+          <h2 className="mt-4 text-[13px] font-medium">{t('book.hour')}</h2>
           <div className="mt-2 grid grid-cols-5 gap-[5px]" role="group" aria-label={t('court.pickTime')}>
-            {!ready && Array.from({ length: 10 }, (_, i) => <span key={i} className="h-[33px] animate-pulse rounded-[10px] bg-white/5" />)}
+            {!ready && Array.from({ length: 10 }, (_, i) => <span key={i} className="h-10 animate-pulse rounded-[10px] bg-white/5" />)}
             {ready?.slots.map((s) => {
-              const ok = isFree(court, s);
-              return <button key={s.start} disabled={!ok} aria-pressed={ok && s.start === start} onClick={() => { setStart(s.start); setMsg(null); }} className={`chip h-[33px] text-[12px] ${ok && s.start === start ? 'chip-on' : ''}`}>{s.start}</button>;
+              const ok = open(s);
+              return <button key={s.start} disabled={!ok} aria-pressed={ok && s.start === start} onClick={() => { setStart(s.start); setMsg(null); }} className="pick h-10 text-[13px]">{s.start}</button>;
             })}
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-2">
-            <label className="t-tag">{t('book.name')}
-              <input id="bk-name" autoComplete="name" value={who.name} aria-invalid={err.name || undefined} onChange={(e) => { setWho({ ...who, name: e.target.value }); setErr({ ...err, name: false }); }} placeholder={t('court.yourName')} className={`${field} mt-2 normal-case tracking-normal text-cream`} />
-            </label>
-            <label className="t-tag">WhatsApp
-              <input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" value={who.phone} aria-invalid={err.phone || undefined} onChange={(e) => { setWho({ ...who, phone: e.target.value }); setErr({ ...err, phone: false }); }} placeholder="646 …" className={`${field} mt-2 normal-case tracking-normal text-cream`} />
-            </label>
-          </div>
+          {slotOk && (
+            <div ref={contactRow} className="anim-rise mt-4 grid scroll-mb-4 grid-cols-2 gap-2">
+              <label className="text-[13px] font-medium">{t('book.name')}
+                <input id="bk-name" autoComplete="name" value={who.name} aria-invalid={err.name || undefined} onChange={(e) => { setWho({ ...who, name: e.target.value }); setErr({ ...err, name: false }); }} placeholder={t('court.yourName')} className={`${field} mt-2 font-normal`} />
+              </label>
+              <label className="text-[13px] font-medium">WhatsApp
+                <input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" value={who.phone} aria-invalid={err.phone || undefined} onChange={(e) => { setWho({ ...who, phone: e.target.value }); setErr({ ...err, phone: false }); }} placeholder="646 …" className={`${field} mt-2 font-normal`} />
+              </label>
+            </div>
+          )}
           {(err.name || err.phone) && <p role="alert" className="mt-2 text-[13px]">{err.name ? t('court.errName') : t('court.errPhone')}</p>}
           {msg && <p role="alert" className="mt-3 rounded-[10px] bg-ball/15 px-3 py-2 text-[13px]">{msg}</p>}
+        </div>
 
-          <button className="btn-cta mt-5 h-[52px] w-full" disabled={!slotOk || busy} onClick={confirm}>{busy ? t('court.holding') : t('court.confirm')}<Arrow /></button>
-          <button className="t-tag mx-auto mt-3 block px-3 py-2 hover:text-cream" onClick={() => void tour()}>{toured ? t('book.tourAgain') : t('book.tour')}</button>
-        </aside>
-      )}
-      <StatusLine here={t('book.here')} drag={!poster && !court} />
+        {/* one button, always in the same place: it says what is missing until the booking is ready */}
+        <div className="book-foot shrink-0 border-t border-[var(--cream-16)] px-5 py-3">
+          <button className="btn-cta h-12 w-full" disabled={!slotOk || busy} onClick={confirm}>{busy ? t('court.holding') : !court ? t('book.pick') : !slotOk ? t('court.pickTime') : <>{t('court.confirm')}<Arrow /></>}</button>
+        </div>
+      </aside>
     </section>
   );
 }

@@ -87,9 +87,10 @@ export function CameraRig() {
     const drift = prefersReducedMotion() ? 0 : Math.sin(state.clock.elapsedTime * 0.2) * 0.03;
     look.current.fromArray(s.target);
     off.fromArray(s.pos).sub(look.current);
-    // the selector is square: step back so all nine courts stay in view
+    if (isMap(stop)) look.current.x -= THREE.MathUtils.clamp((size.width / size.height - 1.35) * 16, 0, 5); // room to centre the club
+    // a narrow window: step back so all nine courts stay in view
     const aspect = size.width / size.height;
-    off.multiplyScalar(o.z * (isMap(stop) && aspect < 1.35 ? Math.min(1.35 / aspect, 2.1) * 0.86 : 1));
+    off.multiplyScalar(o.z * (isMap(stop) ? Math.max(1, 1.42 / aspect) : 1));
     off.applyAxisAngle(THREE.Object3D.DEFAULT_UP, o.x + drift);
     right.crossVectors(THREE.Object3D.DEFAULT_UP, off).normalize();
     off.applyAxisAngle(right, -o.y);

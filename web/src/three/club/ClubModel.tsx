@@ -48,6 +48,7 @@ function Court({ c, state, hovered, shadows }: { c: CourtPlace; state: LabelStat
   labelMat.map = numberTexture(c.n, state);
   labelMat.needsUpdate = true;
   const camera = useThree((s) => s.camera);
+  const { width, height } = useThree((s) => s.size);
   const showLabels = useStore((s) => s.showLabels);
 
   useFrame((_, dt) => {
@@ -62,7 +63,9 @@ function Court({ c, state, hovered, shadows }: { c: CourtPlace; state: LabelStat
     lampMat.color.set(state === 'taken' ? 0x3a3a32 : 0xfff2d8);
     // numbers hold their on-screen size as the camera moves
     const dist = camera.position.distanceTo(g.position);
-    const s = (state === 'selected' ? 2.7 : hovered ? 2.6 : 2.3) * THREE.MathUtils.clamp(dist / 46, 0.5, 4);
+    const base = width < 500 ? 30 : THREE.MathUtils.clamp(height * 0.07, 34, 48);
+    const px = base * (state === 'selected' ? 1.25 : hovered ? 1.15 : 1);
+    const s = (px * dist * 2 * Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov / 2))) / height;
     l.scale.x += (s - l.scale.x) * k; l.scale.y = l.scale.x;
     l.visible = showLabels;
   });

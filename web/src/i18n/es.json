@@ -375,18 +375,18 @@
     }
   },
   "book": {
-    "eyebrow": "El club, en 3D",
     "title": "Reserva tu cancha.",
-    "sub": "Las nueve canchas en su posición real. Gira el plano y elige una.",
-    "legend": "Colores del plano",
-    "solo": "1v1 · Cancha 9",
+    "solo": "Cancha 9 · 1v1",
     "pick": "Elige una cancha",
-    "close": "Cerrar cancha",
     "hour": "Hora · 90 min",
     "name": "Nombre",
     "tour": "Ver el recorrido",
     "tourAgain": "Ver el recorrido otra vez",
-    "here": "Reservar"
+    "here": "Reservar",
+    "hint": "Toca una cancha · Arrastra para girar",
+    "court": "Cancha",
+    "pickOnMap": "Toca una cancha en el mapa",
+    "busy": "ocupada"
   },
   "arrive": {
     "kicker": "Llegaste",

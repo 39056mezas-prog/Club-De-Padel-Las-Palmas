@@ -375,18 +375,18 @@
     }
   },
   "book": {
-    "eyebrow": "The club, in 3D",
     "title": "Book your court.",
-    "sub": "All nine courts where they really are. Turn the map and pick one.",
-    "legend": "Map colours",
-    "solo": "1v1 · Court 9",
+    "solo": "Court 9 · 1v1",
     "pick": "Pick a court",
-    "close": "Close court",
     "hour": "Time · 90 min",
     "name": "Name",
     "tour": "Watch the walk-in",
     "tourAgain": "Watch the walk-in again",
-    "here": "Book"
+    "here": "Book",
+    "hint": "Tap a court · Drag to turn",
+    "court": "Court",
+    "pickOnMap": "Tap a court on the map",
+    "busy": "taken"
   },
   "arrive": {
     "kicker": "You're here",

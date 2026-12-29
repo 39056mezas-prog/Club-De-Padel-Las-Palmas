@@ -17,12 +17,12 @@ function from(target: Shot['target'], dist: number, pitch: number, fov: number, 
 
 const courtShot = (n: number): Shot => {
   const c = COURT_PLACES.find((p) => p.n === n)!;
-  return from([c.x * 0.03 - 15.5, 0, c.z * 0.03 + 14], 130, 52, 40); // leans towards the court, all nine stay in view
+  return from([c.x * 0.02 - 16, 0, c.z * 0.02 + 20], 107, 52, 40); // leans towards the court, all nine stay in view
 };
 
 export const STOPS: Record<StopId, Shot> = {
   sky: from([0, 0, 0], 170, 40, 40),
-  map: from([-16, 0, 14], 132, 52, 40),
+  map: from([-16, 0, 20], 108, 52, 40),
   gallery: from([0, 13, -20], 78, 9, 52, 10),
   bolea: from([-37, 4, -4], 48, 24, 44, -60),
   ...(Object.fromEntries(COURT_PLACES.map((c) => [`court-${c.n}`, courtShot(c.n)])) as Record<`court-${number}`, Shot>),

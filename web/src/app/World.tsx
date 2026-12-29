@@ -92,10 +92,10 @@ export function World() {
     return () => { removeEventListener('load', onLoad); cancel?.(); };
   }, [tier]);
 
-  const active = !src || blur || !!clip || !!frame; // render only while visible
+  const active = !src || blur || !!clip || frame; // render only while visible
   return (
     <>
-      <div className={`world ${frame ? `map-frame map-frame-${frame}` : ''} transition-[filter] duration-[600ms] ${blur && !src ? 'blur-lg' : ''}`} aria-hidden>
+      <div className={`world ${frame ? 'map-frame map-area' : ''} transition-[filter] duration-[600ms] ${blur && !src ? 'blur-lg' : ''}`} aria-hidden>
         {mount && tier !== 'poster' && (
           <Suspense fallback={null}>
             <div className="world">
