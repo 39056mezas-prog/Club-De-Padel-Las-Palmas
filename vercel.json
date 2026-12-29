@@ -7,7 +7,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/((?!assets/|3d/|img/|photo/|poster/|icon/|.*\\..*).*)", "destination": "/index.html" }
+    { "source": "/((?!assets/|3d/|img/|photo/|poster/|icon/|.*\\..*).*)", "destination": "/" }
   ],
   "headers": [
     {
