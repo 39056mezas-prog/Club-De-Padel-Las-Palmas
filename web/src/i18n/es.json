@@ -358,7 +358,7 @@
     },
     "gallery": {
       "title": "Galería · Las Palmas Club de Pádel",
-      "desc": "Fotos del club: padel de noche, arcilla al atardecer y la mesa de La Bolea."
+      "desc": "Fotos del club: padel de noche, las canchas al atardecer y la mesa de La Bolea."
     }
   },
   "search": {
@@ -379,8 +379,6 @@
     "title": "Reserva tu cancha.",
     "sub": "Las nueve canchas en su posición real. Gira el plano y elige una.",
     "legend": "Colores del plano",
-    "glass": "Cristal",
-    "clay": "Arcilla",
     "solo": "1v1 · Cancha 9",
     "pick": "Elige una cancha",
     "close": "Cerrar cancha",
@@ -392,9 +390,9 @@
   },
   "arrive": {
     "kicker": "Llegaste",
-    "surface": "Superficie",
     "noTime": "Sin elegir",
-    "back": "Volver al plano"
+    "back": "Volver al plano",
+    "kind": "Tipo"
   },
   "status": {
     "here": "Estás en",

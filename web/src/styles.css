@@ -17,8 +17,6 @@
   --color-cream: #ecefe2;      /* text */
   --color-ball: #f76114;       /* action orange */
   --color-free: #7be08a;       /* free / confirmed */
-  --color-glass-court: #2f86c9;
-  --color-clay: #c2593a;
   --color-solo: #b5d334;
 
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
@@ -100,11 +98,18 @@ body {
 .glass-card { border-radius: 18px; }
 .arrive-card { background: rgb(8 32 25 / .95); border: 1px solid var(--cream-16); border-radius: 22px 22px 0 0; }
 
-/* the nine courts as buttons: hidden until the keyboard reaches them */
-.court-keys { position: absolute; display: flex; flex-wrap: wrap; gap: 8px; max-width: 300px; margin-top: 20px; opacity: 0; }
-.court-keys button { pointer-events: none; }
-.court-keys:focus-within { opacity: 1; }
-.court-keys:focus-within button { pointer-events: auto; }
+/* ── The 3D court selector: a square window over the photo ── */
+:root { --map-h: min(calc(100vw - 40px), 38dvh); }
+.world.map-frame { z-index: 2; inset: auto; left: 20px; right: 20px; top: 234px; height: var(--map-h); overflow: hidden; border-radius: 18px; border: 1px solid rgb(236 239 226 / .28); box-shadow: 0 30px 70px -24px #000; }
+.world.map-frame-booking { top: 76px; height: calc(38dvh - 88px); }
+.map-frame .world { position: absolute; }
+.map-frame .world-shade { background: radial-gradient(circle at 50% 46%, transparent 45%, rgb(7 20 16 / .5) 105%); }
+@media (min-width: 768px) {
+  .world.map-frame { left: 48px; right: 440px; top: 290px; height: calc(100dvh - 360px); }
+}
+@media (min-width: 1200px) {
+  .world.map-frame { left: auto; width: min(calc(100vw - 830px), 640px); top: max(84px, calc(50dvh - 256px)); height: min(550px, calc(100dvh - 104px)); }
+}
 
 /* ── Motion tokens (mirrors src/ui/motion.ts) ── */
 @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }

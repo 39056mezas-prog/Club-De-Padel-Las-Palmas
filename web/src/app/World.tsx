@@ -71,6 +71,7 @@ function TransitionPlayer() {
 
 export function World() {
   const tier = useStore((s) => s.tier);
+  const frame = useStore((s) => s.mapFrame);
   const { src, blur } = useBackdropStore();
   const clip = useTransition((s) => s.clip);
   const [mount, setMount] = useState(false);
@@ -91,10 +92,10 @@ export function World() {
     return () => { removeEventListener('load', onLoad); cancel?.(); };
   }, [tier]);
 
-  const active = !src || blur || !!clip; // render only while visible
+  const active = !src || blur || !!clip || !!frame; // render only while visible
   return (
     <>
-      <div className={`world transition-[filter] duration-[600ms] ${blur && !src ? 'blur-lg' : ''}`} aria-hidden>
+      <div className={`world ${frame ? `map-frame map-frame-${frame}` : ''} transition-[filter] duration-[600ms] ${blur && !src ? 'blur-lg' : ''}`} aria-hidden>
         {mount && tier !== 'poster' && (
           <Suspense fallback={null}>
             <div className="world">

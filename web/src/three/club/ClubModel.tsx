@@ -9,7 +9,7 @@ import { MAP_2D } from '../../content/courts';
 import { COURT_PLACES, SITE, WALL, deg, su, sx, sz, type CourtPlace } from './layout';
 import { courtTexture, numberTexture, signTexture, skyTexture, type LabelState } from './textures';
 
-const SURFACE_COLOR = { glass: '#2f86c9', clay: '#c2593a', solo: '#a9a83a' } as const;
+const FLOOR_COLOR = { blue: '#2f86c9', red: '#c2593a', lime: '#a9a83a' } as const;
 
 /* shared materials */
 const M = {
@@ -41,9 +41,9 @@ function Court({ c, state, hovered, shadows }: { c: CourtPlace; state: LabelStat
   const label = useRef<THREE.Sprite>(null);
   const lampMat = useMemo(() => new THREE.MeshBasicMaterial({ color: 0xfff2d8 }), []);
   const floorMats = useMemo(() => {
-    const top = new THREE.MeshLambertMaterial({ map: courtTexture(SURFACE_COLOR[c.surface]) });
+    const top = new THREE.MeshLambertMaterial({ map: courtTexture(FLOOR_COLOR[c.floor]) });
     return [M.side, M.side, top, M.side, M.side, M.side];
-  }, [c.surface]);
+  }, [c.floor]);
   const labelMat = useMemo(() => new THREE.SpriteMaterial({ depthTest: false, depthWrite: false, transparent: true }), []);
   labelMat.map = numberTexture(c.n, state);
   labelMat.needsUpdate = true;

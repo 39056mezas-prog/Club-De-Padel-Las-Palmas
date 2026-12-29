@@ -12,7 +12,7 @@ const isMap = (s: string) => s === 'map' || s.startsWith('court-');
 
 /** Eased flights between stops. On the map the visitor can turn the club all the way round
     (drag) and zoom (wheel or pinch); elsewhere it only drifts. Reduced motion cuts.
-    The view is shifted so the club sits clear of the title and the booking panel. */
+    The map is shown in the square selector (.map-frame). */
 export function CameraRig() {
   const stop = useStore((s) => s.stop);
   const { camera, size, gl } = useThree() as unknown as { camera: THREE.PerspectiveCamera; size: { width: number; height: number }; gl: THREE.WebGLRenderer };
@@ -20,15 +20,6 @@ export function CameraRig() {
   const cur = useRef<Shot | null>(null);
   const look = useRef(new THREE.Vector3());
   const orbit = useRef({ x: 0, y: 0, z: 1, tx: 0, ty: 0, tz: 1 });
-
-  useEffect(() => {
-    const phone = size.width < 768;
-    const picked = stop.startsWith('court-');
-    if (isMap(stop) && phone) camera.setViewOffset(size.width, size.height, 0, size.height * (picked ? 0.24 : 0), size.width, size.height);
-    else if (isMap(stop)) camera.setViewOffset(size.width, size.height, size.width * 0.02, 0, size.width, size.height);
-    else camera.clearViewOffset();
-    camera.updateProjectionMatrix();
-  }, [stop, size, camera]);
 
   useEffect(() => {
     const el = gl.domElement;
@@ -96,7 +87,7 @@ export function CameraRig() {
     const drift = prefersReducedMotion() ? 0 : Math.sin(state.clock.elapsedTime * 0.2) * 0.03;
     look.current.fromArray(s.target);
     off.fromArray(s.pos).sub(look.current);
-    // a phone is narrow: step back so all nine courts stay in view
+    // the selector is square: step back so all nine courts stay in view
     const aspect = size.width / size.height;
     off.multiplyScalar(o.z * (isMap(stop) && aspect < 1.35 ? Math.min(1.35 / aspect, 2.1) * 0.86 : 1));
     off.applyAxisAngle(THREE.Object3D.DEFAULT_UP, o.x + drift);

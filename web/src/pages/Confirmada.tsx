@@ -11,7 +11,7 @@ import { GlassPanel } from '../ui/GlassPanel';
 import { Badge } from '../ui/Badge';
 import { Arrow } from '../ui/Button';
 import { CLUB } from '../content/club';
-import { SURFACE_LABEL } from '../content/courts';
+import { courtKind } from '../content/courts';
 import { dayLabel, endTime, icsFor, maskPhone } from '../lib/format';
 
 const Action = ({ href, onClick, children, download }: { href?: string; onClick?: () => void; children: React.ReactNode; download?: string }) => {
@@ -61,7 +61,7 @@ export default function Confirmada() {
               <Badge t="free">{t('done.code')} {booking.code ?? booking.id.slice(0, 6).toUpperCase()}</Badge>
             </div>
             <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4">
-              <div><dt className="t-label">{lang === 'en' ? 'Court' : 'Cancha'}</dt><dd className="t-data mt-1 text-[22px]">{court.name[lang]}</dd><dd className="text-[13px] text-[var(--cream-64)]">{SURFACE_LABEL[court.surface][lang]}</dd></div>
+              <div><dt className="t-label">{lang === 'en' ? 'Court' : 'Cancha'}</dt><dd className="t-data mt-1 text-[22px]">{court.name[lang]}</dd><dd className="text-[13px] text-[var(--cream-64)]">{courtKind(court, lang)}</dd></div>
               <div><dt className="t-label">{t('court.day')}</dt><dd className="t-data mt-1 text-[22px]">{day}</dd><dd className="text-[13px] text-[var(--cream-64)]">{time}</dd></div>
               <div><dt className="t-label">{t('court.name')}</dt><dd className="mt-1">{booking.contact_name}</dd><dd className="text-[13px] text-[var(--cream-64)]">{maskPhone(booking.contact_phone ?? '')}</dd></div>
               <div><dt className="t-label">{t('court.price')}</dt><dd className="mt-1">{court.price ? `$${court.price} MXN` : t('court.priceTbd')}</dd></div>

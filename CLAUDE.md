@@ -19,7 +19,7 @@ The club's site rebuilt as a real 3D website. The plan lives in the claude.ai pr
 ## How the site works
 - `web/src/app/Shell.tsx` mounts the Nav and one persistent `<Canvas>` (`three/ClubScene.tsx`). Routes never unmount the canvas. They call `setStop()` to move the camera and `useBackdrop()` to lay a photo over the 3D.
 - **The 3D is the modelled club** (`three/club/`): the nine low-poly courts, numbered, in their real positions (`MAP_2D` in `content/courts.ts`). The owner asked for these courts back in December 2026, so don't swap them for the scan. The Spirula scan (`public/3d/*.sog`, `capture/`) is kept but not loaded; its loader was `three/Splat.tsx`, see the git history.
-- Camera stops are in `three/shots.ts`, in metres. On `/reservar` the page lets the pointer through to the canvas: drag turns the club, a click picks a court (`requestPick` in the store), and panels turn pointer events back on. The same courts exist as buttons for the keyboard and for devices without 3D.
+- Camera stops are in `three/shots.ts`, in metres. On `/reservar` the canvas sits in a square window (`mapFrame` in the store, `.map-frame` in the styles) and is the court selector: drag turns the club, a click picks a court (`requestPick` in the store), and panels turn pointer events back on. The same courts exist as buttons for the keyboard and for devices without 3D.
 - The layouts follow the owner's nine reference pictures. Each part of the site has its own bar in `ui/Nav.tsx` (`barFor`).
 - The walk-in is a ~2.5 s clip (`public/video/walkin*.{webm,mp4}`) played from "Ver el recorrido", and it ends on the "Llegaste" card. Tap or Esc cuts it short. Never turn it back into a long video with a skip button.
 - Tiers come from `three/quality.ts`: desktop, mobile, or poster (no WebGL2, photos instead). You can force one with `?tier=`.
@@ -27,6 +27,7 @@ The club's site rebuilt as a real 3D website. The plan lives in the claude.ai pr
 - Grids close their last row with `ui/PromoTile.tsx`.
 
 ## Rules
+- Courts have no surface categories (no "arcilla"/"cristal" in the UI): they are all the same except the 1v1, court 9. `floor` is only the paint in the 3D.
 - The service_role key and the DB password never go in `web/`. All official writes go through edge functions.
 - Keep the `api.ts` contract stable.
 - Every UI string lives in `web/src/i18n/{es,en}.json`. ES comes first, and a test checks that both files have the same keys.

@@ -5,7 +5,7 @@ import { useMeta } from '../lib/seo';
 import * as api from '../lib/api';
 import { dayISO, freeCourtsAt, isTaken, type Slot } from '../lib/slots';
 import { SlotTakenError, type TakenRange } from '../lib/types';
-import { COURTS, SURFACE_LABEL, courtByN, type Court } from '../content/courts';
+import { COURTS, courtByN, courtKind, type Court } from '../content/courts';
 import { CLUB } from '../content/club';
 import { useStore } from '../app/store';
 import { useBackdrop, useTransition, walkClip } from '../app/backdrop';
@@ -29,7 +29,7 @@ export default function Reservar() {
   const lang = (i18n.language === 'en' ? 'en' : 'es') as Lang;
   const nav = useNavigate();
   const loc = useLocation();
-  const { assigned, setAssigned, contact, setContact, setConfirmed, setStop, tier, pick, setCourtView } = useStore();
+  const { assigned, setAssigned, contact, setContact, setConfirmed, setStop, tier, pick, setCourtView, setHoverCourt, setMapFrame } = useStore();
   const playClip = useTransition((s) => s.play);
 
   // a court or an hour chosen on another page (Eventos, search) arrives already picked
@@ -74,7 +74,9 @@ export default function Reservar() {
   }, [pick]);
 
   const poster = tier === 'poster';
-  useBackdrop(view === 'arrived' && court ? COURT_PHOTO[court.n] : poster ? '/photo/aerial-top.webp' : null, { dim: view === 'arrived' ? 0.35 : 0.55 });
+  useBackdrop(view === 'arrived' && court ? COURT_PHOTO[court.n] : '/photo/court-dusk.webp', { dim: view === 'arrived' ? 0.35 : 0.64 });
+  useEffect(() => { setMapFrame(poster || view === 'arrived' ? null : n ? 'booking' : 'pick'); }, [poster, view, n, setMapFrame]);
+  useEffect(() => () => setMapFrame(null), [setMapFrame]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { if (view === 'arrived') setView('map'); else setN(null); } };
@@ -120,7 +122,7 @@ export default function Reservar() {
           <p className="mt-4 text-center text-[16px]">{t('arrive.kicker')}</p>
           <h1 className="mt-2 text-center font-title text-[34px] leading-tight">{court.name[lang]}</h1>
           <dl className="mt-6">
-            {[[t('court.day'), dayText(day)], [t('court.time'), slotOk ? start : t('arrive.noTime')], [t('arrive.surface'), SURFACE_LABEL[court.surface][lang]]].map(([k, v]) => (
+            {[[t('court.day'), dayText(day)], [t('court.time'), slotOk ? start : t('arrive.noTime')], [t('arrive.kind'), courtKind(court, lang)]].map(([k, v]) => (
               <div key={k} className="flex items-center justify-between border-b border-[var(--cream-16)] py-[10px] last:border-0">
                 <dt className="t-tag">{k}</dt><dd className="text-[15px] font-medium">{v}</dd>
               </div>
@@ -136,23 +138,27 @@ export default function Reservar() {
   return (
     <section className="relative min-h-dvh">
       {/* title */}
-      <div className={`${court ? 'max-md:hidden' : ''} relative max-w-[330px] px-5 pt-[84px] md:ml-12 md:px-0 md:pt-[146px]`}>
+      <div className={`${court ? 'max-md:hidden' : ''} relative max-w-[330px] px-5 pt-[84px] md:ml-12 md:px-0 md:pt-[96px] xl:pt-[max(84px,calc(50dvh_-_256px))]`}>
         <p className="text-[15px]">{t('book.eyebrow')}</p>
         <h1 className="t-light mt-2 md:mt-3">{t('book.title')}</h1>
         <p className="mt-3 text-[15px] max-w-[285px] leading-[22px] text-[var(--cream-64)] max-md:hidden">{t('book.sub')}</p>
-        <ul className="t-tag mt-3 flex flex-wrap gap-x-5 gap-y-1 md:mt-7" aria-label={t('book.legend')}>
-          <li className="flex items-center gap-2"><i className="size-2 rounded-full bg-glass-court" />{t('book.glass')}</li>
-          <li className="flex items-center gap-2"><i className="size-2 rounded-full bg-clay" />{t('book.clay')}</li>
+        <ul className="t-tag mt-3 flex md:mt-7 md:max-xl:hidden" aria-label={t('book.legend')}>
           <li className="flex items-center gap-2"><i className="size-2 rounded-full bg-solo" />{t('book.solo')}</li>
         </ul>
-        {/* the same nine courts as buttons: for the keyboard, screen readers, and phones without 3D */}
-        <div role="group" aria-label={t('book.pick')} className={poster ? 'pointer-events-auto mt-6 flex flex-wrap gap-2' : 'court-keys'}>
-          {COURTS.map((c) => (
-            <button key={c.n} aria-label={c.name[lang]} aria-pressed={n === c.n} onClick={() => { setN(c.n); setMsg(null); }}
-              className={`pointer-events-auto grid size-11 place-items-center rounded-full border-2 bg-[#18201e] text-[17px] font-bold ${n === c.n ? 'border-ball' : 'border-[#b9beb8]'}`}>{c.n}</button>
-          ))}
-        </div>
       </div>
+
+      {/* the same nine courts as buttons: quick, and the way in without 3D */}
+      {!court && (
+        <div role="group" aria-label={t('book.pick')} className={`book-panel pointer-events-auto mx-5 rounded-[16px] p-4 md:absolute md:right-12 md:top-[max(84px,calc(50dvh_-_256px))] md:mx-0 md:w-[366px] md:p-[21px] ${poster ? 'mt-6' : 'mt-[calc(var(--map-h)_+_36px)] md:mt-0'}`}>
+          <h2 className="text-[20px] font-light md:text-[27px]">{t('book.pick')}</h2>
+          <div className="mt-3 grid grid-cols-9 gap-1.5 md:mt-5 md:grid-cols-3 md:gap-2.5">
+            {COURTS.map((c) => (
+              <button key={c.n} aria-label={c.name[lang]} onClick={() => { setN(c.n); setMsg(null); }} onMouseEnter={() => setHoverCourt(c.n)} onMouseLeave={() => setHoverCourt(null)}
+                className="chip h-11 flex-col text-[17px] font-semibold md:h-[76px] md:text-[24px]">{c.n}{c.singles && <span className="text-[8px] font-normal uppercase tracking-[.12em] text-solo md:text-[10px]">1v1</span>}</button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* booking panel */}
       {court && (
@@ -161,7 +167,7 @@ export default function Reservar() {
           <div className="flex items-start justify-between">
             <div>
               <h2 className="text-[27px] font-light leading-[30px]">{court.name[lang]}</h2>
-              <p className="t-tag mt-2 !text-[var(--color-ball-text)]">{court.singles ? '1 v 1' : lang === 'en' ? 'Doubles' : 'Dobles'} · {court.surface === 'clay' ? SURFACE_LABEL.clay[lang] : SURFACE_LABEL.glass[lang]} · {court.meta[lang]}</p>
+              <p className="t-tag mt-2 !text-[var(--color-ball-text)]">{courtKind(court, lang)} · {court.meta[lang]}</p>
             </div>
             <button aria-label={t('book.close')} onClick={() => setN(null)} className="grid size-7 shrink-0 place-items-center rounded-full border border-[var(--cream-16)] text-[13px] text-[var(--cream-64)] hover:border-cream hover:text-cream max-md:size-10">×</button>
           </div>

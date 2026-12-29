@@ -24,6 +24,10 @@ interface State {
   setTier: (t: Tier) => void;
   setWorldReady: (b: boolean) => void;
 
+  /** The 3D club sits in a square window (the court selector) instead of filling the screen. */
+  mapFrame: null | 'pick' | 'booking';
+  setMapFrame: (f: null | 'pick' | 'booking') => void;
+
   /* the 3D club, driven by the booking */
   freeCourts: number[] | null;    // null = no hour chosen yet, every court looks the same
   selectedCourt: number | null;
@@ -54,6 +58,9 @@ export const useStore = create<State>((set) => ({
   setStop: (stop) => set({ stop }),
   setTier: (tier) => set({ tier }),
   setWorldReady: (worldReady) => set({ worldReady }),
+
+  mapFrame: null,
+  setMapFrame: (mapFrame) => set({ mapFrame }),
 
   freeCourts: null,
   selectedCourt: null,

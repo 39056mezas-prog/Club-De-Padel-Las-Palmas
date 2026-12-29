@@ -6,7 +6,7 @@ import * as api from '../lib/api';
 import type { ClubEvent } from '../content/events';
 import type { Standing, TakenRange, Tournament } from '../lib/types';
 import { CLUB, MEMBERSHIP } from '../content/club';
-import { COURTS, SURFACE_LABEL, type Court } from '../content/courts';
+import { COURTS, courtKind, type Court } from '../content/courts';
 import { dayISO, freeCourtsAt, isTaken, type Slot } from '../lib/slots';
 import { contactLink } from '../lib/contact';
 import { dayLabel } from '../lib/format';
@@ -129,7 +129,7 @@ function BookingBar({ lang }: { lang: Lang }) {
       <div aria-live="polite" className={`flex min-h-[56px] flex-1 items-center gap-3 rounded-[10px] border px-4 py-2 ${court ? 'border-[#3f7d57] bg-free/10' : 'border-[var(--cream-16)]'}`}>
         <i aria-hidden className={`size-2 shrink-0 rounded-full ${court ? 'bg-free' : 'bg-white/30'}`} />
         <span><b className="block text-[15px] font-medium leading-tight">{court ? t('events.courtFree', { court: court.name[lang] }) : t('events.noneFree')}</b>
-          <span className="text-[12px] text-[var(--cream-64)]">{court ? `${SURFACE_LABEL[court.surface][lang]} · ${court.price ? `$${court.price}` : t('court.priceTbd')}` : t('events.noneFreeSub')}</span></span>
+          <span className="text-[12px] text-[var(--cream-64)]">{court ? `${courtKind(court, lang)} · ${court.price ? `$${court.price}` : t('court.priceTbd')}` : t('events.noneFreeSub')}</span></span>
       </div>
       <div className="flex items-center gap-4">
         <button disabled={!court} onClick={() => { if (court && slot) { setAssigned({ slot, court, free }); nav('/reservar'); } }} className="t-data h-[54px] flex-1 rounded-[10px] bg-ball px-7 text-[21px] font-semibold text-ink hover:brightness-110 disabled:opacity-40">{t('nav.book')}</button>
@@ -158,7 +158,6 @@ function Available({ lang }: { lang: Lang }) {
   }, []);
   useEffect(() => { void load(); }, [load]);
   const first = d?.rows.map((r) => r.slot?.start ?? '99').sort()[0];
-  const dot = { glass: 'bg-glass-court', clay: 'bg-clay', solo: 'bg-solo' };
   return (
     <section>
       <div className="flex items-end justify-between gap-4"><h2 className={h2}>{d?.tomorrow ? t('events.availTomorrow') : t('events.availToday')}</h2><Link to="/reservar" className="shrink-0 text-[13px] font-medium hover:underline">{t('events.wholeDay')} →</Link></div>
@@ -167,7 +166,7 @@ function Available({ lang }: { lang: Lang }) {
           <li key={court.id} className="w-[128px] shrink-0 lg:w-auto">
             <button disabled={!slot} onClick={() => { if (slot) { setAssigned({ slot, court, free: [court] }); nav('/reservar'); } }}
               className={`h-[96px] w-full rounded-[12px] border bg-[#0d271d] px-3.5 text-left transition-colors hover:border-cream disabled:opacity-45 ${slot && slot.start === first ? 'border-[#3f7d57]' : 'border-[var(--cream-16)]'}`}>
-              <span className="flex items-center gap-2 whitespace-nowrap text-[12px] text-cream/80"><i aria-hidden className={`size-2 rounded-[2px] ${dot[court.surface]}`} />{court.name[lang]}{court.singles && ' · 1v1'}</span>
+              <span className="flex items-center gap-2 whitespace-nowrap text-[12px] text-cream/80">{court.singles && <i aria-hidden className="size-2 rounded-[2px] bg-solo" />}{court.name[lang]}{court.singles && ' · 1v1'}</span>
               <span className="mt-1.5 block font-data text-[29px] font-semibold leading-none">{slot ? slot.start : d ? t('events.fullCourt') : '–'}</span>
             </button>
           </li>

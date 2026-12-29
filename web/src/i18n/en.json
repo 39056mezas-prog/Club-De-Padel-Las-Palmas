@@ -358,7 +358,7 @@
     },
     "gallery": {
       "title": "Gallery · Las Palmas Padel Club",
-      "desc": "Photos of the club: padel at night, clay at dusk and the table at La Bolea."
+      "desc": "Photos of the club: padel at night, the courts at dusk and the table at La Bolea."
     }
   },
   "search": {
@@ -379,8 +379,6 @@
     "title": "Book your court.",
     "sub": "All nine courts where they really are. Turn the map and pick one.",
     "legend": "Map colours",
-    "glass": "Glass",
-    "clay": "Clay",
     "solo": "1v1 · Court 9",
     "pick": "Pick a court",
     "close": "Close court",
@@ -392,9 +390,9 @@
   },
   "arrive": {
     "kicker": "You're here",
-    "surface": "Surface",
     "noTime": "Not chosen",
-    "back": "Back to the map"
+    "back": "Back to the map",
+    "kind": "Type"
   },
   "status": {
     "here": "You're at",

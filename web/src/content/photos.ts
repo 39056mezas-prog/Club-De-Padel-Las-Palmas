@@ -9,7 +9,7 @@ export const PHOTOS: Photo[] = [
   p('highfive', 'padel', 'Punto ganado', 'Point won'),
   p('women-night', 'padel', 'Liga nocturna', 'League night'),
   p('kid', 'padel', 'La siguiente generación', 'The next generation'),
-  p('clay-dusk', 'club', 'Arcilla, hora morada', 'Clay, purple hour'),
+  p('clay-dusk', 'club', 'Cancha, hora morada', 'Court, purple hour'),
   p('court-dusk', 'club', 'Atardecer en la cancha', 'Dusk on court'),
   p('entrance-dusk', 'club', 'La Bolea al caer la tarde', 'La Bolea at dusk'),
   p('lounge', 'club', 'Lounge junto a la cancha', 'Lounge beside the court'),
