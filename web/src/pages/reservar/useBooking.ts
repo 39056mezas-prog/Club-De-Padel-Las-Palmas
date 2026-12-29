@@ -26,6 +26,7 @@ export function useBooking() {
 
   // a court or an hour chosen on another page (Eventos, search) arrives already picked
   const [n, setCourt] = useState<number | null>(() => assigned?.court.n ?? (loc.state as { court?: number } | null)?.court ?? null);
+  const [picked, setPicked] = useState(n !== null);
   const [day, setDay] = useState(() => assigned?.slot.day ?? dayISO(new Date()));
   const [start, setStartRaw] = useState<string | null>(() => assigned?.slot.start ?? null);
   const [data, setData] = useState<{ day: string; slots: Slot[]; taken: TakenRange[] } | null>(null);
@@ -39,7 +40,7 @@ export function useBooking() {
   const [wide, setWide] = useState(() => matchMedia(WIDE).matches);
   useEffect(() => { const m = matchMedia(WIDE), on = () => { setWide(m.matches); if (m.matches) setDetails(false); }; m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
 
-  const setN = useCallback((v: number | null) => { setCourt(v); setMsg(null); }, []);
+  const setN = useCallback((v: number | null) => { setCourt(v); setPicked(v !== null); setMsg(null); }, []);
   const setStart = useCallback((v: string | null) => { setStartRaw(v); setMsg(null); }, []);
   const setWho = (v: Partial<typeof who>) => { setWhoRaw((w) => ({ ...w, ...v })); setErr({}); };
 
@@ -54,8 +55,16 @@ export function useBooking() {
   const court = n ? courtByN(n) : undefined;
   const isFree = useCallback((c: Court, s: Slot) => !!ready && !isTaken(c.id, s, ready.taken) && Date.parse(s.startISO) > Date.now() + LEAD_MS, [ready]);
   const slot = ready?.slots.find((s) => s.start === start) ?? null;
-  const open = (s: Slot) => (court ? isFree(court, s) : COURTS.some((c) => isFree(c, s)));
+  const open = (s: Slot) => (picked && court ? isFree(court, s) : COURTS.some((c) => isFree(c, s)));
   const free = useMemo(() => (slot && ready ? freeCourtsAt(COURTS, slot, ready.taken).map((c) => c.n) : null), [slot, ready]);
+  /* time comes first: until the visitor picks a court, the page proposes one that is free then */
+  useEffect(() => {
+    if (picked || !ready) return;
+    const s = slot ?? ready.slots.find((x) => COURTS.some((c) => isFree(c, x)));
+    if (!s || (court && isFree(court, s))) return;
+    const c = COURTS.find((x) => !x.singles && isFree(x, s)) ?? COURTS.find((x) => isFree(x, s));
+    if (c) setCourt(c.n);
+  }, [picked, ready, slot, court, isFree]);
   // the chosen hour only counts while this court is free then
   const ok = !!slot && !!court && isFree(court, slot);
 

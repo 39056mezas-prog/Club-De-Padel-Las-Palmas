@@ -108,6 +108,7 @@ export function World() {
         )}
       </div>
       <PhotoLayer />
+      {slot?.sheet && <div aria-hidden className="desk-sheet absolute z-[1]" style={{ ...slot.sheet }} />}
       <TransitionPlayer />
     </>
   );

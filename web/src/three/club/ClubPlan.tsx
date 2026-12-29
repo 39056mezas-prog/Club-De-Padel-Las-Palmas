@@ -30,7 +30,7 @@ function PlanCourt({ c, mode, look }: { c: CourtPlace; mode: Mode; look: Look })
   const num = useMemo(() => new THREE.SpriteMaterial({ map: planNumber(c.n, mode === 'taken' ? look.inkTaken : look.ink), transparent: true, depthTest: false }), [c.n, mode, look]);
   const { camera, size } = useThree();
   useFrame(() => {
-    const px = THREE.MathUtils.clamp(size.height * 0.085, 25, 34);
+    const px = THREE.MathUtils.clamp(size.height * 0.085, 14, 32);
     const s = (px * camera.position.distanceTo(label.current!.getWorldPosition(new THREE.Vector3())) * 2 * Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov / 2))) / size.height;
     label.current!.scale.set(s, s, 1);
   });
@@ -62,7 +62,7 @@ function Pin({ z }: { z: number }) {
   const ref = useRef<THREE.Sprite>(null);
   const { camera, size } = useThree();
   useFrame(() => {
-    const px = THREE.MathUtils.clamp(size.height * 0.1, 30, 52);
+    const px = THREE.MathUtils.clamp(size.height * 0.125, 24, 46);
     const s = (px * camera.position.length() * 2 * Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov / 2))) / size.height;
     ref.current!.scale.set(s * 0.78, s, 1);
   });
@@ -74,7 +74,7 @@ function Word({ text, at, look, h = 17, pill }: { pill?: boolean; text: string; 
   const { map, ratio } = useMemo(() => planWord(text, look.word, pill ? look.page : undefined), [text, look, pill]);
   const { camera, size } = useThree();
   useFrame(() => {
-    const s = (h * camera.position.length() * 2 * Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov / 2))) / size.height;
+    const s = (Math.min(h, size.height * 0.055) * camera.position.length() * 2 * Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov / 2))) / size.height;
     ref.current!.scale.set(s * ratio, s, 1);
   });
   return <sprite ref={ref} position={at} renderOrder={6}><spriteMaterial map={map} transparent depthTest={false} /></sprite>;
@@ -142,11 +142,11 @@ function PlanRig() {
     let r0 = 1e9, r1 = -1e9, u0 = 1e9, u1 = -1e9, d1 = -1e9;
     for (const p of EDGE) { const r = p.dot(t.r), u = p.dot(t.u); r0 = Math.min(r0, r); r1 = Math.max(r1, r); u0 = Math.min(u0, u); u1 = Math.max(u1, u); d1 = Math.max(d1, p.dot(t.out)); }
     const tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    // the canvas fills the whole sheet; the courts stay clear of the name above and the key below
-    const narrow = size.width < 480, top = size.height < 360 ? 50 : narrow ? 92 : 78, foot = size.height < 360 ? (narrow ? 60 : 42) : narrow ? 84 : 66, room = size.height - top - foot;
+    // the courts stay clear of the edges, where the gardens melt into the page
+    const room = size.height * 0.88;
     const half = Math.max((r1 - r0) / 2 / (tan * (size.width / size.height)), ((u1 - u0) / 2 / tan) * (size.height / room)) * 1.05;
-    const dist = half + d1, lift = ((top - foot) / size.height) * tan * half;
-    t.at.set(0, 0, 0).addScaledVector(t.r, (r0 + r1) / 2).addScaledVector(t.u, (u0 + u1) / 2 + lift);
+    const dist = half + d1;
+    t.at.set(0, 0, 0).addScaledVector(t.r, (r0 + r1) / 2).addScaledVector(t.u, (u0 + u1) / 2);
     camera.position.copy(t.at).addScaledVector(t.out, dist);
     camera.lookAt(t.at);
   });

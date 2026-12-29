@@ -9,13 +9,14 @@ test('sky → entrance → pick a court → confirm', async ({ page }) => {
   await expect(page).toHaveURL(/\/club$/);
   await page.getByRole('link', { name: /Ver canchas/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Reserva tu cancha');
-  await expect(page.getByRole('button', { name: 'Continuar' })).toBeDisabled();
   await page.getByLabel('Cancha', { exact: true }).filter({ visible: true }).selectOption('5');
   await expect(page.getByRole('button', { name: 'Elige la hora' })).toBeDisabled();
   const confirm = page.getByRole('button', { name: /Confirmar reserva/ });
   await page.getByRole('group', { name: 'Elige el día' }).getByRole('button').nth(1).click();
   await freeHour(page).first().click();
-  await page.getByRole('button', { name: 'Continuar' }).click();
+  // on a wide screen the name is already on the page; elsewhere it is one step further
+  const next = page.getByRole('button', { name: 'Continuar' }).filter({ visible: true });
+  if (await next.count()) await next.click();
   await confirm.click(); // no name yet
   await expect(page.getByRole('alert')).toContainText('nombre');
   await page.fill('#bk-name', 'Prueba E2E');

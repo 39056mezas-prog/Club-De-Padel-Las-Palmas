@@ -8,7 +8,7 @@ test('Eventos: carousel, courts free today, booking bar into Reservar', async ({
   await page.getByRole('button', { name: 'Reservar', exact: true }).click();
   await expect(page).toHaveURL(/\/reservar$/);
   await expect(page.getByLabel('Cancha', { exact: true }).filter({ visible: true })).toHaveValue(/^\d$/);
-  await expect(page.getByRole('button', { name: 'Continuar' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /Continuar|Confirmar reserva/ }).filter({ visible: true })).toBeEnabled();
 });
 
 test('Galería: filter and open a photo', async ({ page }) => {
