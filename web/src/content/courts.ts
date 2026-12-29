@@ -34,21 +34,24 @@ export const courtByN = (n: number) => COURTS.find((c) => c.n === n);
 
 export const courtKind = (c: Court, lang: 'es' | 'en') => (c.singles ? '1 v 1' : lang === 'en' ? 'Doubles' : 'Dobles');
 
-/** Court positions traced from the club's satellite plan, 0–1 across the site.
-    Used for the 2D club map; the 3D is the Spirula scan (three/shots.ts). */
+/** A padel court. */
+const FULL = { w: 10, h: 20 } as const;
+
 export const MAP_2D = {
+  /* Metres, x to the right, y down the plan. Measured from the drone photo (public/photo/aerial-top.webp):
+     courts 1 to 8 are all the same 10 x 20 m. Only court 9, the 1v1, is smaller. */
   courts: [
-    { n: 9, x: .343, y: .186, w: .075, h: .175, r: -8 },
-    { n: 2, x: .452, y: .286, w: .090, h: .196, r: -6 },
-    { n: 1, x: .492, y: .536, w: .098, h: .228, r: -6 },
-    { n: 3, x: .246, y: .530, w: .088, h: .215, r: -4 },
-    { n: 4, x: .308, y: .776, w: .067, h: .196, r: -3 },
-    { n: 5, x: .388, y: .776, w: .067, h: .196, r: -3 },
-    { n: 6, x: .468, y: .776, w: .067, h: .196, r: -3 },
-    { n: 7, x: .646, y: .530, w: .110, h: .245, r: -6 },
-    { n: 8, x: .822, y: .494, w: .110, h: .245, r: -6 },
+    { n: 1, x: -17, y: 1.5, ...FULL, r: 0 },
+    { n: 2, x: -18, y: -23.5, ...FULL, r: 0 },
+    { n: 3, x: -56, y: 0.7, ...FULL, r: 0 },
+    { n: 4, x: -51.1, y: 28, ...FULL, r: 0 },
+    { n: 5, x: -36, y: 28, ...FULL, r: 0 },
+    { n: 6, x: -20.3, y: 28, ...FULL, r: 0 },
+    { n: 7, x: 17.2, y: 10.4, ...FULL, r: 0 },
+    { n: 8, x: 37, y: 8, ...FULL, r: 0 }, // really ~19 m further right; brought closer so all nine fit the selector
+    { n: 9, x: -31.4, y: -29.8, w: 6.4, h: 17, r: 0 },
   ],
-  restaurant: { x: .368, y: .516, w: .098, h: .226, r: -5 },
-  restroom: { x: .552, y: .755, w: .045, h: .075, r: -4 },
-  entrance: { x: .560, y: .280 },
+  restaurant: { x: -37, y: -4.6, w: 11, h: 25, r: 0 },
+  restroom: { x: -4.5, y: 15.5, w: 5.5, h: 8, r: 0 },
+  entrance: { x: -2, y: -16 },
 } as const;

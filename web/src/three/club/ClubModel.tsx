@@ -6,7 +6,7 @@ import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore } from '../../app/store';
 import { MAP_2D } from '../../content/courts';
-import { COURT_PLACES, SITE, WALL, deg, su, sx, sz, type CourtPlace } from './layout';
+import { COURT_PLACES, SITE, WALL, deg, type CourtPlace } from './layout';
 import { courtTexture, numberTexture, signTexture, skyTexture, type LabelState } from './textures';
 
 const FLOOR_COLOR = { blue: '#2f86c9', red: '#c2593a', lime: '#a9a83a' } as const;
@@ -97,10 +97,10 @@ function Court({ c, state, hovered, shadows }: { c: CourtPlace; state: LabelStat
 
 function Restaurant({ shadows }: { shadows: boolean }) {
   const g = MAP_2D.restaurant;
-  const w = su(g.w), dpt = su(g.h), H = 6.2;
+  const w = g.w, dpt = g.h, H = 4.6;
   const sign = useMemo(() => signTexture('La Bolea'), []);
   return (
-    <group position={[sx(g.x), 0, sz(g.y)]} rotation-y={deg(-g.r)}>
+    <group position={[g.x, 0, g.y]} rotation-y={deg(-g.r)}>
       <mesh position-y={H / 2} castShadow={shadows} receiveShadow={shadows}><boxGeometry args={[w, H, dpt]} /><meshLambertMaterial color={0xf0e4cc} flatShading /></mesh>
       <mesh position-y={H + 0.3} castShadow={shadows}><boxGeometry args={[w * 1.06, 0.6, dpt * 1.04]} /><meshLambertMaterial color={0xc05f37} flatShading /></mesh>
       {[1, -1].map((side) => (
@@ -120,9 +120,9 @@ function Restaurant({ shadows }: { shadows: boolean }) {
 
 function Restroom({ shadows }: { shadows: boolean }) {
   const g = MAP_2D.restroom;
-  const w = su(g.w), dpt = su(g.h), H = 3.1;
+  const w = g.w, dpt = g.h, H = 3.1;
   return (
-    <group position={[sx(g.x), 0, sz(g.y)]} rotation-y={deg(-g.r)}>
+    <group position={[g.x, 0, g.y]} rotation-y={deg(-g.r)}>
       <mesh position-y={H / 2} castShadow={shadows} receiveShadow={shadows}><boxGeometry args={[w, H, dpt]} /><meshLambertMaterial color={0xe2dccd} flatShading /></mesh>
       <mesh position-y={H + 0.16}><boxGeometry args={[w * 1.1, 0.32, dpt * 1.1]} /><meshLambertMaterial color={0xa2603f} flatShading /></mesh>
     </group>
@@ -157,8 +157,8 @@ function Grounds({ light }: { light: boolean }) {
       const a = (i / ring) * Math.PI * 2, r = SITE * (0.58 + rnd() * 0.22);
       out.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, h: 7 + rnd() * 7, shadow: false });
     }
-    [[0.52, 0.4], [0.58, 0.63], [0.44, 0.66], [0.3, 0.44], [0.7, 0.42], [0.26, 0.66], [0.62, 0.3]]
-      .forEach(([px, pz]) => out.push({ x: sx(px), z: sz(pz), h: 7 + rnd() * 4, shadow: true }));
+    [[-5, -4], [1, 2], [4, -9], [-27, 14], [-42, 13], [-60, 14], [27, -3], [27, 9], [27, 20], [38, -8], [4, 20], [-8, -28]]
+      .forEach(([px, pz]) => out.push({ x: px, z: pz, h: 7 + rnd() * 4, shadow: true }));
     return out;
   }, [light]);
   const sky = useMemo(() => skyTexture(), []);
@@ -171,13 +171,13 @@ function Grounds({ light }: { light: boolean }) {
       <mesh renderOrder={-2}><sphereGeometry args={[540, 28, 18]} /><meshBasicMaterial map={sky} side={THREE.BackSide} fog={false} depthWrite={false} /></mesh>
       <mesh geometry={ground} rotation-x={-Math.PI / 2} receiveShadow={!light}><meshLambertMaterial color={0x2f7a34} /></mesh>
       {palms.map((p, i) => <Palm key={i} x={p.x} z={p.z} h={p.h} shadows={p.shadow && !light} />)}
-      {[[0.5, 0.42], [0.545, 0.47], [0.6, 0.6], [0.425, 0.645], [0.555, 0.655], [0.315, 0.405], [0.6, 0.355], [0.665, 0.675]].map(([px, pz], i) => (
-        <group key={i} position={[sx(px), 0, sz(pz)]}>
+      {[[-27, -9], [-27, -4], [-43.5, 24], [-43.5, 34], [-28, 24], [-28, 34], [-7, 5], [5, 14]].map(([px, pz], i) => (
+        <group key={i} position={[px, 0, pz]}>
           <mesh geometry={G.pole} material={M.post} position-y={1.6} />
           <mesh geometry={G.paraTop} material={M.para} position-y={3.55} castShadow={!light} />
         </group>
       ))}
-      <group position={[sx(ent.x), 0, sz(ent.y)]}>
+      <group position={[ent.x, 0, ent.y]}>
         <mesh ref={ring} rotation-x={-Math.PI / 2} position-y={0.18} material={M.orange}><torusGeometry args={[2.4, 0.16, 8, 32]} /></mesh>
         <mesh position-y={9}><cylinderGeometry args={[0.5, 0.5, 18, 12, 1, true]} /><meshBasicMaterial color={0xc9a23a} transparent opacity={0.3} side={THREE.DoubleSide} depthWrite={false} /></mesh>
       </group>
