@@ -19,7 +19,6 @@
   "kicker": "Las Palmas · Padel Club · Ensenada, B.C.",
   "cielo": {
     "cta": "Explore the club",
-    "step": "01 · Sky",
     "title1": "Somos",
     "title2": "#MasQuePadel"
   },
@@ -423,7 +422,6 @@
     "free": "Free",
     "taken": "Taken",
     "yours": "Your court",
-    "only9": "Court 9: 1v1, shorter",
     "onMap": "Pick it on the map",
     "turn": "Tap one on the map",
     "tagline": "Enjoy the game in a one-of-a-kind setting",
@@ -449,5 +447,7 @@
     "exit": "Sign out",
     "refresh": "Updates by itself every 30 seconds",
     "message": "Message on WhatsApp"
-  }
+  },
+  "links": {"restaurant": "La Bolea restaurant", "league": "Tournaments", "events": "Events", "shop": "Shop"},
+  "home": {"scroll": "Scroll to see the club", "courtsTitle": "Play today", "courtsSub": "Pick the day, the time and your court on the map. Your booking is confirmed right away.", "nextFree": "Next free court", "courtsCta": "Book a court", "leagueTitle": "Tournaments", "leagueSub": "Eight teams, one league. This is how the Palmas Padel League 2026 stands.", "eventsTitle": "Events", "eventsSub": "Americanos, clinics and nights at the club. Come to play or to watch.", "eventsCta": "See events", "boleaSub": "Seafood, tacos and a bar beside the court. Stay after the match.", "boleaCta": "See La Bolea", "shopCta": "See the catalog", "galleryDesc": "The club in photos"}
 }

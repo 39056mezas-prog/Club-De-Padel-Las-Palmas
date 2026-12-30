@@ -11,11 +11,12 @@ import { COURTS, courtKind, type Court } from '../content/courts';
 import { dayISO, freeCourtsAt, isTaken, type Slot } from '../lib/slots';
 import { contactLink } from '../lib/contact';
 import { dayLabel, longDate } from '../lib/format';
-import { useTodayHours } from '../lib/useTodayHours';
 import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
 import { prefersReducedMotion } from '../ui/motion';
 import { Arrow } from '../ui/Button';
+import { ClubLinks } from '../ui/ClubLinks';
+import { Directions } from '../ui/Directions';
 import { Footer } from '../ui/Footer';
 import { BottomBar } from '../ui/BottomBar';
 
@@ -234,50 +235,17 @@ function League({ table, cup }: { table: Standing[]; cup: Tournament | null }) {
   );
 }
 
-function Directions() {
+function Membership({ lang }: { lang: Lang }) {
   const { t } = useTranslation();
-  const hours = useTodayHours();
   return (
-    <div className="glass-card p-5 md:p-8">
-      <h2 className={h2}>{t('events.howTo')}</h2>
-      <a href={CLUB.mapsUrl} target="_blank" rel="noreferrer" aria-label={t('events.openMaps')} className="mt-5 block overflow-hidden rounded-[18px]">
-        <svg viewBox="0 0 548 160" className="block h-[160px] w-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
-          <rect width="548" height="160" fill="#113527" />
-          <g stroke="#2b4d3f" strokeWidth="5" fill="none"><path d="M0 33 548 13M0 163l548-24" /><path d="m134-2 50 164M346-2l-26 164" strokeWidth="7" /></g>
-          <path d="M0 117 548 66" stroke="#4d6557" strokeWidth="10" />
-          <rect x="222" y="65" width="84" height="46" rx="3" fill="#184d39" /><circle cx="264" cy="73" r="15" fill="#f76114" /><circle cx="264" cy="73" r="5" fill="#071410" />
-        </svg>
-      </a>
-      <address className="mt-4 text-[15px] not-italic leading-[24px] text-[var(--cream-64)]"><b className="block font-medium text-cream">Gral. Agustín Sanginés 206</b>Carlos Pacheco, 22890 Ensenada, B.C.{hours && <span className="block">{t('events.hours', { hours })}</span>}</address>
-      <div className="mt-5 flex flex-wrap gap-2.5"><a href={CLUB.mapsUrl} target="_blank" rel="noreferrer" className={cta}>{t('events.openMaps')}</a><a href={CLUB.wazeUrl} target="_blank" rel="noreferrer" className={line}>{t('events.waze')}</a>{CLUB.whatsapp && <a href={contactLink('Hola')} target="_blank" rel="noreferrer" className={line}>{t('events.call')}</a>}</div>
-    </div>
-  );
-}
-
-function MoreClub({ lang }: { lang: Lang }) {
-  const { t } = useTranslation();
-  const tiles = [{ to: '/restaurante', img: '/photo/entrance-dusk.webp', title: 'La Bolea', sub: t('events.boleaDesc') }, { to: '/shop', img: '/video/loop-shop.webp', title: 'Shop', sub: t('events.shopDesc') }];
-  return (
-    <section>
-      <h2 className={h2}>{t('events.more')}</h2>
-      <div className="mt-6 grid gap-5 md:grid-cols-2">
-        {tiles.map((x) => (
-          <Link key={x.to} to={x.to} className="group relative h-[260px] overflow-hidden rounded-[18px]">
-            <img src={x.img} alt="" loading="lazy" className="size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
-            <div className={shade} />
-            <div className="absolute bottom-0 p-6 text-cream"><p className="t-h3">{x.title}</p><p className="mt-1 text-[15px]">{x.sub}</p></div>
-          </Link>
-        ))}
-        <a href={contactLink(MEMBERSHIP.name[lang])} target="_blank" rel="noreferrer" className="glass-card group flex flex-wrap items-center justify-between gap-x-10 gap-y-5 p-6 md:col-span-2 md:p-8">
-          <div className="max-w-[52ch]">
-            <p className="t-h2">{MEMBERSHIP.name[lang]}</p>
-            <p className="mt-2 text-[17px]"><b className="font-semibold">{MEMBERSHIP.price}</b> {MEMBERSHIP.period[lang]} · {MEMBERSHIP.perks.map((p) => p[lang]).join(' · ')}</p>
-            <p className="mt-1.5 text-[14px] text-[var(--cream-64)]">{MEMBERSHIP.hours.map((h) => `${h[lang]} ${h.t}`).join(' · ')}</p>
-          </div>
-          <span className="btn-line h-[50px] px-6 group-hover:border-cream">{t('events.membershipCta')}<Arrow /></span>
-        </a>
+    <a href={contactLink(MEMBERSHIP.name[lang])} target="_blank" rel="noreferrer" className="glass-card group flex flex-wrap items-center justify-between gap-x-10 gap-y-5 p-6 md:p-8">
+      <div className="max-w-[52ch]">
+        <p className="t-h2">{MEMBERSHIP.name[lang]}</p>
+        <p className="mt-2 text-[17px]"><b className="font-semibold">{MEMBERSHIP.price}</b> {MEMBERSHIP.period[lang]} · {MEMBERSHIP.perks.map((p) => p[lang]).join(' · ')}</p>
+        <p className="mt-1.5 text-[14px] text-[var(--cream-64)]">{MEMBERSHIP.hours.map((h) => `${h[lang]} ${h.t}`).join(' · ')}</p>
       </div>
-    </section>
+      <span className="btn-line h-[50px] px-6 group-hover:border-cream">{t('events.membershipCta')}<Arrow /></span>
+    </a>
   );
 }
 
@@ -327,9 +295,10 @@ export default function Eventos() {
           <Available lang={lang} />
           {events && <Upcoming events={events} lang={lang} />}
           <section className="grid gap-5 lg:grid-cols-2"><League table={table} cup={cup} /><Directions /></section>
-          <MoreClub lang={lang} />
+          <Membership lang={lang} />
         </div>
       </div>
+      <ClubLinks here="events" />
       <Footer />
       <BottomBar />
     </>

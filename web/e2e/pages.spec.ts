@@ -7,7 +7,7 @@ test('Eventos: carousel, courts free today, booking bar into Reservar', async ({
   await expect(page.getByRole('heading', { name: 'Próximos eventos' })).toBeVisible();
   await page.getByRole('button', { name: 'Reservar', exact: true }).click();
   await expect(page).toHaveURL(/\/reservar$/);
-  await expect(page.getByLabel('Cancha', { exact: true }).filter({ visible: true })).toHaveValue(/^\d$/);
+  await expect(page.getByLabel('Cancha', { exact: true }).filter({ visible: true })).toHaveAttribute('data-court', /^\d$/);
   await expect(page.getByRole('button', { name: /Continuar|Confirmar reserva/ }).filter({ visible: true })).toBeEnabled();
 });
 
@@ -52,3 +52,19 @@ test('Liga: calendar tab lists the jornadas', async ({ page }) => {
   await page.getByRole('tab', { name: 'Calendario' }).click();
   await expect(page.getByText('Jornada 5')).toBeVisible();
 });
+
+test('Inicio scrolls down to its sections', async ({ page }) => {
+  await page.goto('/?tier=poster');
+  await page.getByRole('link', { name: 'Baja y conoce el club' }).click();
+  await expect(page.locator('#canchas')).toBeInViewport();
+  for (const name of ['Juega hoy', 'Torneos', 'Eventos', 'Restaurante La Bolea', 'Cómo llegar']) await expect(page.getByRole('heading', { name, exact: true })).toBeAttached();
+  await page.getByRole('button', { name: 'Reservar cancha' }).click();
+  await expect(page).toHaveURL(/\/reservar$/);
+});
+
+for (const path of ['/', '/club', '/torneos', '/eventos', '/shop', '/restaurante', '/galeria', '/reservar']) {
+  test(`${path} leads to the restaurant, the tournaments and the events`, async ({ page }) => {
+    await page.goto(`${path}?tier=poster`);
+    for (const to of ['/restaurante', '/torneos', '/eventos']) if (to !== path) await expect(page.locator(`main a[href="${to}"]`).first()).toBeAttached();
+  });
+}

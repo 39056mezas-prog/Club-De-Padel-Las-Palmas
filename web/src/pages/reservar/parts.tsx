@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { COURTS, courtKind } from '../../content/courts';
+import { courtKind } from '../../content/courts';
 import { useStore } from '../../app/store';
 import { COURT_PHOTO, PHOTO_POS } from '../../three/shots';
 import { Icon } from '../../ui/Icon';
+import { CourtPicker } from './CourtPicker';
 import type { Booking } from './useBooking';
 
 /** A place in the layout for the 3D map. The one shared canvas is moved exactly over it and scrolls with the page. */
@@ -24,7 +25,7 @@ export function MapSlot({ b, className = '' }: { b: Booking; className?: string 
   }, [b.poster, setMapSlot]);
   return (
     <div ref={el} className={`pointer-events-none relative ${className}`}>
-      {b.poster && <img src="/photo/aerial-top.webp" alt="" className="size-full rounded-3xl object-cover" />}
+      {b.poster && <img src="/photo/aerial-top.webp" alt="" className="size-full object-cover" />}
     </div>
   );
 }
@@ -34,22 +35,7 @@ export function Legend({ b, className = '' }: { b: Booking; className?: string }
   return (
     <div className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[13px] short:gap-x-4 short:text-[12px] text-[var(--cream-64)] ${className}`}>
       {key.map(([c, k]) => <span key={k} className="flex items-center gap-2"><i aria-hidden className={`size-3.5 rounded-[4px] ${c}`} />{b.t(k)}</span>)}
-      <span className="short:hidden">{b.t('desk.only9')}</span>
     </div>
-  );
-}
-
-/** The court by name: for the keyboard, and for devices without 3D. */
-export function CourtSelect({ b, className = '' }: { b: Booking; className?: string }) {
-  return (
-    <span className={`relative block ${className}`}>
-      <select aria-label={b.t('book.court')} value={b.n ?? ''} onChange={(e) => b.setN(e.target.value ? Number(e.target.value) : null)}
-        className="w-full cursor-pointer appearance-none truncate bg-transparent py-1 pr-6 outline-none [&>option]:bg-panel [&>option]:text-cream">
-        {b.n === null && <option value="">{b.t(b.poster ? 'book.pick' : 'desk.onMap')}</option>}
-        {COURTS.map((c) => <option key={c.n} value={c.n}>{c.name[b.lang]}{c.singles ? ' · 1v1' : ''}{b.free && !b.free.includes(c.n) ? ` · ${b.t('book.busy')}` : ''}</option>)}
-      </select>
-      <svg aria-hidden className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="m1 1 4 4 4-4" /></svg>
-    </span>
   );
 }
 
@@ -59,7 +45,7 @@ export function Days({ b, className }: { b: Booking; className: string }) {
       {b.days.map((d) => (
         <button key={d} aria-pressed={d === b.day} onClick={() => b.setDay(d)} className="day flex flex-col items-center gap-2 rounded-2xl py-0.5 short:gap-0.5">
           <span className="text-[13px] leading-4 text-[var(--cream-64)]">{b.weekday(d)}</span>
-          <span className="grid size-11 place-items-center rounded-full text-[20px] tabular-nums lg:size-14 lg:text-[23px] short:!size-10 short:!text-[17px]">{b.dayNum(d)}</span>
+          <span className="grid size-11 place-items-center rounded-full font-title text-[23px] lining-nums tabular-nums lg:size-14 lg:text-[27px] short:!size-10 short:!text-[19px]">{b.dayNum(d)}</span>
         </button>
       ))}
     </div>
@@ -72,7 +58,7 @@ export function Hours({ b, className, item }: { b: Booking; className: string; i
       {!b.ready && Array.from({ length: 10 }, (_, i) => <span key={i} className={`${item} animate-pulse rounded bg-[var(--cream-16)] opacity-40`} />)}
       {b.ready?.slots.map((s) => {
         const ok = b.open(s);
-        return <button key={s.start} disabled={!ok} aria-pressed={ok && s.start === b.start} onClick={() => b.setStart(s.start)} className={`desk-opt tabular-nums ${item}`}>{s.start}</button>;
+        return <button key={s.start} disabled={!ok} aria-pressed={ok && s.start === b.start} onClick={() => b.setStart(s.start)} className={`desk-opt desk-hour lining-nums tabular-nums ${item}`}>{s.start}</button>;
       })}
     </div>
   );
@@ -107,17 +93,15 @@ function Who({ b, tight }: { b: Booking; tight?: boolean }) {
 
 /** Under the map: the booking so far, and the last step. */
 export function Summary({ b, className = '' }: { b: Booking; className?: string }) {
-  const { t, court } = b;
+  const { t } = b;
   return (
     <form noValidate aria-label={t('desk.yourBooking')} onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className={className}>
-      <div className="flex items-end justify-between gap-6 short:items-center">
-        <div className="min-w-0">
-          <h2 className="text-[13px] text-[var(--cream-64)] short:sr-only">{t('desk.yourBooking')}</h2>
-          <CourtSelect b={b} className="-mb-1 font-title text-[28px] short:mb-0 short:text-[21px]" />
-        </div>
-        <p className="shrink-0 text-right text-[15px] leading-6 short:text-[13px] short:leading-5">{b.shortDay(b.day)}<br /><span className={b.ok ? 'font-semibold tabular-nums' : 'text-[var(--cream-64)]'}>{b.ok && b.slot ? `${b.slot.start} – ${b.end}` : court && courtKind(court, b.lang)}</span></p>
+      <div className="mb-3 flex items-baseline justify-between gap-6 short:mb-1.5">
+        <h2 className="text-[14px] text-[var(--cream-64)]">{t('desk.yourBooking')}</h2>
+        <p className="text-right text-[15px] short:text-[13px]">{b.shortDay(b.day)}{b.ok && b.slot && <> · <span className="font-semibold tabular-nums">{b.slot.start} – {b.end}</span></>}</p>
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-x-3 short:mt-2"><Who b={b} tight /></div>
+      <CourtPicker b={b} />
+      <div className="mt-4 grid grid-cols-2 gap-x-3 short:mt-2"><Who b={b} tight /></div>
       <button type="submit" disabled={!b.ok || b.busy} className="desk-cta mt-5 w-full gap-3 lg:min-h-[56px] short:mt-2.5 short:!min-h-11">{b.busy ? t('court.holding') : b.ok ? t('court.confirm') : t('court.pickTime')}{b.ok && !b.busy && <Icon name="next" size={18} />}</button>
     </form>
   );

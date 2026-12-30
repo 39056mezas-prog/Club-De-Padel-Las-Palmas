@@ -90,6 +90,8 @@ export function Grounds() {
   return (
     <>
       <mesh rotation-x={-Math.PI / 2} position={[X0 + W / 2, -0.04, Z0 + H / 2]}><planeGeometry args={[W, H]} /><meshBasicMaterial map={map} toneMapped={false} /></mesh>
+      {/* plain paving past the drawn part, so a turned map never shows its edge */}
+      <mesh rotation-x={-Math.PI / 2} position={[0, -0.4, 0]}><planeGeometry args={[900, 900]} /><meshBasicMaterial color="#e4ddd2" toneMapped={false} /></mesh>
       <Bushes />
     </>
   );

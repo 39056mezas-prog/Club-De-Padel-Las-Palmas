@@ -9,6 +9,7 @@ import { longDate } from '../lib/format';
 import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
 import { Badge } from '../ui/Badge';
+import { ClubLinks } from '../ui/ClubLinks';
 import { Footer } from '../ui/Footer';
 import { BottomBar } from '../ui/BottomBar';
 
@@ -152,6 +153,7 @@ export default function Liga() {
       </div>
       <p className="mt-4 text-[11px] text-[var(--cream-64)]">{t('league.note')}</p>
     </section>
+    <ClubLinks here="league" />
     <Footer />
     <BottomBar />
     </>

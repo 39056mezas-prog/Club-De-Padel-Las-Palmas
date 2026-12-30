@@ -10,6 +10,7 @@ import { COURT_PHOTO } from '../three/shots';
 import { GlassPanel } from '../ui/GlassPanel';
 import { Badge } from '../ui/Badge';
 import { Arrow } from '../ui/Button';
+import { ClubLinks } from '../ui/ClubLinks';
 import { CLUB } from '../content/club';
 import { contactLink } from '../lib/contact';
 import { courtKind } from '../content/courts';
@@ -115,6 +116,7 @@ export default function Confirmada() {
             <Link to="/eventos" className="flex items-center justify-between px-5 py-4 text-[14px] hover:bg-white/5">{t('done.events')}<Arrow /></Link>
           </GlassPanel>
         </div>
+        <ClubLinks className="mt-8 lg:col-span-2" />
       </div>
     </section>
   );

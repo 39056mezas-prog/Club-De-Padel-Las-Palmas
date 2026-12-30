@@ -11,6 +11,7 @@ import { Badge, LiveDot } from '../ui/Badge';
 import { ButtonLink } from '../ui/Button';
 import { PromoTile, useGapFill } from '../ui/PromoTile';
 import { useColumns } from '../ui/useColumns';
+import { ClubLinks } from '../ui/ClubLinks';
 import { Footer } from '../ui/Footer';
 import { BottomBar } from '../ui/BottomBar';
 
@@ -122,6 +123,7 @@ export default function Shop() {
           </div>
         )}
       </dialog>
+      <ClubLinks here="shop" />
       <Footer />
       <BottomBar />
     </>
