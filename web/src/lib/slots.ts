@@ -1,24 +1,22 @@
 /* Slot generation and "next free court" logic. Pure functions, so the same
    rules run in mock mode, in tests, and as the reference for the
    next_free_slot RPC. Times are the club's local wall-clock time. */
+import { clubInstant, weekday } from './clubTime';
 import type { ClubHoursRow, TakenRange } from './types';
 
 export interface Slot { day: string; start: string; startISO: string; endISO: string }
 export interface CourtLike { id: string; walkOrder: number; singles?: boolean }
 
-const pad = (n: number) => String(n).padStart(2, '0');
-export const dayISO = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const toMin = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 
 export function slotsForDay(day: string, starts: readonly string[], slotMinutes: number, hours: ClubHoursRow[]): Slot[] {
-  const date = new Date(`${day}T00:00:00`);
-  const h = hours.find((r) => r.weekday === date.getDay());
+  const h = hours.find((r) => r.weekday === weekday(day));
   if (!h) return [];
   const open = toMin(h.opens), close = toMin(h.closes);
   return starts
     .filter((s) => toMin(s) >= open && toMin(s) + slotMinutes <= close)
     .map((s) => {
-      const st = new Date(`${day}T${s}:00`);
+      const st = clubInstant(day, s);
       const en = new Date(st.getTime() + slotMinutes * 60000);
       return { day, start: s, startISO: st.toISOString(), endISO: en.toISOString() };
     });

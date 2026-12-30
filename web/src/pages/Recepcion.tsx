@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../lib/api';
 import { SlotTakenError, type ClubHoursRow } from '../lib/types';
-import { dayISO, slotsForDay } from '../lib/slots';
+import { clubDays, clubTime as hhmm } from '../lib/clubTime';
+import { slotsForDay } from '../lib/slots';
 import { dayLabel } from '../lib/format';
 import { CLUB } from '../content/club';
 import { COURTS } from '../content/courts';
@@ -12,7 +13,6 @@ import { GlassPanel } from '../ui/GlassPanel';
 
 const KEY = 'lp-staff-key';
 const EVERY_MS = 30_000;
-const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const wa = (p: string) => { const d = p.replace(/\D/g, ''); return `https://wa.me/${d.length === 10 ? `52${d}` : d}`; };
 
 /** The key arrives once in the private link (#clave=…, which never reaches a server log) or is typed. */
@@ -29,7 +29,7 @@ export default function Recepcion() {
   const lang = i18n.language === 'en' ? 'en' : 'es';
   const [key, setKey] = useState(firstKey);
   const [typed, setTyped] = useState('');
-  const days = useMemo(() => Array.from({ length: CLUB.daysAhead + 1 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return dayISO(d); }), []);
+  const days = useMemo(() => clubDays(CLUB.daysAhead + 1), []);
   const [day, setDay] = useState(days[0]);
   const [list, setList] = useState<{ day: string; rows: api.StaffBooking[] } | null>(null);
   const [hours, setHours] = useState<ClubHoursRow[]>([]);

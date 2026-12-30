@@ -34,6 +34,7 @@ The club's site rebuilt as a real 3D website. The plan lives in the claude.ai pr
 - Courts have no surface categories (no "arcilla"/"cristal" in the UI): they are all the same except the 1v1, court 9. `floor` is only the paint in the 3D.
 - The service_role key and the DB password never go in `web/`. All official writes go through edge functions.
 - Keep the `api.ts` contract stable.
+- Days and hours are always the club's (America/Tijuana), whatever clock the visitor's device has: use `web/src/lib/clubTime.ts`, never `getHours()`, `setHours()` or a zoneless `new Date('…T00:00')`.
 - Every UI string lives in `web/src/i18n/{es,en}.json`. ES comes first, and a test checks that both files have the same keys.
 - Use the design tokens in `web/src/styles.css` and the components in `web/src/ui/`. No page styles its own nav, buttons or cards. On the green pages orange (`ball`, `.btn-cta`) is the action. On the white booking pages green (`brand`, `.desk-cta`) is the action and orange is only the chosen court and the map pin. Small orange labels use `--color-ball-text`.
 - Respect `prefers-reduced-motion`: cut camera moves and use 200 ms fades.

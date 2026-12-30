@@ -1,11 +1,11 @@
+import { clubDay } from './clubTime';
 import { CLUB } from '../content/club';
 
 const locale = (lang: string) => (lang === 'en' ? 'en-US' : 'es-MX');
 
 export function dayLabel(day: string, lang: string, t: (k: string) => string): string {
   const d = new Date(`${day}T00:00:00`);
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
+  const diff = Math.round((Date.parse(day) - Date.parse(clubDay())) / 86400000);
   const wd = d.toLocaleDateString(locale(lang), { weekday: 'short' }).replace('.', '');
   const rest = `${wd} ${d.getDate()}`;
   if (diff === 0) return `${t('court.today')}, ${rest}`;

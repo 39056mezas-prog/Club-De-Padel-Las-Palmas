@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import * as api from '../../lib/api';
-import { dayISO, freeCourtsAt, isTaken, type Slot } from '../../lib/slots';
+import { clubDay, clubDays, clubTime } from '../../lib/clubTime';
+import { freeCourtsAt, isTaken, type Slot } from '../../lib/slots';
 import { SlotTakenError, type TakenRange } from '../../lib/types';
 import { COURTS, courtByN, type Court } from '../../content/courts';
 import { CLUB } from '../../content/club';
@@ -29,7 +30,7 @@ export function useBooking() {
   const [picked, setPicked] = useState(n !== null);
   // set in the same instant as the choice, so a proposal already on its way can never overwrite it
   const chose = useRef(n !== null);
-  const [day, setDay] = useState(() => assigned?.slot.day ?? dayISO(new Date()));
+  const [day, setDay] = useState(() => assigned?.slot.day ?? clubDay());
   const [start, setStartRaw] = useState<string | null>(() => assigned?.slot.start ?? null);
   const [data, setData] = useState<{ day: string; slots: Slot[]; taken: TakenRange[] } | null>(null);
   const [who, setWhoRaw] = useState(contact);
@@ -46,7 +47,7 @@ export function useBooking() {
   const setStart = useCallback((v: string | null) => { setStartRaw(v); setMsg(null); }, []);
   const setWho = (v: Partial<typeof who>) => { setWhoRaw((w) => ({ ...w, ...v })); setErr({}); };
 
-  const days = useMemo(() => Array.from({ length: CLUB.daysAhead }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return dayISO(d); }), []);
+  const days = useMemo(() => clubDays(CLUB.daysAhead), []);
   const load = useCallback(async (d: string) => { const x = await api.daySlots(d); setData({ day: d, ...x }); }, []);
   useEffect(() => { void load(day); }, [day, load]);
   useEffect(() => { setAssigned(null); }, [setAssigned]);
@@ -104,7 +105,7 @@ export function useBooking() {
 
   const loc2 = lang === 'en' ? 'en-US' : 'es-MX';
   const fmt = (d: string, o: Intl.DateTimeFormatOptions) => { const s = new Date(`${d}T00:00:00`).toLocaleDateString(loc2, o).replace('.', ''); return s.charAt(0).toUpperCase() + s.slice(1); };
-  const end = slot ? new Date(slot.endISO).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : null;
+  const end = slot ? clubTime(slot.endISO) : null;
 
   return {
     t, lang, poster, n, setN, day, setDay, start, setStart, days, ready, court, slot, end, ok, open, isFree, free, who, setWho, err, msg, busy,

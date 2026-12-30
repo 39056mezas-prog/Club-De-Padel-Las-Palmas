@@ -10,7 +10,8 @@ import { CLUB } from '../content/club';
 import { COURTS } from '../content/courts';
 import { sampleEvents, type ClubEvent } from '../content/events';
 import { PRODUCTS, type Product } from '../content/products';
-import { dayISO, nextFreeSlot as computeNext, slotsForDay, type NextFree, type Slot } from './slots';
+import { addDays, clubDay, clubInstant, clubTime } from './clubTime';
+import { nextFreeSlot as computeNext, slotsForDay, type NextFree, type Slot } from './slots';
 import { SlotTakenError, type BookingRow, type ClubCourtRow, type ClubHoursRow, type HoldRequest, type Match, type Round, type Standing, type TakenRange, type Team, type Tournament } from './types';
 
 const env = import.meta.env as Record<string, string | undefined>;
@@ -61,8 +62,7 @@ export async function hours(): Promise<ClubHoursRow[]> {
 
 /** Taken ranges for one local day — never who booked them (court_availability privacy rule). */
 export async function availability(day: string): Promise<TakenRange[]> {
-  const from = new Date(`${day}T00:00:00`);
-  const to = new Date(from); to.setDate(from.getDate() + 1);
+  const from = clubInstant(day), to = clubInstant(addDays(day, 1));
   if (!isMock()) {
     type Row = { court_number: number; starts_at: string; ends_at: string; status: string };
     const rows = cfg.mode === 'booking'
@@ -120,8 +120,7 @@ async function staff<T>(key: string, action: string, args: Record<string, unknow
 }
 /** Bookings of one local day, with names. Mock mode shows the sample rows. */
 export async function staffBookings(key: string, day: string): Promise<StaffBooking[]> {
-  const from = new Date(`${day}T00:00:00`);
-  const to = new Date(from); to.setDate(from.getDate() + 1);
+  const from = clubInstant(day), to = clubInstant(addDays(day, 1));
   if (cfg.mode === 'booking') return staff(key, 'list', { from: from.toISOString(), to: to.toISOString() });
   return M.bookings.filter((b) => b.status !== 'cancelled' && new Date(b.during_start) < to && from < new Date(b.during_end))
     .map((b) => ({ code: b.code ?? b.id, court_number: Number(b.club_court_id.replace(/\D/g, '')), starts_at: b.during_start, ends_at: b.during_end, status: b.status, source: b.source, contact_name: b.contact_name, contact_phone: b.contact_phone ?? null, created_at: b.created_at }))
@@ -147,15 +146,13 @@ export async function nextFreeSlot(fromDay = new Date(), days: number = CLUB.day
       ? await bk<Row[]>('next', { from: fromDay.toISOString(), days: String(days) })
       : await rpc<Row[]>('next_free_slot', { p_from: fromDay.toISOString(), p_days: days }))[0];
     if (!row) return null;
-    const st = new Date(row.slot_start);
     const free = row.court_numbers.map((n) => COURTS.find((c) => c.n === n)!).filter(Boolean);
-    const slot = { day: dayISO(st), start: `${String(st.getHours()).padStart(2, '0')}:${String(st.getMinutes()).padStart(2, '0')}`, startISO: row.slot_start, endISO: row.slot_end };
+    const slot = { day: clubDay(row.slot_start), start: clubTime(row.slot_start), startISO: row.slot_start, endISO: row.slot_end };
     return { slot, court: free[0], free };
   }
   const hrs = await hours();
   for (let i = 0; i < days; i++) {
-    const d = new Date(fromDay); d.setDate(fromDay.getDate() + i);
-    const day = dayISO(d);
+    const day = addDays(clubDay(fromDay), i);
     const [taken] = await Promise.all([availability(day)]);
     const slots = slotsForDay(day, CLUB.slotStarts, CLUB.slotMinutes, hrs);
     const hit = computeNext(COURTS, slots, taken, new Date());

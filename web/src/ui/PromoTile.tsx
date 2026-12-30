@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../lib/api';
 import type { ClubEvent } from '../content/events';
 import type { Standing } from '../lib/types';
+import { clubFormat } from '../lib/clubTime';
 import { longDate } from '../lib/format';
 import { Badge, LiveDot } from './Badge';
 import { Arrow } from './Button';
@@ -30,7 +31,6 @@ export function PromoTile({ span, square, fill, exclude }: { span: number; squar
   if (!d) return <div style={style} className={`${base} animate-pulse`} />;
 
   if (kind === 'event' && next) {
-    const when = new Date(next.starts_at);
     return (
       <Link to="/eventos" style={style} className={`${base} group block`}>
         <img src={next.poster} alt="" className="absolute inset-0 size-full object-cover opacity-70 transition-transform duration-[600ms] group-hover:scale-[1.04]" />
@@ -38,7 +38,7 @@ export function PromoTile({ span, square, fill, exclude }: { span: number; squar
         <div className="absolute inset-x-0 bottom-0 p-5">
           <Badge t="status">{t('promo.nextEvent')}</Badge>
           <p className={`mt-3 font-serif leading-[1.02] ${square ? 'text-[24px]' : 'text-[34px]'}`}>{next.title}</p>
-          <p className="t-data mt-1 text-[15px] text-[var(--cream-64)]">{when.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })} · {when.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</p>
+          <p className="t-data mt-1 text-[15px] text-[var(--cream-64)]">{clubFormat(next.starts_at, lang, { weekday: 'short', day: 'numeric', month: 'short' })} · {clubFormat(next.starts_at, lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</p>
           {!square && <span className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-ball px-4 text-[14px] font-medium text-ink">{t('promo.seeEvent')}<Arrow /></span>}
         </div>
       </Link>

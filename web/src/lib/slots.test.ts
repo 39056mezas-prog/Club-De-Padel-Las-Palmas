@@ -1,3 +1,4 @@
+import { clubInstant } from './clubTime';
 import { describe, expect, it } from 'vitest';
 import { freeCourtsAt, isTaken, nextFreeSlot, slotsForDay } from './slots';
 import type { ClubHoursRow, TakenRange } from './types';
@@ -27,14 +28,14 @@ describe('slots', () => {
     const slots = slotsForDay('2026-12-02', ['10:00'], 90, hours);
     const free = freeCourtsAt(courts, slots[0], []);
     expect(free.map((c) => c.id)).toEqual(['b', 'a', 's']);
-    const next = nextFreeSlot(courts, slots, [], new Date('2026-12-01T00:00:00'));
+    const next = nextFreeSlot(courts, slots, [], clubInstant('2026-12-01', '00:00'));
     expect(next?.court.id).toBe('b');
   });
 
   it('skips past and fully booked slots', () => {
     const slots = slotsForDay('2026-12-02', ['08:30', '10:00'], 90, hours);
     const taken: TakenRange[] = courts.map((c) => ({ club_court_id: c.id, during: [slots[0].startISO, slots[0].endISO], status: 'held' }));
-    expect(nextFreeSlot(courts, slots, taken, new Date('2026-12-01T00:00:00'))?.slot.start).toBe('10:00');
-    expect(nextFreeSlot(courts, slots, [], new Date('2026-12-02T09:50:00'))).toBeNull();
+    expect(nextFreeSlot(courts, slots, taken, clubInstant('2026-12-01', '00:00'))?.slot.start).toBe('10:00');
+    expect(nextFreeSlot(courts, slots, [], clubInstant('2026-12-02', '09:50'))).toBeNull();
   });
 });

@@ -46,3 +46,16 @@ test('nav Reservar is one tap away from the league', async ({ page }) => {
   await page.getByRole('link', { name: 'Reservar', exact: true }).first().click();
   await expect(page).toHaveURL(/\/reservar$/);
 });
+
+for (const timezoneId of ['America/Mexico_City', 'Europe/Madrid']) {
+  test.describe(`a phone set to ${timezoneId}`, () => {
+    test.use({ timezoneId });
+    test('sees and books Ensenada hours', async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-30T02:00:00Z')); // Tuesday 29, 18:00 in Ensenada
+      await page.goto('/reservar?tier=poster');
+      const hours = page.getByRole('button', { name: /^\d\d:\d\d/ }).filter({ visible: true });
+      await expect(hours).toHaveText([/19:00/, /20:30/]);
+      await expect(page.getByRole('button', { name: /29/ }).first()).toHaveAttribute('aria-pressed', 'true');
+    });
+  });
+}

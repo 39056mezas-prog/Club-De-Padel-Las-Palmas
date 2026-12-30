@@ -3,6 +3,7 @@ export const CLUB = {
   name: 'Las Palmas Club de Pádel',
   address: 'Gral. Agustín Sanginés 206, Carlos Pacheco, Ensenada, B.C.',
   mapsUrl: 'https://maps.google.com/?q=Club+de+Padel+Las+Palmas+Ensenada',
+  mapEmbedUrl: 'https://www.google.com/maps?q=Club+de+Padel+Las+Palmas+Ensenada&ll=31.8492439,-116.6119897&z=16&output=embed',
   wazeUrl: 'https://waze.com/ul?q=Club%20de%20Padel%20Las%20Palmas%20Ensenada',
   instagram: 'https://www.instagram.com/padelpalmas',
   instagramBolea: 'https://www.instagram.com/labolearestaurante',

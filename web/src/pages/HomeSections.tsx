@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../lib/api';
 import type { ClubEvent } from '../content/events';
 import type { Standing } from '../lib/types';
+import { clubFormat } from '../lib/clubTime';
 import { CLUB } from '../content/club';
 import { dayLabel, longDate } from '../lib/format';
 import { useStore } from '../app/store';
@@ -86,7 +87,7 @@ function Events({ lang }: { lang: 'es' | 'en' }) {
             <ul className="mt-7">
               {list.map((e) => (
                 <li key={e.id} className="flex min-h-[60px] items-center gap-5 border-b border-[var(--cream-16)] py-2 text-[16px]">
-                  <span className="w-[92px] shrink-0 text-[14px] text-[var(--cream-64)]">{new Date(e.starts_at).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                  <span className="w-[92px] shrink-0 text-[14px] text-[var(--cream-64)]">{clubFormat(e.starts_at, loc, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                   <span>{e.title}</span>
                 </li>
               ))}
