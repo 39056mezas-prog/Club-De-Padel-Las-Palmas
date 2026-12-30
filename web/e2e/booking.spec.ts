@@ -40,6 +40,19 @@ test('walk to the court ends on the Llegaste card and goes back to the map', asy
   await expect(page.getByRole('button', { name: 'Ver el recorrido' }).filter({ visible: true })).toBeVisible();
 });
 
+test('the photo of the chosen court fills the screen and changes with it', async ({ page }) => {
+  await page.goto('/reservar?tier=poster');
+  const photo = page.locator('[data-court-photo]');
+  for (const [n, src] of [[7, 'court7-day'], [3, 'court3-day'], [5, 'club-air'], [9, 'court9-air']] as const) {
+    await pickCourt(page, n);
+    await expect(photo).toHaveAttribute('data-court-photo', String(n));
+    await expect(photo.locator(`img[src*="${src}"]`).last()).toBeVisible();
+  }
+  const [box, view] = [await photo.boundingBox(), page.viewportSize()!];
+  expect(box!.width).toBeGreaterThan(view.width - 20);
+  expect(box!.height).toBe(view.height);
+});
+
 test('nav Reservar is one tap away from the league', async ({ page }) => {
   await page.goto('/torneos?tier=poster');
   await expect(page.getByRole('table')).toBeVisible();

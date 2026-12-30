@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { courtKind } from '../../content/courts';
 import { useStore } from '../../app/store';
-import { COURT_PHOTO, PHOTO_POS } from '../../three/shots';
+import { courtPhoto, photoPos } from '../../content/courtPhotos';
 import { Icon } from '../../ui/Icon';
 import { CourtPicker } from './CourtPicker';
 import type { Booking } from './useBooking';
@@ -14,8 +14,7 @@ export function MapSlot({ b, className = '' }: { b: Booking; className?: string 
     if (b.poster) return;
     const put = () => {
       const box = (e: Element) => { const r = e.getBoundingClientRect(); return { left: Math.round(r.left + scrollX), top: Math.round(r.top + scrollY), width: Math.round(r.width), height: Math.round(r.height) }; };
-      const sheet = el.current!.closest('[data-sheet]');
-      setMapSlot({ ...box(el.current!), sheet: sheet && box(sheet) });
+      setMapSlot(box(el.current!));
     };
     put();
     const ro = new ResizeObserver(put);
@@ -33,8 +32,8 @@ export function MapSlot({ b, className = '' }: { b: Booking; className?: string 
 export function Legend({ b, className = '' }: { b: Booking; className?: string }) {
   const key = [['bg-[#17573f]', 'desk.free'], ['bg-[#b4b3aa]', 'desk.taken'], ['bg-[#e2700f]', 'desk.yours']] as const;
   return (
-    <div className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[13px] short:gap-x-4 short:text-[12px] text-[var(--cream-64)] ${className}`}>
-      {key.map(([c, k]) => <span key={k} className="flex items-center gap-2"><i aria-hidden className={`size-3.5 rounded-[4px] ${c}`} />{b.t(k)}</span>)}
+    <div className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[13px] lg:gap-x-3 lg:gap-y-1 short:text-[12px] text-[var(--cream-64)] ${className}`}>
+      {key.map(([c, k]) => <span key={k} className="flex items-center gap-2 lg:gap-1.5"><i aria-hidden className={`size-3.5 rounded-[4px] ${c}`} />{b.t(k)}</span>)}
     </div>
   );
 }
@@ -43,9 +42,9 @@ export function Days({ b, className }: { b: Booking; className: string }) {
   return (
     <div role="group" aria-label={b.t('court.pickDay')} className={className}>
       {b.days.map((d) => (
-        <button key={d} aria-pressed={d === b.day} onClick={() => b.setDay(d)} className="day flex flex-col items-center gap-2 rounded-2xl py-0.5 short:gap-0.5">
-          <span className="text-[13px] leading-4 text-[var(--cream-64)]">{b.weekday(d)}</span>
-          <span className="grid size-11 place-items-center rounded-full font-title text-[23px] lining-nums tabular-nums lg:size-14 lg:text-[27px] short:!size-10 short:!text-[19px]">{b.dayNum(d)}</span>
+        <button key={d} aria-pressed={d === b.day} onClick={() => b.setDay(d)} className="glass-dot flex aspect-square flex-col items-center justify-center">
+          <span className="text-[11px] leading-[13px] lg:text-[12px]">{b.weekday(d)}</span>
+          <span className="font-title text-[20px] leading-[21px] lining-nums tabular-nums lg:text-[25px] lg:leading-[26px] short:!text-[20px] short:!leading-[20px]">{b.dayNum(d)}</span>
         </button>
       ))}
     </div>
@@ -55,10 +54,10 @@ export function Days({ b, className }: { b: Booking; className: string }) {
 export function Hours({ b, className, item }: { b: Booking; className: string; item: string }) {
   return (
     <div role="group" aria-label={b.t('court.pickTime')} className={className}>
-      {!b.ready && Array.from({ length: 10 }, (_, i) => <span key={i} className={`${item} animate-pulse rounded bg-[var(--cream-16)] opacity-40`} />)}
+      {!b.ready && Array.from({ length: 10 }, (_, i) => <span key={i} className={`${item} glass-dot animate-pulse`} />)}
       {b.ready?.slots.map((s) => {
         const ok = b.open(s);
-        return <button key={s.start} disabled={!ok} aria-pressed={ok && s.start === b.start} onClick={() => b.setStart(s.start)} className={`desk-opt desk-hour lining-nums tabular-nums ${item}`}>{s.start}</button>;
+        return <button key={s.start} disabled={!ok} aria-pressed={ok && s.start === b.start} onClick={() => b.setStart(s.start)} className={`glass-dot font-title lining-nums tabular-nums ${item}`}>{s.start}</button>;
       })}
     </div>
   );
@@ -73,20 +72,22 @@ export function Continue({ b, className = '' }: { b: Booking; className?: string
   );
 }
 
-export const Notice = ({ b }: { b: Booking }) => (b.msg ? <p role="alert" className="mt-4 border-l-2 border-ball pl-3 text-[14px]">{b.msg}</p> : null);
+export const Notice = ({ b }: { b: Booking }) => (b.msg ? <p role="alert" className="glass-pill mt-3 w-fit px-5 py-2.5 text-[14px]">{b.msg}</p> : null);
 
-/** The two things the club needs to know. */
-function Who({ b, tight }: { b: Booking; tight?: boolean }) {
+/** The two things the club needs to know. `float`: each field is its own piece of glass over the photo. */
+function Who({ b, float }: { b: Booking; float?: boolean }) {
   const { t } = b;
+  const box = float ? 'glass-pill flex h-[54px] flex-col justify-center px-6 short:h-11' : 'block text-[13px] text-[var(--cream-64)]';
+  const label = float ? 'text-[12px] leading-4 short:sr-only' : '', field = float ? 'pill-field' : 'desk-field text-cream';
   return (
     <>
-      <label className={`block text-[13px] text-[var(--cream-64)] ${tight ? '' : 'mt-7 short:mt-3'}`}><span className={tight ? 'short:sr-only' : ''}>{t('book.name')}</span>
-        <input id="bk-name" autoComplete="name" placeholder={tight ? t('book.name') : undefined} value={b.who.name} aria-invalid={b.err.name || undefined} onChange={(e) => b.setWho({ name: e.target.value })} className="desk-field text-cream" />
+      <label className={`${box} ${float ? '' : 'mt-7 short:mt-3'}`}><span className={label}>{t('book.name')}</span>
+        <input id="bk-name" autoComplete="name" placeholder={float ? t('book.name') : undefined} value={b.who.name} aria-invalid={b.err.name || undefined} onChange={(e) => b.setWho({ name: e.target.value })} className={field} />
       </label>
-      <label className={`block text-[13px] text-[var(--cream-64)] ${tight ? '' : 'mt-5 short:mt-2'}`}><span className={tight ? 'short:sr-only' : ''}>{t('court.yourPhone')}</span>
-        <input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={tight ? t('info.whatsapp') : undefined} value={b.who.phone} aria-invalid={b.err.phone || undefined} onChange={(e) => b.setWho({ phone: e.target.value })} className="desk-field text-cream" />
+      <label className={`${box} ${float ? '' : 'mt-5 short:mt-2'}`}><span className={label}>{t('court.yourPhone')}</span>
+        <input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={float ? t('info.whatsapp') : undefined} value={b.who.phone} aria-invalid={b.err.phone || undefined} onChange={(e) => b.setWho({ phone: e.target.value })} className={field} />
       </label>
-      {(b.err.name || b.err.phone) && <p role="alert" className="col-span-2 mt-3 text-[14px] text-[#a8330f] short:mt-1 short:text-[12px]">{b.err.name ? t('court.errName') : t('court.errPhone')}</p>}
+      {(b.err.name || b.err.phone) && <p role="alert" className={`text-[14px] text-[#8f2a0b] ${float ? 'glass-pill px-6 py-2 font-medium' : 'mt-3'}`}>{b.err.name ? t('court.errName') : t('court.errPhone')}</p>}
     </>
   );
 }
@@ -95,14 +96,10 @@ function Who({ b, tight }: { b: Booking; tight?: boolean }) {
 export function Summary({ b, className = '' }: { b: Booking; className?: string }) {
   const { t } = b;
   return (
-    <form noValidate aria-label={t('desk.yourBooking')} onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className={className}>
-      <div className="mb-3 flex items-baseline justify-between gap-6 short:mb-1.5">
-        <h2 className="text-[14px] text-[var(--cream-64)]">{t('desk.yourBooking')}</h2>
-        <p className="text-right text-[15px] short:text-[13px]">{b.shortDay(b.day)}{b.ok && b.slot && <> · <span className="font-semibold tabular-nums">{b.slot.start} – {b.end}</span></>}</p>
-      </div>
+    <form noValidate aria-label={t('desk.yourBooking')} onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className={`grid grid-cols-[minmax(0,1fr)] gap-2.5 short:gap-1.5 ${className}`}>
       <CourtPicker b={b} />
-      <div className="mt-4 grid grid-cols-2 gap-x-3 short:mt-2"><Who b={b} tight /></div>
-      <button type="submit" disabled={!b.ok || b.busy} className="desk-cta mt-5 w-full gap-3 lg:min-h-[56px] short:mt-2.5 short:!min-h-11">{b.busy ? t('court.holding') : b.ok ? t('court.confirm') : t('court.pickTime')}{b.ok && !b.busy && <Icon name="next" size={18} />}</button>
+      <Who b={b} float />
+      <button type="submit" disabled={!b.ok || b.busy} className="desk-cta desk-cta-float w-full gap-3 lg:min-h-[54px] short:!min-h-11">{b.busy ? t('court.holding') : b.ok ? t('court.confirm') : t('court.pickTime')}{b.ok && !b.busy && <Icon name="next" size={18} />}</button>
     </form>
   );
 }
@@ -122,7 +119,7 @@ export function Details({ b }: { b: Booking }) {
       {show && court && (
         <form noValidate onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className="flex min-h-full flex-col px-6 py-5 sm:px-8 sm:py-7 short:!py-3">
           <button type="button" onClick={() => b.setDetails(false)} className="-ml-1 self-start px-1 py-2 text-[14px] text-[var(--cream-64)] hover:text-cream">← {t('desk.back')}</button>
-          <img src={COURT_PHOTO[court.n]} alt="" style={{ objectPosition: PHOTO_POS[COURT_PHOTO[court.n]]?.replace('50%', '78%') }} className="mt-4 h-[148px] w-full rounded-[20px] object-cover [@media(max-height:640px)]:hidden" />
+          <img src={courtPhoto(court.n).src} alt="" style={{ objectPosition: photoPos(court.n) }} className="mt-4 h-[148px] w-full rounded-[20px] object-cover [@media(max-height:640px)]:hidden" />
           <h2 className="desk-title mt-6 text-[34px] short:mt-0 short:text-[26px]">{court.name[b.lang]}</h2>
           <dl className="mt-4 short:mt-1">
             {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-6 border-b border-[var(--cream-16)] py-3 short:py-1"><dt className="text-[var(--cream-64)]">{k}</dt><dd className="text-right">{v}</dd></div>)}

@@ -48,14 +48,16 @@ export function CourtPicker({ b, bar }: { b: Booking; /** inside the phone's bot
     <div ref={box} className={`court-picker ${bar ? '' : 'relative'}`}>
       <button type="button" role="combobox" aria-label={t('book.court')} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-list`}
         aria-activedescendant={open ? `${id}-${at}` : undefined} data-court={n ?? ''} onClick={() => (open ? setOpen(false) : show())} onKeyDown={onKey}
-        className={bar ? 'flex h-11 w-full items-center gap-2 text-left' : 'court-box flex h-[58px] w-full items-center gap-3 px-4 text-left short:h-10'}>
-        <span className={`truncate font-title ${bar ? 'text-[21px]' : 'text-[24px] short:text-[19px]'}`}>{court ? court.name[lang] : t(b.poster ? 'book.pick' : 'desk.onMap')}</span>
-        {!bar && court && <span className="text-[14px] text-[var(--cream-64)]">{courtKind(court, lang)}</span>}
-        <span className={`flex items-center gap-1.5 text-[14px] font-medium text-brand ${bar ? '' : 'ml-auto'}`}><span className={bar ? 'sr-only' : ''}>{t('court.change')}</span><Icon name="next" size={16} className={`transition-transform duration-200 ${open ? '-rotate-90' : 'rotate-90'}`} /></span>
+        className={bar ? 'flex h-11 w-full items-center gap-2 text-left' : 'glass-pill flex h-[58px] w-full items-center gap-2 pl-6 pr-5 text-left short:h-11'}>
+        <span className="min-w-0">
+          <span className={`block truncate font-title ${bar ? 'text-[21px]' : 'text-[21px] leading-6 short:text-[18px] short:leading-5'}`}>{court ? court.name[lang] : t(b.poster ? 'book.pick' : 'desk.onMap')}</span>
+          {!bar && <span className="block truncate text-[13px] leading-4 tabular-nums">{b.shortDay(b.day)}{b.ok && b.slot && ` · ${b.slot.start} – ${b.end}`}</span>}
+        </span>
+        <span className={`flex items-center gap-1.5 text-[14px] font-medium text-brand ${bar ? '' : 'ml-auto'}`}><span className={bar ? 'sr-only' : 'max-[1439px]:sr-only'}>{t('court.change')}</span><Icon name="next" size={16} className={`transition-transform duration-200 ${open ? '-rotate-90' : 'rotate-90'}`} /></span>
       </button>
       {open && (
         <ul ref={list} id={`${id}-list`} role="listbox" aria-label={t('book.pick')} style={{ maxHeight: place.max }}
-          className={`court-list absolute z-40 overflow-y-auto overscroll-contain p-1.5 ${bar ? 'inset-x-0' : '-inset-x-px'} ${place.up ? 'bottom-[calc(100%+8px)]' : 'top-[calc(100%+8px)]'}`}>
+          className={`court-list absolute z-40 overflow-y-auto overscroll-contain p-1.5 ${bar ? 'inset-x-0' : 'right-0 w-[max(100%,340px)]'} ${place.up ? 'bottom-[calc(100%+8px)]' : 'top-[calc(100%+8px)]'}`}>
           {COURTS.map((c, i) => {
             const on = c.n === n, busy = !!b.free && !b.free.includes(c.n);
             return (

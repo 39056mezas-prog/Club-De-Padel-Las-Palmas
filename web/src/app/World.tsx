@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useStore } from './store';
 import { useBackdropStore, useTransition } from './backdrop';
-import { PHOTO_POS } from '../three/shots';
 import { Depth } from '../ui/Depth';
 
 const ClubScene = lazy(() => import('../three/ClubScene'));
@@ -10,13 +9,13 @@ const saveData = () => (navigator as Navigator & { connection?: { saveData?: boo
 
 /** Photo / video layer cross-fades between sources; the canvas lives underneath and never unmounts. */
 function PhotoLayer() {
-  const { src, video, blur, dim, pan } = useBackdropStore();
+  const { src, video, blur, dim, pan, pos } = useBackdropStore();
   const tier = useStore((s) => s.tier);
-  const [layers, setLayers] = useState<{ src: string; video: string | null; key: number }[]>([]);
+  const [layers, setLayers] = useState<{ src: string; video: string | null; pos?: string; key: number }[]>([]);
   useEffect(() => {
     if (!src) return;
-    setLayers((l) => (l.at(-1)?.src === src ? l : [...l.slice(-1), { src, video, key: Date.now() }]));
-  }, [src, video]);
+    setLayers((l) => (l.at(-1)?.src === src && l.at(-1)?.pos === pos ? l : [...l.slice(-1), { src, video, pos, key: Date.now() }]));
+  }, [src, video, pos]);
   const allowVideo = tier !== 'poster' && !saveData() && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   return (
     <div aria-hidden className={`fixed inset-0 z-[1] overflow-hidden transition-opacity duration-[600ms] ease-[var(--ease-out)] ${src ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
@@ -27,7 +26,7 @@ function PhotoLayer() {
             <video src={l.video} poster={l.src} autoPlay muted loop playsInline preload="auto"
               className={`size-full object-cover transition-[filter,transform] duration-[600ms] ${blur ? 'scale-110 blur-xl' : ''}`} />
           ) : (
-            <img src={l.src} alt="" style={{ objectPosition: PHOTO_POS[l.src] }} fetchPriority={i === layers.length - 1 ? 'high' : 'low'}
+            <img src={l.src} alt="" style={{ objectPosition: l.pos }} fetchPriority={i === layers.length - 1 ? 'high' : 'low'}
               className={`size-full object-cover transition-[filter,transform] duration-[600ms] ${blur ? 'scale-110 blur-xl' : ''} ${pan ? 'anim-pan' : ''}`} />
           )}
         </div>
@@ -111,7 +110,6 @@ export function World() {
         )}
       </div>
       <PhotoLayer />
-      {slot?.sheet && <div aria-hidden className="desk-sheet absolute z-[1]" style={{ ...slot.sheet }} />}
       <TransitionPlayer />
     </>
   );

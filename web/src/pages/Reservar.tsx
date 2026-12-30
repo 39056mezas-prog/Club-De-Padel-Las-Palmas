@@ -3,7 +3,7 @@ import { useMeta } from '../lib/seo';
 import { courtKind } from '../content/courts';
 import { useStore } from '../app/store';
 import { useBackdrop } from '../app/backdrop';
-import { COURT_PHOTO } from '../three/shots';
+import { courtPhoto, photoPos } from '../content/courtPhotos';
 import { useBooking, type Booking } from './reservar/useBooking';
 import { Details } from './reservar/parts';
 import { Desk } from './reservar/Desk';
@@ -15,7 +15,7 @@ export default function Reservar() {
   const setStop = useStore((s) => s.setStop);
   const arrived = b.arrived && !!b.court;
   useEffect(() => { setStop('map'); }, [setStop]);
-  useBackdrop(b.court ? COURT_PHOTO[b.court.n] : '/photo/court3-dusk.webp', { dim: arrived ? 0.35 : 0 });
+  useBackdrop(courtPhoto(b.court?.n).src, { dim: arrived ? 0.35 : 0, pos: photoPos(b.court?.n) });
   if (arrived) return <Arrived b={b} />;
   return <section className="relative min-h-dvh"><Desk b={b} /><Details b={b} /></section>;
 }

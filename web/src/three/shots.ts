@@ -29,12 +29,3 @@ export const STOPS: Record<StopId, Shot> = {
 };
 
 export const stopFor = (s: StopId): Shot | undefined => STOPS[s];
-
-/** A real photo for each court: the "Llegaste" card and devices without WebGL. */
-/** The part of each photo to keep in a tall crop: palms, sky and court, never an advert. */
-export const PHOTO_POS: Record<string, string> = { '/photo/clay-dusk.webp': '100% 50%', '/photo/court3-dusk.webp': '100% 50%', '/photo/court-dusk.webp': '0% 50%', '/poster/ch4b-court2.webp': '12% 50%' };
-export const COURT_PHOTO: Record<number, string> = {
-  1: '/photo/court-dusk.webp', 2: '/poster/ch4b-court2.webp', 3: '/photo/court3-dusk.webp',
-  4: '/photo/clay-dusk.webp', 5: '/photo/clay-dusk.webp', 6: '/photo/clay-dusk.webp',
-  7: '/photo/court-dusk.webp', 8: '/photo/court-night.webp', 9: '/photo/court-serve.webp',
-};
