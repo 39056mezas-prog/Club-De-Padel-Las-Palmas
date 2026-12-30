@@ -4,42 +4,55 @@ import { useMeta } from '../lib/seo';
 import { MENU, menuSections } from '../content/menu';
 import { FOOD } from '../content/photos';
 import { CLUB } from '../content/club';
+import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
+import { BottomBar } from '../ui/BottomBar';
 import { Lightbox } from '../ui/Lightbox';
-import { Caption, Page } from '../ui/Page';
+import { StatusLine } from '../ui/StatusLine';
 
-/** La Bolea: its food first, then the menu. */
+/** 03 · La Bolea: the menu on one side, its food on the other. */
 export default function Bolea() {
   useMeta('bolea');
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'es';
   const setStop = useStore((s) => s.setStop);
   const [at, setAt] = useState<number | null>(null);
+  useBackdrop('solid');
   useEffect(() => setStop('bolea'), [setStop]);
-  const menu = menuSections();
   return (
-    <Page photo="/photo/tacos.webp" title={t('bolea.title')} sub={t('bolea.sub')} caption={<Caption name={t('bolea.kicker')} href={CLUB.instagramBolea} link="@labolearestaurante" />}>
-      <ul className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-4 lg:mt-14 lg:gap-4">
+    <section className="relative mx-auto grid min-h-dvh max-w-[1500px] items-center gap-8 px-4 pb-28 pt-[88px] md:px-[78px] md:pb-20 lg:grid-cols-[404px_1fr] lg:gap-[47px]">
+      <div className="glass-card anim-rise px-[26px] pb-6 pt-8 md:pt-[46px] lg:self-start lg:mt-4">
+        <p className="text-[15px]">{t('bolea.kicker')}</p>
+        <h1 className="t-light mt-3">{t('bolea.title')}</h1>
+        <p className="mt-3 text-[15px] font-light leading-[22px] text-[var(--cream-64)]">{t('bolea.sub')}</p>
+        {menuSections().map((s) => (
+          <div key={s.title.es} className="mt-6">
+            <h2 className="t-tag !text-[var(--color-ball-text)]">{s.title[lang]}</h2>
+            <ul className="mt-2">
+              {s.items.map((it) => (
+                <li key={it.name.es} className="flex items-baseline gap-2 py-[4px] text-[13px] leading-5">
+                  <span>{it.name[lang]}</span><i aria-hidden className="flex-1 border-b border-dotted border-[var(--cream-40)]" /><span className="text-[var(--cream-64)]">{it.price}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {!menuSections().length && <p className="mt-6 text-[15px] leading-[22px]">{t('bolea.ask')}</p>}
+        {MENU.isSample && menuSections().length > 0 && <p className="mt-5 text-[10px] italic text-[var(--cream-64)]">{t('bolea.sample')}</p>}
+        <a href={CLUB.instagramBolea} target="_blank" rel="noreferrer" className="mt-4 inline-block font-mono text-[11px] tracking-[.08em] text-[var(--cream-64)] hover:text-cream">@labolearestaurante</a>
+      </div>
+      <ul className="grid grid-cols-2 gap-[10px] md:grid-cols-4">
         {FOOD.map((p, i) => (
-          <li key={p.id} className={i === 0 ? 'col-span-2' : ''}>
+          <li key={p.id} className={`anim-rise ${i === 0 ? 'col-span-2' : ''}`} style={{ animationDelay: `${i * 50}ms` }}>
             <button onClick={() => setAt(i)} aria-label={p[lang]} className={`photo-tile group w-full ${i === 0 ? 'aspect-[2.04/1]' : 'aspect-square'}`}>
               <img src={`/photo/${p.id}${i === 0 ? '' : '-sq'}.webp`} alt="" loading="lazy" className="size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
             </button>
           </li>
         ))}
       </ul>
-      {menu.length ? (
-        <div className="mt-16 grid gap-x-14 gap-y-10 md:grid-cols-3">
-          {menu.map((s) => (
-            <section key={s.title.es}>
-              <h2 className="t-h2">{s.title[lang]}</h2>
-              <ul className="mt-4">{s.items.map((it) => <li key={it.name.es} className="flex justify-between gap-4 border-t border-[var(--cream-16)] py-3"><span>{it.name[lang]}</span><span className="text-[var(--cream-64)]">{it.price}</span></li>)}</ul>
-            </section>
-          ))}
-          {MENU.isSample && <p className="text-[13px] text-[var(--cream-64)] md:col-span-3">{t('bolea.sample')}</p>}
-        </div>
-      ) : <p className="mt-12 max-w-[56ch] border-t border-[var(--cream-16)] pt-7 text-[17px] leading-[1.55]">{t('bolea.ask')}</p>}
       <Lightbox set={FOOD} at={at} onAt={setAt} />
-    </Page>
+      <StatusLine here="La Bolea" />
+      <BottomBar />
+    </section>
   );
 }

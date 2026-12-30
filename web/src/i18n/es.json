@@ -19,12 +19,13 @@
   "kicker": "Las Palmas · Club de Pádel · Ensenada, B.C.",
   "cielo": {
     "cta": "Explorar club",
-    "sub": "Nueve canchas entre palmeras en Ensenada. Juega, compite en la liga y quédate en La Bolea.",
+    "step": "01 · Cielo",
     "title1": "Somos",
     "title2": "#MasQuePadel"
   },
   "entrada": {
     "kicker": "Las Palmas · Club de Pádel",
+    "step": "01 · Cielo",
     "title1": "Bienvenido a",
     "title2": "Las Palmas.",
     "sub": "Elige por dónde empezar. Te llevamos ahí.",
@@ -46,10 +47,9 @@
         "desc": "Playeras, gorras y accesorios"
       },
       "restaurant": {
-        "title": "La Bolea",
+        "title": "Restaurante ·\nLa Bolea",
         "desc": "Cocina y barra junto a la cancha"
-      },
-      "gallery": { "title": "Galería", "desc": "El club en fotos" }
+      }
     },
     "bookCourt": "Reservar cancha"
   },

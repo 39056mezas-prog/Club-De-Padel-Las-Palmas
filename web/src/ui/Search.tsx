@@ -55,7 +55,7 @@ export function Search({ open, onClose }: { open: boolean; onClose: () => void }
 
   return (
     <dialog ref={dlg} onClose={onClose} onClick={(e) => { if (e.target === dlg.current) onClose(); }} aria-label={t('search.title')}
-      className="pointer-events-auto mx-auto mt-[12vh] w-[min(92vw,640px)] rounded-[30px] bg-ink p-0 text-cream shadow-[0_24px_60px_-20px_rgb(8_20_14/.45)] backdrop:bg-black/35 backdrop:backdrop-blur-sm">
+      className="pointer-events-auto mx-auto mt-[12vh] w-[min(92vw,640px)] rounded-[24px] border border-[var(--cream-16)] bg-panel p-0 text-cream backdrop:bg-black/60 light:bg-ink light:backdrop:bg-black/35 backdrop:backdrop-blur-sm">
       <div className="flex items-center gap-3 border-b border-[var(--cream-16)] px-5">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden><circle cx="7" cy="7" r="5.2" stroke="currentColor" strokeWidth="1.5" /><path d="m11 11 3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
         <input ref={input} data-bare value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} placeholder={t('search.placeholder')} aria-label={t('search.title')}
@@ -65,21 +65,21 @@ export function Search({ open, onClose }: { open: boolean; onClose: () => void }
             if (e.key === 'Enter' && hits[sel]) go(hits[sel]);
           }}
           className="h-14 flex-1 bg-transparent text-[16px] outline-none focus-visible:outline-none placeholder:text-[var(--cream-64)]" />
-        <kbd className="t-label rounded-[6px] border border-[var(--cream-16)] px-1.5 !text-[12px]">Esc</kbd>
+        <kbd className="t-label rounded-[6px] border border-[var(--cream-16)] px-1.5 text-[10px]">Esc</kbd>
       </div>
       <ul className="max-h-[50vh] overflow-y-auto p-2" role="listbox">
         {!hits.length && <li className="p-4 text-[var(--cream-64)]">{t('search.empty', { q })}</li>}
         {hits.map((h, i) => (
           <li key={`${h.group}-${h.label}-${i}`} role="option" aria-selected={i === sel}>
             <button onMouseEnter={() => setSel(i)} onClick={() => go(h)}
-              className={`flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left ${i === sel ? 'bg-white' : ''}`}>
-              <span className="t-label w-20 shrink-0 !text-[13px]">{t(`search.groups.${h.group}`)}</span>
+              className={`flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left ${i === sel ? 'bg-white/8 light:bg-white' : ''}`}>
+              <span className="t-label w-20 shrink-0 text-[10px]">{t(`search.groups.${h.group}`)}</span>
               <span className="min-w-0 flex-1"><span className="block truncate">{h.label}</span>{h.sub && <span className="block truncate text-[13px] text-[var(--cream-64)]">{h.sub}</span>}</span>
             </button>
           </li>
         ))}
       </ul>
-      <p className="t-label border-t border-[var(--cream-16)] px-5 py-3 !text-[13px]">{t('search.hint')}</p>
+      <p className="t-label border-t border-[var(--cream-16)] px-5 py-2 text-[10px]">{t('search.hint')}</p>
     </dialog>
   );
 }

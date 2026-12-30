@@ -3,11 +3,13 @@ import { Outlet, useLocation } from 'react-router';
 import { Nav } from '../ui/Nav';
 import { World } from './World';
 import { useStore } from './store';
+import { useTone } from './tone';
 import { detectTier } from '../three/quality';
 
 export function Shell() {
   const setTier = useStore((s) => s.setTier);
   const loc = useLocation();
+  useTone(loc.pathname.startsWith('/reservar'));
   useEffect(() => setTier(detectTier()), [setTier]);
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   return (

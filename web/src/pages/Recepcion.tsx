@@ -6,6 +6,7 @@ import { dayISO, slotsForDay } from '../lib/slots';
 import { dayLabel } from '../lib/format';
 import { CLUB } from '../content/club';
 import { COURTS } from '../content/courts';
+import { useTone } from '../app/tone';
 import { Badge } from '../ui/Badge';
 import { GlassPanel } from '../ui/GlassPanel';
 
@@ -23,6 +24,7 @@ function firstKey(): string {
 
 /** /recepcion: the club's own list of bookings. Staff only, not linked from the site. */
 export default function Recepcion() {
+  useTone(true);
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'es';
   const [key, setKey] = useState(firstKey);

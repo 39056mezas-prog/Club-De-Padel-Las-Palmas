@@ -4,9 +4,9 @@ import type { ComponentProps, ReactNode } from 'react';
 type Variant = 'primary' | 'secondary' | 'tertiary';
 const base = 'inline-flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-[transform,background-color,box-shadow,opacity] duration-[220ms] ease-[var(--ease-out)] active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none';
 const styles: Record<Variant, string> = {
-  primary: 'bg-brand text-white hover:brightness-125',
-  secondary: 'bg-white text-cream hover:bg-white/80',
-  tertiary: 'border border-[var(--cream-40)] text-cream hover:bg-white',
+  primary: 'bg-ball text-ink hover:brightness-110 hover:shadow-[0_8px_30px_-8px_rgba(247,97,20,.6)]',
+  secondary: 'bg-cream text-ink hover:bg-white',
+  tertiary: 'border border-[var(--cream-40)] text-cream hover:border-cream hover:bg-white/5',
 };
 const sizes = { sm: 'h-9 px-4 text-[14px]', md: 'h-11 px-5 text-[15px]', lg: 'h-14 px-7 text-[16px]' };
 
