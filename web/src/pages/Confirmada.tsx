@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
 import { useStore } from '../app/store';
 import { useBackdrop } from '../app/backdrop';
-import { COURT_PHOTO } from '../three/shots';
+import { courtPhoto, photoPos } from '../content/courtPhotos';
 import { GlassPanel } from '../ui/GlassPanel';
 import { Badge } from '../ui/Badge';
 import { Arrow } from '../ui/Button';
@@ -31,7 +31,7 @@ export default function Confirmada() {
   const lang = i18n.language === 'en' ? 'en' : 'es';
   const { confirmed, setStop } = useStore();
   const n = confirmed?.court.n;
-  useBackdrop(confirmed ? COURT_PHOTO[confirmed.court.n] : null, { dim: 0 });
+  useBackdrop(confirmed ? courtPhoto(confirmed.court.n).src : null, { dim: 0, pos: photoPos(confirmed?.court.n) });
   useEffect(() => { if (n) setStop(`court-${n}`); }, [n, setStop]);
   const [upcoming, setUpcoming] = useState<ClubEvent[]>([]);
   useEffect(() => { void api.events().then((e) => setUpcoming(e.filter((x) => Date.parse(x.starts_at) > Date.now()).sort((a, b) => a.starts_at.localeCompare(b.starts_at)))); }, []);

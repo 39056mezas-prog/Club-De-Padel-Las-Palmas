@@ -15,9 +15,8 @@ export type Tier = 'desktop' | 'mobile' | 'poster';
 interface Contact { name: string; phone: string }
 export interface Confirmed { booking: BookingRow; court: Court; slot: Slot }
 
-export interface Box { left: number; top: number; width: number; height: number }
-/** Where the page wants the map, and the sheet of glass it lies on. */
-export interface MapSlot extends Box { sheet: Box | null }
+/** Where the page wants the map. */
+export interface MapSlot { left: number; top: number; width: number; height: number }
 
 interface State {
   /* world */

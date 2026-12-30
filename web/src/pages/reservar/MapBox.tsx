@@ -58,11 +58,11 @@ export function MapBox({ b }: { b: Booking }) {
   return (
     <div className="map-box">
       <div className="relative">
-        <MapSlot b={b} className="h-[min(326px,calc(100vw-64px))] lg:h-[clamp(170px,100dvh_-_572px,350px)] short:!h-[128px]" />
+        <MapSlot b={b} className="h-[min(326px,calc(100vw-64px))] lg:h-[clamp(150px,100dvh_-_522px,280px)] short:!h-[128px]" />
         {!b.poster && <DragDemo />}
       </div>
-      <div className="bg-white px-1 pb-3 pt-3 short:pb-1.5 short:pt-1.5">
-        {!b.poster && <p className="mb-2 flex items-center justify-center gap-2 text-[14px] font-medium text-brand short:hidden"><Hand size={18} />{b.t('book.hint')}</p>}
+      <div className="bg-white pb-3 pt-2.5 short:pb-1.5 short:pt-1.5">
+        {!b.poster && <p className="mb-1.5 flex items-center justify-center gap-2 text-[14px] lg:text-[13px] lg:max-xl:gap-1.5 lg:max-xl:text-[12px] font-medium text-brand short:hidden"><Hand size={18} />{b.t('book.hint')}</p>}
         <Legend b={b} />
       </div>
     </div>
