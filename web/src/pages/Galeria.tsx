@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Depth } from '../ui/Depth';
 import { Link } from '../ui/SiteLink';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
@@ -39,7 +40,7 @@ export default function Galeria() {
         {set.map((p, i) => (
           <li key={p.id} className={i % 11 === 0 ? 'col-span-2' : ''}>
             <button onClick={() => setAt(i)} aria-label={p[lang]} className={`photo-tile group w-full ${i % 11 === 0 ? 'aspect-[2.05/1]' : 'aspect-square'}`}>
-              <img src={`/photo/${p.id}${i % 11 === 0 ? '' : '-sq'}.webp`} alt="" loading={i < 11 ? 'eager' : 'lazy'} className="size-full object-cover object-[50%_35%] transition-transform duration-[600ms] group-hover:scale-[1.04]" />
+              <Depth tilt={5} scroll={12}><img src={`/photo/${p.id}${i % 11 === 0 ? '' : '-sq'}.webp`} alt="" loading={i < 11 ? 'eager' : 'lazy'} className="size-full object-cover object-[50%_35%] transition-transform duration-[600ms] group-hover:scale-[1.04]" /></Depth>
             </button>
           </li>
         ))}
