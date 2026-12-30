@@ -102,7 +102,7 @@ input[data-bare]:focus-visible { outline: none; }
 .glass-strong { background: rgb(10 34 26 / .82); }
 
 /* one steady green on every page, so a sunset or a bright photo behind never recolors the bar */
-.glass-nav { background: rgb(9 36 27 / .9); -webkit-backdrop-filter: blur(18px) saturate(120%); backdrop-filter: blur(18px) saturate(120%); border: 1px solid var(--cream-16); box-shadow: 0 16px 40px -18px rgb(0 0 0 / .6); }
+.glass-nav { background: rgb(9 36 27 / .92); -webkit-backdrop-filter: blur(18px) saturate(40%); backdrop-filter: blur(18px) saturate(40%); border: 1px solid var(--cream-16); box-shadow: 0 16px 40px -18px rgb(0 0 0 / .6); }
 .glass-card, .book-panel { background: linear-gradient(150deg, rgb(20 58 45 / .92), rgb(9 32 25 / .94)); border: 1px solid var(--cream-16); box-shadow: 0 30px 70px -30px rgb(0 0 0 / .8); }
 .glass-card { border-radius: 18px; }
 
