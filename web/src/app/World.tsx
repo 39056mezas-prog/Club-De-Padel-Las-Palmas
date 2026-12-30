@@ -21,7 +21,7 @@ function PhotoLayer() {
     <div aria-hidden className={`fixed inset-0 z-[1] transition-opacity duration-[600ms] ease-[var(--ease-out)] ${src ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
       {layers.map((l, i) => (
         <div key={l.key} className="anim-fade absolute inset-0 overflow-hidden" style={{ zIndex: i }}>
-          {l.src === 'solid' ? <div className="size-full bg-ink" /> : l.video && allowVideo ? (
+          {l.src === 'solid' ? <div className="size-full bg-[radial-gradient(ellipse_at_50%_0%,#0c2119,#071410_65%)]" /> : l.video && allowVideo ? (
             <video src={l.video} poster={l.src} autoPlay muted loop playsInline preload="auto"
               className={`size-full object-cover transition-[filter,transform] duration-[600ms] ${blur ? 'scale-110 blur-xl' : ''}`} />
           ) : (

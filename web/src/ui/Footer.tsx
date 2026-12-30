@@ -8,13 +8,15 @@ export function Footer() {
   const { t } = useTranslation();
   const a = 'inline-flex min-h-11 items-center hover:underline underline-offset-4';
   return (
-    <footer className="mt-24 border-t border-[var(--cream-16)] pb-32 pt-8 text-[14px] text-[var(--cream-64)] md:pb-10">
+    <footer className="relative z-10 bg-ink px-[var(--gutter)] pb-28 pt-20 text-[13px] text-[var(--cream-64)] md:pb-8">
+      <div className="mx-auto max-w-[1280px] border-t border-[var(--cream-16)] pt-8">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-        <img src="/img/logo-lockup.webp" alt="Las Palmas Club de Pádel" width="118" height="36" className="logo-ink h-9 w-auto" />
+        <img src="/img/logo-lockup.webp" alt="Las Palmas Club de Pádel" width="118" height="36" className="h-9 w-auto" />
         <ul className="flex flex-wrap gap-x-6 text-cream">{LINKS.map(([to, k]) => <li key={to}><Link to={to} className={a}>{t(`nav.${k}`)}</Link></li>)}</ul>
       </div>
       <p className="mt-3">{CLUB.address} · <a href={CLUB.instagram} target="_blank" rel="noreferrer" className={a}>@padelpalmas</a> · <a href={CLUB.instagramBolea} target="_blank" rel="noreferrer" className={a}>@labolearestaurante</a></p>
       <p className="mt-1">{t('foot.rights')}</p>
+      </div>
     </footer>
   );
 }

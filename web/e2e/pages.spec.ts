@@ -37,9 +37,9 @@ test('English toggle switches the copy', async ({ page, isMobile }) => {
   await expect(page.getByText('Welcome to')).toBeVisible();
 });
 
-test('Search: opens from the nav, Enter goes to the result', async ({ page }) => {
+test('Search: opens from the nav, Enter goes to the result', async ({ page, isMobile }) => {
   await page.goto('/eventos?tier=poster');
-  await page.locator('[aria-controls=mobile-menu]').click();
+  if (isMobile) await page.locator('[aria-controls=mobile-menu]').click();
   await page.getByRole('button', { name: 'Buscar' }).click();
   await page.getByRole('textbox', { name: 'Buscar' }).fill('gorras');
   await expect(page.getByRole('option').first()).toContainText('Gorras P');

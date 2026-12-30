@@ -3,17 +3,14 @@ import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
 import { Arrow } from '../ui/Button';
-import { Where } from '../ui/Page';
-import { Link } from '../ui/SiteLink';
 import { useBackdrop, useTransition } from '../app/backdrop';
 import { useStore } from '../app/store';
 import { prefersReducedMotion } from '../ui/motion';
 
-/** Inicio, after the owner's picture (December 30, 2026): the club, the city and the bay at dusk fill the screen,
-    with one centered title and one button. The bar and the buttons are the ones of the white look.
-    Background: a slow glide over the club (cielo-loop). "Explorar club" plays the drop to the entrance pavilion
-    (apertura) as a transition, then lands on La entrada.
-    Both clips are Blender previews until the final render replaces them (same file names). */
+/** 01 · Cielo — the sky over Carlos Pacheco, one button.
+    Background: the 360 spin over the club (cielo-loop). "Explorar club" plays the zoom down to the
+    entrance pavilion (apertura) as a transition, then lands on La entrada.
+    Both clips are the Blender previews until the Higgsfield versions replace them (same file names). */
 export default function Cielo() {
   useMeta('home');
   const { t } = useTranslation();
@@ -35,15 +32,19 @@ export default function Cielo() {
   };
 
   return (
-    <section className="home desk relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-5 pb-[132px] pt-[96px] text-center text-white">
-      <div aria-hidden className={`fixed inset-0 z-20 bg-[#0b0a10] transition-opacity duration-[300ms] ${diving ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
-      <div aria-hidden className="home-shade absolute inset-0 -z-10" />
-      <p className="anim-rise text-[15px] text-white/90">{t('kicker')}</p>
-      <h1 className="anim-rise mt-4 font-title text-[clamp(46px,8.1vw,136px)] leading-[1.02] tracking-[-.025em] [animation-delay:80ms] short:text-[64px]">{t('cielo.title1')} <em className="max-sm:block">{t('cielo.title2')}</em></h1>
-      <button className="desk-cta anim-rise mt-9 gap-3 [animation-delay:160ms]" onClick={explore}>{t('cielo.cta')}<Arrow /></button>
-      <div className="anim-rise absolute inset-x-5 bottom-[max(24px,env(safe-area-inset-bottom))] flex items-end justify-between gap-4 text-left [animation-delay:240ms] md:inset-x-[2.8vw] md:bottom-7">
-        <div className="[text-shadow:0_1px_14px_rgb(0_0_0/.55)]"><Where /></div>
-        <Link to="/reservar" className="btn-line shrink-0">{t('entrada.bookCourt')}</Link>
+    <section className="relative grid min-h-dvh place-items-center overflow-hidden px-[var(--gutter)]">
+      <div aria-hidden className={`pointer-events-none fixed inset-0 z-0 bg-ink transition-opacity duration-[850ms] ease-in ${diving ? 'opacity-100' : 'opacity-0'}`} />
+      <div aria-hidden className="pointer-events-none fixed inset-0 home-shade" />
+      <div className={`relative text-center transition-[transform,opacity] duration-[850ms] ease-in ${diving ? 'scale-[1.08] opacity-0' : ''}`}>
+        <p className="t-label anim-rise mb-6 !text-cream">{t('kicker')}</p>
+        <h1 className="t-display anim-rise text-balance [animation-delay:80ms]">{t('cielo.title1')} <em>{t('cielo.title2')}</em></h1>
+        <div className="anim-rise mt-10 [animation-delay:160ms]">
+          <button className="btn-cta h-[58px] px-8 !text-[14px]" onClick={explore}>{t('cielo.cta')}<Arrow /></button>
+        </div>
+      </div>
+      <div className="t-label fixed bottom-7 left-[2.8vw] z-10 hidden md:block">
+        <span className="mb-3 flex gap-2" aria-hidden><i className="h-[4px] w-[54px] rounded bg-ball" />{[1, 2, 3, 4].map((k) => <i key={k} className="h-[4px] w-7 rounded bg-white/25" />)}</span>
+        {t('cielo.step')}
       </div>
     </section>
   );
