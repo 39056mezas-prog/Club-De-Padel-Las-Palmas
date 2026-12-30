@@ -60,7 +60,7 @@ let io: IntersectionObserver | null = null;
 function frame(now: number) {
   raf = 0;
   const dt = prev ? Math.min(now - prev, 50) : 16;
-  const k = 1 - Math.exp(-dt / 110);
+  const k = 1 - Math.exp(-dt / 170);
   cur.x += (target.x - cur.x) * k;
   cur.y += (target.y - cur.y) * k;
   const moving = Math.abs(target.x - cur.x) + Math.abs(target.y - cur.y) > 0.002;
