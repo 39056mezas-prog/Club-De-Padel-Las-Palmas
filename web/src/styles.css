@@ -89,7 +89,7 @@ input[data-bare]:focus-visible { outline: none; }
 .chip:hover { border-color: var(--cream-64); }
 .chip:disabled { opacity: .35; text-decoration: line-through; pointer-events: none; }
 .chip-on { background: var(--color-ball); border-color: var(--color-ball); color: var(--color-ink); font-weight: 600; }
-.photo-tile { display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--cream-16); background: var(--color-panel); cursor: zoom-in; }
+.photo-tile { position: relative; display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--cream-16); background: var(--color-panel); cursor: zoom-in; }
 
 /* ── Glass ── */
 .glass {
