@@ -6,6 +6,7 @@ const PHOTO = '#root > .fixed .depth';
 
 test('Tilting the phone moves the photo one way and the title the other', async ({ page }) => {
   await page.goto('/?tier=poster');
+  await expect(page.locator('main .depth').first()).toHaveAttribute('style', /translate/); // the page listens by now
   await lean(page, 45, 0);
   await lean(page, 45, 30);
   await expect.poll(async () => Math.abs((await shift(page, PHOTO))[0])).toBeGreaterThan(8);
