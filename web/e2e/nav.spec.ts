@@ -31,3 +31,30 @@ test('the phone menu closes with Esc, a tap outside, or a tap on the current pag
   await menu.getByRole('link', { name: 'Eventos' }).click();
   await expect(menu).toBeHidden();
 });
+
+test('the logo leads to the top of the home page from every page, the home page too', async ({ page }) => {
+  for (const path of PAGES) {
+    await page.goto(`${path}?tier=poster`);
+    await page.evaluate(() => scrollTo(0, 900));
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: /Las Palmas/ }).click();
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
+    await expect.poll(() => page.evaluate(() => scrollY), { message: path }).toBe(0);
+  }
+});
+
+test('the logo at the foot of the page does the same', async ({ page }) => {
+  for (const path of ['/', '/shop']) {
+    await page.goto(`${path}?tier=poster`);
+    await page.locator('footer').getByRole('link', { name: /Las Palmas/ }).click();
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
+    await expect.poll(() => page.evaluate(() => scrollY), { message: path }).toBe(0);
+  }
+});
+
+test('no page shows a text key instead of its text', async ({ page }) => {
+  for (const path of PAGES) {
+    await page.goto(`${path}?tier=poster`);
+    await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible();
+    expect(await page.locator('body').innerText(), path).not.toMatch(/\b(nav|bar|home|links|events|entrada|gallery|search|cielo)\.[a-z]\w+/);
+  }
+});

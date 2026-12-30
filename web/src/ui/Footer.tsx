@@ -11,7 +11,7 @@ export function Footer() {
     <footer className="relative z-10 bg-ink px-[var(--gutter)] pb-28 pt-24 text-[13px] text-[var(--cream-64)] md:pb-8">
       <div className="mx-auto max-w-[1280px] border-t border-[var(--cream-16)] pt-8">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-        <img src="/img/logo-lockup.webp" alt="Las Palmas Club de Pádel" width="118" height="36" className="h-9 w-auto" />
+        <Link to="/" onClick={() => window.scrollTo(0, 0)} aria-label="Las Palmas Club de Pádel, inicio" className="flex min-h-11 items-center"><img src="/img/logo-lockup.webp" alt="" width="118" height="36" className="h-9 w-auto" /></Link>
         <ul className="flex flex-wrap gap-x-6 text-cream">{LINKS.map(([to, k]) => <li key={to}><Link to={to} className={a}>{t(`nav.${k}`)}</Link></li>)}</ul>
       </div>
       <p className="mt-3">{CLUB.address} · <a href={CLUB.instagram} target="_blank" rel="noreferrer" className={a}>@padelpalmas</a> · <a href={CLUB.instagramBolea} target="_blank" rel="noreferrer" className={a}>@labolearestaurante</a></p>
