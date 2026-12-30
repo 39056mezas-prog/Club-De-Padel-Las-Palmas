@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { useStore } from '../../app/store';
 import { MAP_2D } from '../../content/courts';
 import { prefersReducedMotion } from '../../ui/motion';
+import { RAD_PER_PX, turn } from './turn';
 import { COURT_PLACES, type CourtPlace } from './layout';
 import { Grounds } from './grounds';
 import { frondTexture, haloTexture, pinTexture, planCourtTexture, planNumber, planWord } from './textures';
@@ -125,17 +126,19 @@ function PlanRig() {
     const el = gl.domElement;
     el.style.touchAction = 'pan-y'; // a finger still scrolls the page
     let x: number | null = null;
-    const down = (e: PointerEvent) => { x = e.clientX; };
-    const move = (e: PointerEvent) => { if (x === null) return; orbit.current.to -= (e.clientX - x) * 0.006; x = e.clientX; };
+    el.style.cursor = 'grab';
+    // the first touch takes the map over from the drag demo, right where the demo left it
+    const down = (e: PointerEvent) => { x = e.clientX; orbit.current.to += turn.offset; turn.offset = 0; useStore.getState().touchMap(); };
+    const move = (e: PointerEvent) => { if (x === null) return; orbit.current.to -= (e.clientX - x) * RAD_PER_PX; x = e.clientX; };
     const up = () => { x = null; };
     el.addEventListener('pointerdown', down); addEventListener('pointermove', move, { passive: true });
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
-    return () => { el.removeEventListener('pointerdown', down); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+    return () => { el.style.cursor = ''; el.removeEventListener('pointerdown', down); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
   }, [gl]);
   const t = useMemo(() => ({ out: new THREE.Vector3(), r: new THREE.Vector3(), u: new THREE.Vector3(), at: new THREE.Vector3() }), []);
   useFrame((_, dt) => {
     const o = orbit.current;
-    o.yaw += (o.to - o.yaw) * (prefersReducedMotion() ? 1 : 1 - Math.pow(0.002, Math.min(dt, 0.1)));
+    o.yaw += (o.to + turn.offset - o.yaw) * (prefersReducedMotion() ? 1 : 1 - Math.pow(0.002, Math.min(dt, 0.1)));
     const pitch = 0.98;
     t.out.set(Math.sin(o.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(o.yaw) * Math.cos(pitch));
     t.r.set(0, 1, 0).cross(t.out).normalize(); t.u.copy(t.out).cross(t.r);
@@ -160,7 +163,7 @@ export function ClubPlan() {
   const { freeCourts, selectedCourt, hoverCourt, setHoverCourt, requestPick } = useStore();
   const modeOf = (n: number): Mode => (n === selectedCourt ? 'on' : freeCourts && !freeCourts.includes(n) ? 'taken' : n === hoverCourt ? 'hover' : 'idle');
   const nOf = (e: ThreeEvent<PointerEvent | MouseEvent>) => { let o: THREE.Object3D | null = e.object; while (o && o.userData.n === undefined) o = o.parent; return (o?.userData.n as number | undefined) ?? null; };
-  useEffect(() => () => { setHoverCourt(null); document.body.style.cursor = ''; }, [setHoverCourt]);
+  useEffect(() => () => setHoverCourt(null), [setHoverCourt]);
   const b = MAP_2D.restaurant, w = MAP_2D.restroom, ent = MAP_2D.entrance;
   return (
     <>
@@ -177,8 +180,8 @@ export function ClubPlan() {
       <Word text="La Bolea" at={[b.x, 5, b.y]} pill look={look} />
       <Word text="Entrada" at={[ent.x + 1, 0.2, ent.y - 6]} look={look} />
       <group
-        onPointerOver={(e) => { e.stopPropagation(); setHoverCourt(nOf(e)); document.body.style.cursor = 'pointer'; }}
-        onPointerOut={() => { setHoverCourt(null); document.body.style.cursor = ''; }}
+        onPointerOver={(e) => { e.stopPropagation(); setHoverCourt(nOf(e)); gl.domElement.style.cursor = 'pointer'; }}
+        onPointerOut={() => { setHoverCourt(null); gl.domElement.style.cursor = 'grab'; }}
         onClick={(e) => { e.stopPropagation(); const n = nOf(e); if (e.delta <= 6 && n) requestPick(n); }}>
         {COURT_PLACES.map((c) => <PlanCourt key={c.n} c={c} mode={modeOf(c.n)} look={look} />)}
       </group>

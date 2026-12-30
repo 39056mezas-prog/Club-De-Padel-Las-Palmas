@@ -5,6 +5,7 @@ import { useMeta } from '../lib/seo';
 import { Arrow } from '../ui/Button';
 import { useBackdrop, useTransition } from '../app/backdrop';
 import { useStore } from '../app/store';
+import { HomeSections } from './HomeSections';
 import { prefersReducedMotion } from '../ui/motion';
 
 /** 01 · Cielo — the sky over Carlos Pacheco, one button.
@@ -32,6 +33,7 @@ export default function Cielo() {
   };
 
   return (
+    <>
     <section className="relative grid min-h-dvh place-items-center overflow-hidden px-[var(--gutter)]">
       <div aria-hidden className={`pointer-events-none fixed inset-0 z-0 bg-ink transition-opacity duration-[850ms] ease-in ${diving ? 'opacity-100' : 'opacity-0'}`} />
       <div aria-hidden className="pointer-events-none fixed inset-0 home-shade" />
@@ -42,10 +44,12 @@ export default function Cielo() {
           <button className="btn-cta h-[58px] px-8 !text-[14px]" onClick={explore}>{t('cielo.cta')}<Arrow /></button>
         </div>
       </div>
-      <div className="t-label fixed bottom-7 left-[2.8vw] z-10 hidden md:block">
-        <span className="mb-3 flex gap-2" aria-hidden><i className="h-[4px] w-[54px] rounded bg-ball" />{[1, 2, 3, 4].map((k) => <i key={k} className="h-[4px] w-7 rounded bg-white/25" />)}</span>
-        {t('cielo.step')}
-      </div>
+      <a href="#canchas" onClick={(e) => { e.preventDefault(); document.getElementById('canchas')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }}
+        className={`absolute inset-x-0 bottom-6 mx-auto flex h-12 w-fit items-center gap-3 px-4 text-[15px] text-cream/90 transition-opacity hover:text-cream ${diving ? 'opacity-0' : ''}`}>
+        {t('home.scroll')}<svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" /></svg>
+      </a>
     </section>
+    <HomeSections />
+    </>
   );
 }

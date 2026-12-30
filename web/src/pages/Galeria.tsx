@@ -8,7 +8,9 @@ import { useStore } from '../app/store';
 import { Arrow } from '../ui/Button';
 import { BottomBar } from '../ui/BottomBar';
 import { Lightbox } from '../ui/Lightbox';
-import { StatusLine } from '../ui/StatusLine';
+import { PromoTile } from '../ui/PromoTile';
+import { ClubLinks } from '../ui/ClubLinks';
+import { Footer } from '../ui/Footer';
 
 const TAGS = ['all', 'padel', 'club', 'bolea'] as const;
 
@@ -23,15 +25,17 @@ export default function Galeria() {
   useBackdrop('/photo/court3-dusk.webp', { dim: 0.7 });
   useEffect(() => setStop('gallery'), [setStop]);
   const set = PHOTOS.filter((p) => tag === 'all' || p.tag === tag);
+  const left = (6 - ((set.length + Math.ceil(set.length / 11)) % 6)) % 6; // every 11th photo is two wide
 
   return (
-    <section className="relative flex min-h-dvh flex-col items-center px-4 pb-24 pt-[96px] md:h-dvh md:px-[78px] md:pb-0 md:pt-[120px]">
+    <>
+    <section className="relative flex min-h-dvh flex-col items-center px-4 pb-10 pt-[96px] md:px-[78px] md:pt-[120px]">
       <p className="text-[15px]">{t('gallery.eyebrow')}</p>
       <h1 className="t-light mt-3 text-center">{t('gallery.title')}</h1>
       <div className="mt-5 flex gap-[5px]" role="group" aria-label={t('gallery.filter')}>
         {TAGS.map((k) => <button key={k} aria-pressed={tag === k} onClick={() => { setTag(k); setAt(null); }} className={`chip h-[33px] px-3 text-[11px] max-md:h-10 ${tag === k ? 'chip-on' : ''}`}>{t(`gallery.tags.${k}`)}</button>)}
       </div>
-      <ul className="no-scrollbar mt-6 grid w-full max-w-[1500px] auto-rows-auto grid-cols-2 gap-[10px] md:min-h-0 md:flex-1 md:grid-cols-6 md:content-start md:overflow-y-auto" tabIndex={-1}>
+      <ul className="mt-6 grid w-full max-w-[1500px] auto-rows-auto grid-cols-2 gap-[10px] md:grid-cols-6">
         {set.map((p, i) => (
           <li key={p.id} className={i % 11 === 0 ? 'col-span-2' : ''}>
             <button onClick={() => setAt(i)} aria-label={p[lang]} className={`photo-tile group w-full ${i % 11 === 0 ? 'aspect-[2.05/1]' : 'aspect-square'}`}>
@@ -39,11 +43,14 @@ export default function Galeria() {
             </button>
           </li>
         ))}
+        {left > 0 && <li className="hidden md:block" style={{ gridColumn: `span ${left}` }}><PromoTile span={1} fill square={left < 2} exclude="standings" /></li>}
       </ul>
-      <div className="grid shrink-0 place-items-center py-7 md:pb-[88px]"><Link to="/reservar" className="btn-cta h-[54px] px-8">{t('entrada.bookCourt')}<Arrow /></Link></div>
+      <div className="grid shrink-0 place-items-center py-10"><Link to="/reservar" className="btn-cta h-[54px] px-8">{t('entrada.bookCourt')}<Arrow /></Link></div>
       <Lightbox set={set} at={at} onAt={setAt} />
-      <StatusLine here={t('gallery.eyebrow')} />
-      <BottomBar />
     </section>
+    <ClubLinks />
+    <Footer />
+    <BottomBar />
+    </>
   );
 }

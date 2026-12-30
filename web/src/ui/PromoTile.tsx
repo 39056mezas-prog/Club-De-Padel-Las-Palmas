@@ -13,8 +13,8 @@ let cache: Promise<{ events: ClubEvent[]; table: Standing[] }> | null = null;
 const load = () => (cache ??= Promise.all([api.events(), api.tournament('palmasleague').then((t) => api.standings(t.id))]).then(([events, table]) => ({ events, table })));
 
 /** Fills the empty slots in the last row of a grid. Rotates: next event → league sign-up → live standings.
-    Never shows the page it's on (`exclude`). */
-export function PromoTile({ span, square, exclude }: { span: number; square?: boolean; exclude?: Kind }) {
+    Never shows the page it's on (`exclude`). `fill` takes the height of its row. */
+export function PromoTile({ span, square, fill, exclude }: { span: number; square?: boolean; fill?: boolean; exclude?: Kind }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en-US' : 'es-MX';
   const [d, setD] = useState<{ events: ClubEvent[]; table: Standing[] } | null>(null);
@@ -25,7 +25,7 @@ export function PromoTile({ span, square, exclude }: { span: number; square?: bo
   useEffect(() => { const id = setInterval(() => setI((x) => x + 1), 7000); return () => clearInterval(id); }, []);
   const kind = kinds[i % Math.max(kinds.length, 1)];
   const style = { gridColumn: `span ${span} / span ${span}` };
-  const base = `relative overflow-hidden rounded-[18px] border border-[var(--cream-16)] bg-panel ${square ? 'aspect-square' : 'min-h-[260px]'}`;
+  const base = `relative overflow-hidden rounded-[18px] border border-[var(--cream-16)] bg-panel ${fill ? 'h-full' : square ? 'aspect-square' : 'min-h-[260px]'}`;
 
   if (!d) return <div style={style} className={`${base} animate-pulse`} />;
 

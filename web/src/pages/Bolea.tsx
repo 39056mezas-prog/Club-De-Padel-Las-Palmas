@@ -8,7 +8,8 @@ import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
 import { BottomBar } from '../ui/BottomBar';
 import { Lightbox } from '../ui/Lightbox';
-import { StatusLine } from '../ui/StatusLine';
+import { ClubLinks } from '../ui/ClubLinks';
+import { Footer } from '../ui/Footer';
 
 /** 03 · La Bolea: the menu on one side, its food on the other. */
 export default function Bolea() {
@@ -20,7 +21,8 @@ export default function Bolea() {
   useBackdrop('solid');
   useEffect(() => setStop('bolea'), [setStop]);
   return (
-    <section className="relative mx-auto grid min-h-dvh max-w-[1500px] items-center gap-8 px-4 pb-28 pt-[88px] md:px-[78px] md:pb-20 lg:grid-cols-[404px_1fr] lg:gap-[47px]">
+    <>
+    <section className="relative mx-auto grid min-h-dvh max-w-[1500px] items-center gap-8 px-4 pb-4 pt-[88px] md:px-[78px] md:pb-20 lg:grid-cols-[404px_1fr] lg:gap-[47px]">
       <div className="glass-card anim-rise px-[26px] pb-6 pt-8 md:pt-[46px] lg:self-start lg:mt-4">
         <p className="text-[15px]">{t('bolea.kicker')}</p>
         <h1 className="t-light mt-3">{t('bolea.title')}</h1>
@@ -51,8 +53,10 @@ export default function Bolea() {
         ))}
       </ul>
       <Lightbox set={FOOD} at={at} onAt={setAt} />
-      <StatusLine here="La Bolea" />
-      <BottomBar />
     </section>
+    <ClubLinks here="restaurant" />
+    <Footer />
+    <BottomBar />
+    </>
   );
 }

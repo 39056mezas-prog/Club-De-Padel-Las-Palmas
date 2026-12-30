@@ -2,6 +2,10 @@ import { expect, test } from '@playwright/test';
 
 // Poster tier keeps CI fast and proves booking works without WebGL.
 const freeHour = (page: import('@playwright/test').Page) => page.getByRole('group', { name: 'Elige la hora' }).getByRole('button', { disabled: false });
+const pickCourt = async (page: import('@playwright/test').Page, n: number) => {
+  await page.getByRole('combobox', { name: 'Cancha', exact: true }).filter({ visible: true }).click();
+  await page.getByRole('option', { name: `Cancha ${n}` }).click();
+};
 
 test('sky → entrance → pick a court → confirm', async ({ page }) => {
   await page.goto('/?tier=poster');
@@ -9,7 +13,7 @@ test('sky → entrance → pick a court → confirm', async ({ page }) => {
   await expect(page).toHaveURL(/\/club$/);
   await page.getByRole('link', { name: /Ver canchas/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Reserva tu cancha');
-  await page.getByLabel('Cancha', { exact: true }).filter({ visible: true }).selectOption('5');
+  await pickCourt(page, 5);
   await expect(page.getByRole('button', { name: 'Elige la hora' })).toBeDisabled();
   const confirm = page.getByRole('button', { name: /Confirmar reserva/ });
   await page.getByRole('group', { name: 'Elige el día' }).getByRole('button').nth(1).click();
@@ -28,7 +32,7 @@ test('sky → entrance → pick a court → confirm', async ({ page }) => {
 
 test('walk to the court ends on the Llegaste card and goes back to the map', async ({ page }) => {
   await page.goto('/reservar?tier=poster');
-  await page.getByLabel('Cancha', { exact: true }).filter({ visible: true }).selectOption('3');
+  await pickCourt(page, 3);
   await page.getByRole('button', { name: 'Ver el recorrido' }).filter({ visible: true }).click();
   await expect(page.getByText('Llegaste')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Cancha 3');

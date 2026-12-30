@@ -36,6 +36,9 @@ interface State {
   freeCourts: number[] | null;    // null = no hour chosen yet, every court looks the same
   selectedCourt: number | null;
   hoverCourt: number | null;
+  /** the visitor has already touched the map: no more drag demo */
+  mapTouched: boolean;
+  touchMap: () => void;
   showLabels: boolean;
   pick: { n: number; at: number } | null; // a court clicked in 3D
   setCourtView: (v: Partial<Pick<State, 'freeCourts' | 'selectedCourt' | 'showLabels'>>) => void;
@@ -69,6 +72,8 @@ export const useStore = create<State>((set) => ({
   freeCourts: null,
   selectedCourt: null,
   hoverCourt: null,
+  mapTouched: false,
+  touchMap: () => set({ mapTouched: true }),
   showLabels: false,
   pick: null,
   setCourtView: (v) => set(v),
