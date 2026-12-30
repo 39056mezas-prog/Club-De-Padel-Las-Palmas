@@ -9,7 +9,7 @@ test('Tilting the phone moves the photo one way and the title the other', async 
   await expect(page.locator('main .depth').first()).toHaveAttribute('style', /translate/); // the page listens by now
   await lean(page, 45, 0);
   await lean(page, 45, 30);
-  await expect.poll(async () => Math.abs((await shift(page, PHOTO))[0])).toBeGreaterThan(8);
+  await expect.poll(async () => Math.abs((await shift(page, PHOTO))[0])).toBeGreaterThan(3);
   const [photo] = await shift(page, PHOTO), [title] = await shift(page, 'main .depth');
   expect(Math.sign(photo)).toBe(-Math.sign(title));
 });
@@ -49,7 +49,7 @@ test('iPhone: the button asks for the sensor, then goes away', async ({ page, is
   await ask.click();
   await expect(ask).toBeHidden();
   await lean(page, 45, 0); await lean(page, 45, 30);
-  await expect.poll(async () => Math.abs((await shift(page, PHOTO))[0])).toBeGreaterThan(8);
+  await expect.poll(async () => Math.abs((await shift(page, PHOTO))[0])).toBeGreaterThan(3);
 });
 
 test('Reservar and reduced motion stay still', async ({ page }) => {
@@ -62,4 +62,17 @@ test('Reservar and reduced motion stay still', async ({ page }) => {
   await lean(page, 45, 0); await lean(page, 45, 30);
   await page.waitForTimeout(300);
   expect(await shift(page, PHOTO)).toEqual([0, 0]);
+});
+
+test('A trembling hand or the mouse moves nothing', async ({ page }) => {
+  await page.goto('/?tier=poster');
+  await expect(page.locator('main .depth').first()).toHaveAttribute('style', /translate/);
+  await lean(page, 45, 0);
+  const seen = new Set<string>();
+  for (let i = 0; i < 20; i++) {
+    await lean(page, 45 + 2 * Math.sin(i), 2 * Math.cos(i));
+    await page.mouse.move(50 + i * 15, 60 + i * 20);
+    seen.add(JSON.stringify(await shift(page, PHOTO)));
+  }
+  expect([...seen]).toHaveLength(1);
 });

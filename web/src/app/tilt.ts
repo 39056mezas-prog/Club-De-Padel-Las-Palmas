@@ -1,4 +1,4 @@
-/** Depth: photos and titles shift a little when the phone tilts, the mouse moves or the page scrolls.
+/** Depth: photos and titles shift a little when the phone tilts or the page scrolls, and stand still the rest of the time.
     One loop for the whole site; it sleeps when nothing moves. Reduced motion turns it off,
     and the white booking pages stay still (styles.css, .depth). */
 import { useSyncExternalStore } from 'react';
@@ -13,10 +13,10 @@ export interface Layer {
 }
 
 const DEG = Math.PI / 180;
-/** Tilt from the resting position that gives the full shift. */
-const FULL = 16 * DEG;
-/** The resting position follows the hand, so any way of holding the phone becomes the centre. */
-const REST_MS = 5000;
+/** A held phone always trembles: leaning less than this moves nothing at all. */
+const PLAY = 5 * DEG;
+/** Leaning this much further gives the full shift. */
+const FULL = 20 * DEG;
 const clamp = (v: number, m = 1) => Math.max(-m, Math.min(m, v));
 
 /** How the phone leans, as seen on the screen (radians). Uses the direction of gravity, so it does not jump when the phone is upright. */
@@ -27,23 +27,23 @@ export function lean(beta: number, gamma: number, screenAngle = 0) {
   return { roll: -Math.asin(clamp(x)), pitch: Math.atan2(y, uz) };
 }
 
-/** Turns leans into -1..1 around a resting position that calibrates itself. */
+/** Turns leans into -1..1 around the way the phone is held. Only a real tilt moves the value;
+    once the hand rests it stays exactly where it is, with no drift and no trembling. */
 export function calibrator() {
-  let rest: { roll: number; pitch: number } | null = null;
-  let last = 0;
+  type Lean = { roll: number; pitch: number };
+  let held: Lean | null = null; // follows the phone, PLAY behind
+  let rest: Lean | null = null; // the centre
   const wrap = (v: number) => Math.atan2(Math.sin(v), Math.cos(v));
   return {
-    reset() { rest = null; },
-    read(l: { roll: number; pitch: number }, now: number) {
-      if (!rest) rest = { ...l };
-      const k = 1 - Math.exp(-Math.max(0, Math.min(now - last, 100)) / REST_MS);
-      last = now;
-      const axis = (key: 'roll' | 'pitch') => {
-        let d = wrap(l[key] - rest![key]);
-        rest![key] += d * k;
-        d -= d * k;
-        if (Math.abs(d) > FULL) { rest![key] += d - Math.sign(d) * FULL; d = Math.sign(d) * FULL; }
-        return d / FULL;
+    reset() { held = rest = null; },
+    read(l: Lean) {
+      if (!held || !rest) { held = { ...l }; rest = { ...l }; }
+      const axis = (key: keyof Lean) => {
+        const d = wrap(l[key] - held![key]);
+        if (Math.abs(d) > PLAY) held![key] += d - Math.sign(d) * PLAY;
+        const off = wrap(held![key] - rest![key]);
+        if (Math.abs(off) > FULL) rest![key] = held![key] - Math.sign(off) * FULL; // a new way of holding it
+        return clamp(off / FULL);
       };
       return { x: axis('roll'), y: axis('pitch') };
     },
@@ -115,7 +115,7 @@ export const useMustAsk = () => useSyncExternalStore((f) => { subs.add(f); retur
 const cal = calibrator();
 function onLean(e: DeviceOrientationEvent) {
   if (e.beta == null || e.gamma == null) return; // a computer without the sensor
-  const { x, y } = cal.read(lean(e.beta, e.gamma, screen.orientation?.angle ?? 0), e.timeStamp);
+  const { x, y } = cal.read(lean(e.beta, e.gamma, screen.orientation?.angle ?? 0));
   target.x = x; target.y = y;
   wake();
 }
@@ -142,11 +142,6 @@ function start() {
   started = true;
   addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', wake);
-  addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    target.x = clamp(1 - (2 * e.clientX) / innerWidth); target.y = clamp(1 - (2 * e.clientY) / innerHeight);
-    wake();
-  }, { passive: true });
   const s = sensor();
   if (!s) return;
   if (!s.requestPermission) return listen();

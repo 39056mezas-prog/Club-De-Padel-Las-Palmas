@@ -112,7 +112,7 @@ html[data-tone='light'] .nav-drop { background: #fff; box-shadow: 0 24px 50px -2
 /* the home page: green-black over the dusk film, so the title and the button read */
 .home-shade { background: radial-gradient(ellipse 62% 42% at 50% 50%, rgb(var(--shade) / .5), transparent), linear-gradient(115deg, rgb(96 28 20 / .28), transparent 42%), linear-gradient(180deg, rgb(var(--shade) / .4), rgb(var(--shade) / .12) 45%, rgb(var(--shade) / .82)); }
 
-/* layers that move with the phone, the mouse and the scroll (app/tilt.ts); the booking pages stay still */
+/* layers that move with the phone and the scroll (app/tilt.ts); the booking pages stay still */
 .depth { will-change: translate; }
 html[data-tone='light'] .depth { inset: 0 !important; translate: none !important; will-change: auto; }
 @media (prefers-reduced-motion: reduce) { .depth { will-change: auto; } }
