@@ -18,7 +18,7 @@ export function Shell() {
       <World />
       <Nav />
       {/* on the 3D pages the pointer goes through to the club; panels turn it back on */}
-      <main id="main" className={`relative z-10 ${loc.pathname === '/reservar' ? 'pointer-events-none' : ''}`}>
+      <main id="main" className={`relative z-10 overflow-x-clip ${loc.pathname === '/reservar' ? 'pointer-events-none' : ''}`}>
         <Outlet />
       </main>
     </>

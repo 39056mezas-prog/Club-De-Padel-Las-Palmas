@@ -52,6 +52,7 @@
 @media (max-width: 767px) { :root { --gutter: 24px; } }
 
 html, body, #root { height: 100%; }
+html { scrollbar-gutter: stable; } /* the bar keeps its place on pages with and without a scrollbar */
 body {
   margin: 0;
   background: var(--color-ink);
@@ -100,7 +101,8 @@ input[data-bare]:focus-visible { outline: none; }
 }
 .glass-strong { background: rgb(10 34 26 / .82); }
 
-.glass-nav { background: linear-gradient(100deg, rgb(236 239 226 / .12), rgb(14 47 35 / .38) 45%, rgb(236 239 226 / .07)); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--cream-16); box-shadow: 0 16px 40px -18px rgb(0 0 0 / .6); }
+/* one steady green on every page, so a sunset or a bright photo behind never recolors the bar */
+.glass-nav { background: rgb(9 36 27 / .92); -webkit-backdrop-filter: blur(18px) saturate(40%); backdrop-filter: blur(18px) saturate(40%); border: 1px solid var(--cream-16); box-shadow: 0 16px 40px -18px rgb(0 0 0 / .6); }
 .glass-card, .book-panel { background: linear-gradient(150deg, rgb(20 58 45 / .92), rgb(9 32 25 / .94)); border: 1px solid var(--cream-16); box-shadow: 0 30px 70px -30px rgb(0 0 0 / .8); }
 .glass-card { border-radius: 18px; }
 
@@ -184,8 +186,6 @@ html[data-tone='light'] .btn-line:hover { background: #fff; border-color: var(--
 html[data-tone='light'] .glass-nav { border-radius: 999px; }
 html[data-tone='light'] .glass-nav img { filter: invert(1) hue-rotate(180deg) brightness(.8); }
 html[data-tone='light'] .glass-nav [aria-pressed='true'] { background: var(--desk-cta); color: #fff; }
-html[data-tone='light'] .glass-nav .bg-cream { background: var(--desk-cta); color: #fff; }
-html[data-tone='light'] .glass-nav .bg-ball { background: var(--desk-cta); color: #fff; }
 .desk { font-family: var(--font-ios); font-size: 15px; }
 .desk-title { font-family: var(--font-title); font-weight: 400; letter-spacing: -.015em; line-height: 1.1; }
 .desk-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding-inline: 28px; background: var(--desk-cta); color: var(--desk-cta-ink); font-size: 16px; font-weight: 600; border-radius: 999px; white-space: nowrap; transition: transform .3s var(--ease-out), background-color .3s var(--ease-out); }
