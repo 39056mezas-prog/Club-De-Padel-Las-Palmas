@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useStore } from './store';
 import { useBackdropStore, useTransition } from './backdrop';
 import { PHOTO_POS } from '../three/shots';
+import { Depth } from '../ui/Depth';
 
 const ClubScene = lazy(() => import('../three/ClubScene'));
 
@@ -18,7 +19,8 @@ function PhotoLayer() {
   }, [src, video]);
   const allowVideo = tier !== 'poster' && !saveData() && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   return (
-    <div aria-hidden className={`fixed inset-0 z-[1] transition-opacity duration-[600ms] ease-[var(--ease-out)] ${src ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
+    <div aria-hidden className={`fixed inset-0 z-[1] overflow-hidden transition-opacity duration-[600ms] ease-[var(--ease-out)] ${src ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
+      <Depth mode="backdrop" tilt={16} scroll={36}>
       {layers.map((l, i) => (
         <div key={l.key} className="anim-fade absolute inset-0 overflow-hidden" style={{ zIndex: i }}>
           {l.src === 'solid' ? <div className="size-full bg-[radial-gradient(ellipse_at_50%_0%,#0c2119,#071410_65%)]" /> : l.video && allowVideo ? (
@@ -30,6 +32,7 @@ function PhotoLayer() {
           )}
         </div>
       ))}
+      </Depth>
       <div className="absolute inset-0 z-10 bg-ink transition-opacity duration-[600ms]" style={{ opacity: src === 'solid' ? 0 : dim }} />
     </div>
   );

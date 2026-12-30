@@ -12,6 +12,7 @@ import { Arrow } from '../ui/Button';
 import { Directions } from '../ui/Directions';
 import { Footer } from '../ui/Footer';
 import { Link } from '../ui/SiteLink';
+import { Depth } from '../ui/Depth';
 
 const wrap = 'mx-auto max-w-[1280px]';
 const sec = 'relative px-[var(--gutter)] scroll-mt-20';
@@ -27,7 +28,7 @@ function Courts({ lang }: { lang: 'es' | 'en' }) {
   useEffect(() => { void api.nextFreeSlot().then(setNext).catch((e) => console.error('home', e)); }, []);
   return (
     <section id="canchas" className="relative scroll-mt-0 overflow-hidden">
-      <img src="/photo/court-dusk.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-[50%_60%]" />
+      <Depth tilt={14} scroll={70}><img src="/photo/court-dusk.webp" alt="" loading="lazy" className="size-full object-cover object-[50%_60%]" /></Depth>
       <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-ink),transparent_24%,transparent_60%,var(--color-ink)),linear-gradient(90deg,rgb(7_20_16/.9),rgb(7_20_16/.6)_45%,rgb(7_20_16/.12)_80%)]" />
       <div aria-hidden className="absolute inset-0 bg-ink/50 md:hidden" />
       <div className="relative px-[var(--gutter)] pb-32 pt-36 md:pb-44 md:pt-52">
@@ -49,7 +50,7 @@ function League({ lang }: { lang: 'es' | 'en' }) {
   return (
     <section id="torneos" className={`${sec} pt-14 md:pt-28`}>
       <div className={`${wrap} grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-[6vw]`}>
-        <Link to="/torneos" aria-label={t('home.leagueTitle')} className="group block aspect-[3/2] overflow-hidden rounded-[18px]"><img src="/photo/women-night.webp" alt="" loading="lazy" className={photo} /></Link>
+        <Link to="/torneos" aria-label={t('home.leagueTitle')} className="group relative block aspect-[3/2] overflow-hidden rounded-[18px]"><Depth tilt={10} scroll={28}><img src="/photo/women-night.webp" alt="" loading="lazy" className={photo} /></Depth></Link>
         <div>
           <h2 className="t-h1">{t('home.leagueTitle')}</h2>
           <p className={sub}>{t('home.leagueSub')}</p>
@@ -95,7 +96,7 @@ function Events({ lang }: { lang: 'es' | 'en' }) {
           ) : <p className="mt-5 text-[16px] text-[var(--cream-64)]">{t('events.soon')} <a href={CLUB.instagram} target="_blank" rel="noreferrer" className="text-cream underline underline-offset-4">@padelpalmas</a></p>}
           <Link to="/eventos" className="btn-line mt-8 h-[50px] px-6">{t('home.eventsCta')}<Arrow /></Link>
         </div>
-        <Link to="/eventos" aria-label={t('home.eventsTitle')} className="group block aspect-[3/2] overflow-hidden rounded-[18px]"><img src="/photo/highfive.webp" alt="" loading="lazy" className={photo} /></Link>
+        <Link to="/eventos" aria-label={t('home.eventsTitle')} className="group relative block aspect-[3/2] overflow-hidden rounded-[18px]"><Depth tilt={10} scroll={28}><img src="/photo/highfive.webp" alt="" loading="lazy" className={photo} /></Depth></Link>
       </div>
     </section>
   );
@@ -106,7 +107,7 @@ function Bolea() {
   return (
     <section id="restaurante" className="relative mt-32 md:mt-48">
       <div className="relative overflow-hidden">
-        <img src="/photo/entrance-dusk.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-[50%_70%]" />
+        <Depth tilt={14} scroll={60}><img src="/photo/entrance-dusk.webp" alt="" loading="lazy" className="size-full object-cover object-[50%_70%]" /></Depth>
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-ink),transparent_30%),linear-gradient(0deg,var(--color-ink)_4%,rgb(7_20_16/.72)_40%,transparent_75%)]" />
         <div className="relative px-[var(--gutter)] pb-14 pt-[300px] md:pb-16 md:pt-[400px]">
           <div className={`${wrap} flex flex-wrap items-end justify-between gap-x-12 gap-y-7`}>
@@ -116,7 +117,7 @@ function Bolea() {
         </div>
       </div>
       <div className="px-[var(--gutter)]"><ul className={`${wrap} grid grid-cols-3 gap-2.5 md:gap-5`}>
-        {['dish-plate', 'tacos', 'sharing'].map((id) => <li key={id} className="aspect-[3/4] overflow-hidden rounded-[14px] md:aspect-[4/3] md:rounded-[18px]"><img src={`/photo/${id}.webp`} alt="" loading="lazy" className="size-full object-cover" /></li>)}
+        {['dish-plate', 'tacos', 'sharing'].map((id) => <li key={id} className="relative aspect-[3/4] overflow-hidden rounded-[14px] md:aspect-[4/3] md:rounded-[18px]"><Depth tilt={6} scroll={12}><img src={`/photo/${id}.webp`} alt="" loading="lazy" className="size-full object-cover" /></Depth></li>)}
       </ul></div>
     </section>
   );
@@ -137,7 +138,7 @@ export function HomeSections() {
           <div className="grid gap-5">
             {([['/shop', '/video/loop-shop.webp', t('nav.shop'), t('entrada.cards.shop.desc')], ['/galeria', '/photo/lounge.webp', t('nav.gallery'), t('home.galleryDesc')]] as const).map(([to, img, title, desc]) => (
               <Link key={to} to={to} className="group relative block min-h-[220px] overflow-hidden rounded-[18px]">
-                <img src={img} alt="" loading="lazy" className={`absolute inset-0 ${photo}`} />
+                <Depth scroll={16}><img src={img} alt="" loading="lazy" className={photo} /></Depth>
                 <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent" />
                 <span className="absolute bottom-0 p-6"><span className="t-h3 block">{title}</span><span className="mt-1 block text-[15px] text-cream/85">{desc}</span></span>
               </Link>

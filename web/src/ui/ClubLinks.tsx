@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from './SiteLink';
+import { Depth } from './Depth';
 
 const PLACES = {
   restaurant: { to: '/restaurante', img: '/photo/entrance-dusk.webp' },
@@ -22,7 +23,7 @@ export function ClubLinks({ here, className }: { here?: Place; className?: strin
           {keys.map((k) => (
             <li key={k}>
               <Link to={PLACES[k].to} className="group relative block h-[210px] overflow-hidden rounded-[18px] md:h-[300px]">
-                <img src={PLACES[k].img} alt="" loading="lazy" className="size-full object-cover transition-transform duration-[600ms] ease-[var(--ease-out)] group-hover:scale-[1.04]" />
+                <Depth><img src={PLACES[k].img} alt="" loading="lazy" className="size-full object-cover transition-transform duration-[600ms] ease-[var(--ease-out)] group-hover:scale-[1.04]" /></Depth>
                 <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[rgb(7_20_16/.92)] via-[rgb(7_20_16/.35)] to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 p-5 text-white md:p-6">
                   <span className="t-h3 block light:!font-title">{t(`links.${k}`)}</span>
