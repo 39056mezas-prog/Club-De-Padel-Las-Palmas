@@ -6,6 +6,7 @@ import { FOOD } from '../content/photos';
 import { CLUB } from '../content/club';
 import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
+import { Depth } from '../ui/Depth';
 import { BottomBar } from '../ui/BottomBar';
 import { Lightbox } from '../ui/Lightbox';
 import { ClubLinks } from '../ui/ClubLinks';
@@ -47,7 +48,7 @@ export default function Bolea() {
         {FOOD.map((p, i) => (
           <li key={p.id} className={`anim-rise ${i === 0 ? 'col-span-2' : ''}`} style={{ animationDelay: `${i * 50}ms` }}>
             <button onClick={() => setAt(i)} aria-label={p[lang]} className={`photo-tile group w-full ${i === 0 ? 'aspect-[2.04/1]' : 'aspect-square'}`}>
-              <img src={`/photo/${p.id}${i === 0 ? '' : '-sq'}.webp`} alt="" loading="lazy" className="size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" />
+              <Depth tilt={6} scroll={14}><img src={`/photo/${p.id}${i === 0 ? '' : '-sq'}.webp`} alt="" loading="lazy" className="size-full object-cover transition-transform duration-[600ms] group-hover:scale-[1.04]" /></Depth>
             </button>
           </li>
         ))}

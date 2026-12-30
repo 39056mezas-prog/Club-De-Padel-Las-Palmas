@@ -90,7 +90,7 @@ input[data-bare]:focus-visible { outline: none; }
 .chip:hover { border-color: var(--cream-64); }
 .chip:disabled { opacity: .35; text-decoration: line-through; pointer-events: none; }
 .chip-on { background: var(--color-ball); border-color: var(--color-ball); color: var(--color-ink); font-weight: 600; }
-.photo-tile { display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--cream-16); background: var(--color-panel); cursor: zoom-in; }
+.photo-tile { position: relative; display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--cream-16); background: var(--color-panel); cursor: zoom-in; }
 
 /* ── Glass ── */
 .glass {
@@ -108,6 +108,11 @@ input[data-bare]:focus-visible { outline: none; }
 
 /* the home page: green-black over the dusk film, so the title and the button read */
 .home-shade { background: radial-gradient(ellipse 62% 42% at 50% 50%, rgb(var(--shade) / .5), transparent), linear-gradient(115deg, rgb(96 28 20 / .28), transparent 42%), linear-gradient(180deg, rgb(var(--shade) / .4), rgb(var(--shade) / .12) 45%, rgb(var(--shade) / .82)); }
+
+/* layers that move with the phone, the mouse and the scroll (app/tilt.ts); the booking pages stay still */
+.depth { will-change: translate; }
+html[data-tone='light'] .depth { inset: 0 !important; translate: none !important; will-change: auto; }
+@media (prefers-reduced-motion: reduce) { .depth { will-change: auto; } }
 
 /* ── Motion tokens (mirrors src/ui/motion.ts) ── */
 @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }

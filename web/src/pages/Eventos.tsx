@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { Depth } from '../ui/Depth';
 import { Link } from '../ui/SiteLink';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
@@ -58,7 +59,7 @@ function Carousel({ items, lang }: { items: ClubEvent[]; lang: Lang }) {
             return (
               <article key={k} inert={!on} aria-hidden={!on} style={{ transform: `translateX(calc(${o} * (100% + 1.4vw)))` }}
                 className={`absolute inset-0 overflow-hidden transition-[transform,opacity] duration-[700ms] ease-[var(--ease-out)] ${on ? '' : 'opacity-60'}`}>
-                <img src={e.hero ?? e.poster} alt="" className="absolute inset-0 size-full object-cover object-[50%_30%]" />
+                <Depth tilt={12} scroll={24}><img src={e.hero ?? e.poster} alt="" className="size-full object-cover object-[50%_30%]" /></Depth>
                 <div className={shade} />
                 <div className="absolute inset-x-6 bottom-7 text-cream md:inset-x-[72px] md:bottom-9">
                   <h2 className="t-h1">{e.title}</h2>
@@ -255,7 +256,7 @@ function LeagueHero({ lang }: { lang: Lang }) {
   const { t } = useTranslation();
   return (
     <section className={hero}>
-      <img src="/photo/women-night.webp" alt="" className="absolute inset-0 size-full object-cover object-[50%_30%]" />
+      <Depth tilt={12} scroll={24}><img src="/photo/women-night.webp" alt="" className="size-full object-cover object-[50%_30%]" /></Depth>
       <div className={shade} />
       <div className="absolute inset-x-6 bottom-7 text-cream md:inset-x-[72px] md:bottom-9">
         <h2 className="t-h1">Palmas Padel League 2026</h2>

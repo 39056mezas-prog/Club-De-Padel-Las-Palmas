@@ -31,6 +31,7 @@ The club's site rebuilt as a real 3D website. The plan lives in the claude.ai pr
 - **One menu bar for the whole site** (the owner's rule, December 30, 2026): `ui/Nav.tsx` shows the same links, order, sizes and button on every page, with no icons on the links. No page gets its own version; the booking pages only turn its colors to white. `e2e/nav.spec.ts` checks it to the pixel.
 - Side margins are wide (`--gutter`, 10vw on a computer; the owner's choice, December 30, 2026). Every green page uses it with a 1280px column; no page sets its own side padding (only `/club` narrows it below 1280px, for its five cards).
 - `ui/Directions.tsx` shows Google's own map (`CLUB.mapEmbedUrl`, no key needed).
+- **Photos move** with the phone's tilt, the mouse and the scroll (the owner's ask, December 30, 2026): wrap a photo in `ui/Depth.tsx`, inside a frame that is `relative overflow-hidden`; `app/tilt.ts` runs the one loop. The menu bar, maps and the white booking pages stay still, and so does everything under reduced motion. iPhone gives its sensor only after a tap, so the home shows `ui/TiltButton.tsx` there (text only: the owner wants no new icons).
 - Grids close their last row with `ui/PromoTile.tsx`.
 
 ## Rules
