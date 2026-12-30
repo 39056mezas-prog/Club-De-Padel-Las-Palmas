@@ -11,6 +11,7 @@ import { GlassPanel } from '../ui/GlassPanel';
 import { Badge } from '../ui/Badge';
 import { Arrow } from '../ui/Button';
 import { ClubLinks } from '../ui/ClubLinks';
+import { clubDay, clubFormat } from '../lib/clubTime';
 import { CLUB } from '../content/club';
 import { contactLink } from '../lib/contact';
 import { courtKind } from '../content/courts';
@@ -35,7 +36,7 @@ export default function Confirmada() {
   const [upcoming, setUpcoming] = useState<ClubEvent[]>([]);
   useEffect(() => { void api.events().then((e) => setUpcoming(e.filter((x) => Date.parse(x.starts_at) > Date.now()).sort((a, b) => a.starts_at.localeCompare(b.starts_at)))); }, []);
   if (!confirmed) return <Navigate to="/reservar" replace />;
-  const sameDay = upcoming.find((e) => e.type === 'social' && e.starts_at.slice(0, 10) === confirmed.slot.startISO.slice(0, 10));
+  const sameDay = upcoming.find((e) => e.type === 'social' && clubDay(e.starts_at) === confirmed.slot.day);
   const pick = sameDay ?? upcoming.find((e) => e.type === 'social') ?? upcoming[0];
   const loc = lang === 'en' ? 'en-US' : 'es-MX';
 
@@ -97,7 +98,7 @@ export default function Confirmada() {
                 <div className="absolute bottom-0 p-5 text-white">
                   <Badge t="type">{t('done.tonight')}</Badge>
                   <p className="t-data mt-2 font-title text-[26px] leading-none">{pick?.title ?? 'La Bolea'}</p>
-                  {pick && <p className="t-data mt-1 text-[14px] text-white/85">{new Date(pick.starts_at).toLocaleString(loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>}
+                  {pick && <p className="t-data mt-1 text-[14px] text-white/85">{clubFormat(pick.starts_at, loc, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>}
                 </div>
               </div>
             </Link>
@@ -108,7 +109,7 @@ export default function Confirmada() {
                   <Link to="/eventos" className="block">
                     <img src={e.poster} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-[12px] border border-[var(--cream-16)] object-cover" />
                     <p className="mt-1.5 truncate text-[13px] font-medium">{e.title}</p>
-                    <p className="t-data text-[12px] text-[var(--cream-64)]">{new Date(e.starts_at).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' })}</p>
+                    <p className="t-data text-[12px] text-[var(--cream-64)]">{clubFormat(e.starts_at, loc, { weekday: 'short', day: 'numeric', month: 'short' })}</p>
                   </Link>
                 </li>
               ))}

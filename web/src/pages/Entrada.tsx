@@ -44,13 +44,13 @@ export default function Entrada() {
   }, [active, nav]);
 
   return (
-    <section className="relative flex min-h-dvh flex-col justify-end px-5 pb-6 pt-28 md:px-[2.8vw]">
+    <section className="relative flex min-h-dvh flex-col justify-end px-5 pb-6 pt-28 md:px-[2.8vw] lg:px-[5vw] xl:px-[var(--gutter)]">
       <div aria-hidden className="pointer-events-none fixed inset-0 bg-[linear-gradient(90deg,rgb(4_24_15/.96)_4%,rgb(4_24_15/.72)_30%,transparent_58%),linear-gradient(0deg,rgb(4_24_15)_14%,rgb(4_24_15/.86)_42%,transparent_62%)]" />
       <div aria-hidden className="pointer-events-none fixed inset-0 bg-ink/45 md:hidden" />
       <div className="relative">
-        <p className="anim-rise flex items-center gap-4 font-mono text-[12px] uppercase tracking-[.2em] max-md:text-[10px] text-[var(--color-ball-text)] md:ml-5">{t('entrada.kicker')}<i aria-hidden className="h-px w-28 max-md:w-10 bg-gradient-to-r from-ball to-transparent" /></p>
-        <h1 className="anim-rise mt-4 font-title text-[clamp(46px,6.1vw,98px)] leading-[.98] tracking-[-.02em] text-white [animation-delay:60ms] md:ml-5">{t('entrada.title1')}<br /><em>{t('entrada.title2')}</em></h1>
-        <p className="anim-rise mt-4 text-[18px] text-cream/80 [animation-delay:120ms] md:ml-5 md:text-[21px]">{t('entrada.sub')}</p>
+        <p className="anim-rise flex items-center gap-4 font-mono text-[12px] uppercase tracking-[.2em] max-md:text-[10px] text-[var(--color-ball-text)]">{t('entrada.kicker')}<i aria-hidden className="h-px w-28 max-md:w-10 bg-gradient-to-r from-ball to-transparent" /></p>
+        <h1 className="anim-rise mt-4 font-title text-[clamp(46px,6.1vw,98px)] leading-[.98] tracking-[-.02em] text-white [animation-delay:60ms]">{t('entrada.title1')}<br /><em>{t('entrada.title2')}</em></h1>
+        <p className="anim-rise mt-4 text-[18px] text-cream/80 [animation-delay:120ms] md:text-[21px]">{t('entrada.sub')}</p>
 
         <ul ref={listRef} className="no-scrollbar anim-rise -mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 py-3 [animation-delay:180ms] md:mx-0 md:grid md:grid-cols-5 md:gap-[15px] md:overflow-visible md:px-0">
           {CARDS.map((c, i) => (

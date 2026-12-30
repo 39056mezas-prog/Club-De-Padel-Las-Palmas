@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../lib/api';
 import type { ClubEvent } from '../content/events';
 import type { Standing } from '../lib/types';
+import { clubFormat } from '../lib/clubTime';
 import { CLUB } from '../content/club';
 import { dayLabel, longDate } from '../lib/format';
 import { useStore } from '../app/store';
@@ -14,7 +15,7 @@ import { Link } from '../ui/SiteLink';
 
 const wrap = 'mx-auto max-w-[1280px]';
 const sec = 'relative px-[var(--gutter)] scroll-mt-20';
-const sub = 'mt-4 max-w-[46ch] text-[17px] leading-relaxed text-cream/85 md:text-[19px]';
+const sub = 'mt-4 max-w-[46ch] text-[17px] leading-relaxed text-cream/85 md:text-[18px]';
 const photo = 'size-full object-cover transition-transform duration-[600ms] ease-[var(--ease-out)] group-hover:scale-[1.03]';
 
 /** The next free court, live; the button opens Reservar with it chosen. */
@@ -46,8 +47,8 @@ function League({ lang }: { lang: 'es' | 'en' }) {
   const [table, setTable] = useState<Standing[]>([]);
   useEffect(() => { void api.tournament('palmasleague').then((x) => api.standings(x.id)).then(setTable).catch((e) => console.error('liga', e)); }, []);
   return (
-    <section id="torneos" className={`${sec} pt-10 md:pt-16`}>
-      <div className={`${wrap} grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-20`}>
+    <section id="torneos" className={`${sec} pt-14 md:pt-28`}>
+      <div className={`${wrap} grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-[6vw]`}>
         <Link to="/torneos" aria-label={t('home.leagueTitle')} className="group block aspect-[3/2] overflow-hidden rounded-[18px]"><img src="/photo/women-night.webp" alt="" loading="lazy" className={photo} /></Link>
         <div>
           <h2 className="t-h1">{t('home.leagueTitle')}</h2>
@@ -77,8 +78,8 @@ function Events({ lang }: { lang: 'es' | 'en' }) {
   useEffect(() => { void api.events().then((e) => setList(e.filter((x) => Date.parse(x.starts_at) > Date.now()).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).slice(0, 3))); }, []);
   const loc = lang === 'en' ? 'en-US' : 'es-MX';
   return (
-    <section id="eventos" className={`${sec} pt-28 md:pt-40`}>
-      <div className={`${wrap} grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20`}>
+    <section id="eventos" className={`${sec} pt-32 md:pt-48`}>
+      <div className={`${wrap} grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-[6vw]`}>
         <div className="max-lg:order-2">
           <h2 className="t-h1">{t('home.eventsTitle')}</h2>
           <p className={sub}>{t('home.eventsSub')}</p>
@@ -86,7 +87,7 @@ function Events({ lang }: { lang: 'es' | 'en' }) {
             <ul className="mt-7">
               {list.map((e) => (
                 <li key={e.id} className="flex min-h-[60px] items-center gap-5 border-b border-[var(--cream-16)] py-2 text-[16px]">
-                  <span className="w-[92px] shrink-0 text-[14px] text-[var(--cream-64)]">{new Date(e.starts_at).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                  <span className="w-[92px] shrink-0 text-[14px] text-[var(--cream-64)]">{clubFormat(e.starts_at, loc, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                   <span>{e.title}</span>
                 </li>
               ))}
@@ -103,7 +104,7 @@ function Events({ lang }: { lang: 'es' | 'en' }) {
 function Bolea() {
   const { t } = useTranslation();
   return (
-    <section id="restaurante" className="relative mt-28 md:mt-40">
+    <section id="restaurante" className="relative mt-32 md:mt-48">
       <div className="relative overflow-hidden">
         <img src="/photo/entrance-dusk.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-[50%_70%]" />
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-ink),transparent_30%),linear-gradient(0deg,var(--color-ink)_4%,rgb(7_20_16/.72)_40%,transparent_75%)]" />
@@ -114,9 +115,9 @@ function Bolea() {
           </div>
         </div>
       </div>
-      <ul className={`${wrap} grid grid-cols-3 gap-2.5 px-[var(--gutter)] md:gap-5 xl:px-0`}>
+      <div className="px-[var(--gutter)]"><ul className={`${wrap} grid grid-cols-3 gap-2.5 md:gap-5`}>
         {['dish-plate', 'tacos', 'sharing'].map((id) => <li key={id} className="aspect-[3/4] overflow-hidden rounded-[14px] md:aspect-[4/3] md:rounded-[18px]"><img src={`/photo/${id}.webp`} alt="" loading="lazy" className="size-full object-cover" /></li>)}
-      </ul>
+      </ul></div>
     </section>
   );
 }
@@ -131,7 +132,7 @@ export function HomeSections() {
       <League lang={lang} />
       <Events lang={lang} />
       <Bolea />
-      <section className={`${sec} pt-28 md:pt-40`}>
+      <section className={`${sec} pt-32 md:pt-48`}>
         <div className={`${wrap} grid gap-5 lg:grid-cols-2`}>
           <div className="grid gap-5">
             {([['/shop', '/video/loop-shop.webp', t('nav.shop'), t('entrada.cards.shop.desc')], ['/galeria', '/photo/lounge.webp', t('nav.gallery'), t('home.galleryDesc')]] as const).map(([to, img, title, desc]) => (

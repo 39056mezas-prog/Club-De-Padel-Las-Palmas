@@ -272,7 +272,7 @@
     "spots": "{{n}} spots",
     "matchesCount": "{{a}}/{{b}} matches",
     "fullLeague": "See the full table",
-    "openMaps": "Open in Google Maps",
+    "openMaps": "Open in Google Maps", "mapTitle": "Google map: Las Palmas Club de Pádel",
     "hours": "Hours: {{hours}}",
     "sample": "Sample events, hours and availability"
   },

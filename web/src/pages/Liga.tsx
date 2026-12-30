@@ -5,6 +5,7 @@ import { useMeta } from '../lib/seo';
 import * as api from '../lib/api';
 import { subscribeLeague } from '../lib/realtime';
 import type { Match, Round, Standing, Team, Tournament } from '../lib/types';
+import { clubFormat } from '../lib/clubTime';
 import { longDate } from '../lib/format';
 import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
@@ -51,7 +52,7 @@ export default function Liga() {
 
   return (
     <>
-    <section className="relative mx-auto min-h-dvh max-w-[1300px] px-3 pb-16 pt-[110px] md:px-[4.5vw] md:pt-[128px]">
+    <section className="relative mx-auto min-h-dvh max-w-[calc(1280px+2*var(--gutter))] px-[var(--gutter)] pb-16 pt-[110px] md:pt-[128px]">
       <div className="relative flex min-h-[144px] items-center gap-4 overflow-hidden px-4 py-5 md:h-[176px] md:gap-7 md:px-8">
         <img src="/photo/poster-jornada.webp" alt="" className="absolute inset-0 size-full object-cover object-[50%_62%] opacity-30" />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink/80 via-transparent to-ink/60" />
@@ -116,16 +117,15 @@ export default function Liga() {
             {d && shown === 'calendar' && (
               <ol className="relative ml-3 border-l border-[var(--cream-16)] py-2 pr-4 max-md:ml-4 md:m-6">
                 {d.r.map((rd) => {
-                  const when = new Date(rd.starts_at);
                   const live = rd.status === 'in_progress';
                   return (
                     <li key={rd.id} className="relative py-3 pl-6">
                       <span className={`absolute -left-[5px] top-[22px] size-2.5 rounded-full ${live ? 'bg-ball' : rd.status === 'completed' ? 'bg-free' : 'border border-[var(--cream-40)] bg-ink'}`} />
                       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                        <span className="t-data w-28 text-[18px] font-semibold">{when.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                        <span className="t-data w-28 text-[18px] font-semibold">{clubFormat(rd.starts_at, lang, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                         <span className="font-medium">{rd.label}</span>
                         {live ? <Badge t="status">{t('league.live')}</Badge> : <span className="t-label text-[10px]">{t(`liga2.roundStatus.${rd.status}`)}</span>}
-                        <span className="ml-auto text-[13px] text-[var(--cream-64)]">{t('liga2.ties', { n: d.m.filter((m) => m.round_id === rd.id).length })} · {when.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</span>
+                        <span className="ml-auto text-[13px] text-[var(--cream-64)]">{t('liga2.ties', { n: d.m.filter((m) => m.round_id === rd.id).length })} · {clubFormat(rd.starts_at, lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</span>
                       </div>
                     </li>
                   );
@@ -136,7 +136,7 @@ export default function Liga() {
               <ul>
                 {d.r.map((rd) => (
                   <li key={rd.id} className="border-t border-[var(--cream-16)] px-3 py-4 first:border-0">
-                    <div className="flex items-center gap-3"><span className="t-data text-[18px] font-semibold">{rd.label}</span>{rd.status === 'in_progress' && <Badge t="status">{t('league.live')}</Badge>}<span className="t-label ml-auto">{new Date(rd.starts_at).toLocaleDateString(lang, { day: 'numeric', month: 'short' })}</span></div>
+                    <div className="flex items-center gap-3"><span className="t-data text-[18px] font-semibold">{rd.label}</span>{rd.status === 'in_progress' && <Badge t="status">{t('league.live')}</Badge>}<span className="t-label ml-auto">{clubFormat(rd.starts_at, lang, { day: 'numeric', month: 'short' })}</span></div>
                     <ul className="mt-2 grid gap-1 sm:grid-cols-2">
                       {d.m.filter((m) => m.round_id === rd.id).map((m) => (
                         <li key={m.id} className="flex items-center justify-between gap-3 rounded-[10px] bg-white/3 px-3 py-2 text-[14px]">

@@ -1,3 +1,4 @@
+import { clubFormat } from '../lib/clubTime';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -37,7 +38,7 @@ export function Search({ open, onClose }: { open: boolean; onClose: () => void }
     { group: 'pages', label: t('gallery.eyebrow'), to: '/galeria' },
     { group: 'pages', label: 'La Bolea', sub: t('nav.restaurant'), to: '/restaurante' },
     ...COURTS.map((c) => ({ group: 'courts' as const, label: c.name[lang], sub: `${courtKind(c, lang)} · ${c.meta[lang]}`, to: '/reservar', state: { court: c.n } })),
-    ...events.map((e) => ({ group: 'events' as const, label: e.title, sub: `${t(`events.types.${e.type}`)} · ${new Date(e.starts_at).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-MX', { weekday: 'short', day: 'numeric', month: 'short' })}`, to: '/eventos' })),
+    ...events.map((e) => ({ group: 'events' as const, label: e.title, sub: `${t(`events.types.${e.type}`)} · ${clubFormat(e.starts_at, lang === 'en' ? 'en-US' : 'es-MX', { weekday: 'short', day: 'numeric', month: 'short' })}`, to: '/eventos' })),
     ...products.map((p) => ({ group: 'products' as const, label: p.name, sub: p.kind[lang], to: '/shop' })),
     ...menuSections().flatMap((s) => s.items.map((it) => ({ group: 'menu' as const, label: it.name[lang], sub: s.title[lang], to: '/restaurante' }))),
   ], [t, lang, events, products]);

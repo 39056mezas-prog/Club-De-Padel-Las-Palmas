@@ -1,6 +1,7 @@
 /* MOCK DATA — rows shaped exactly like the Supabase tables (port of legacy js/mock.js).
    The league table is the real Palmas Padel League 2026 Group A as of 22 Nov 2026.
    Opening hours are a sensible default, NOT confirmed by the club. */
+import { addDays, clubDay, clubInstant, weekday } from './clubTime';
 import type { BookingRow, ClubCourtRow, ClubHoursRow, Match, Round, Standing, Team, Tournament } from './types';
 
 const CLUB = 'las-palmas';
@@ -27,19 +28,19 @@ export const club_hours: ClubHoursRow[] = [0, 1, 2, 3, 4, 5, 6].map((weekday) =>
 /** A believable week of bookings (deterministic), so the grid is never empty. */
 export const bookings: BookingRow[] = (() => {
   const out: BookingRow[] = [];
-  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const today = clubDay();
   let s = 7;
   const rnd = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
   for (let d = 0; d < 7; d++) {
-    const day = new Date(today); day.setDate(today.getDate() + d);
+    const day = addDays(today, d);
     for (const c of club_courts) {
       for (let hh = 7; hh <= 21; hh += 1.5) {
-        const weekend = day.getDay() === 0 || day.getDay() === 6;
+        const weekend = weekday(day) === 0 || weekday(day) === 6;
         const peak = hh >= 17 || (weekend && hh >= 9);
         if (rnd() < (peak ? 0.42 : 0.12)) {
-          const st = new Date(day); st.setHours(Math.floor(hh), (hh % 1) * 60, 0, 0);
+          const st = clubInstant(day, `${String(Math.floor(hh)).padStart(2, '0')}:${hh % 1 ? '30' : '00'}`);
           const en = new Date(st.getTime() + 90 * 60000);
-          out.push({ id: `b${out.length}`, club_court_id: c.id, during_start: iso(st), during_end: iso(en), status: 'confirmed', source: rnd() < 0.4 ? 'walk_in' : 'web', contact_name: null, created_at: iso(today) });
+          out.push({ id: `b${out.length}`, club_court_id: c.id, during_start: iso(st), during_end: iso(en), status: 'confirmed', source: rnd() < 0.4 ? 'walk_in' : 'web', contact_name: null, created_at: iso(clubInstant(today)) });
         }
       }
     }

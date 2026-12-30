@@ -1,5 +1,6 @@
 /* Events, shaped like the Supabase `events` table. In mock mode the sample week is generated
    around today so the page is never empty; the page shows "Datos de muestra" while it is. */
+import { addDays, clubDay, clubInstant, weekday } from '../lib/clubTime';
 export type EventType = 'liga' | 'americano' | 'torneo' | 'clinica' | 'social';
 export interface ClubEvent {
   id: string; type: EventType; title: string; subtitle: string;
@@ -11,16 +12,14 @@ export interface ClubEvent {
 }
 
 /** Next time that weekday comes round (0 = Monday); 7 or more = the week after. */
-const at = (weekday: number, hhmm: string) => {
-  const [h, m] = hhmm.split(':').map(Number);
-  const d = new Date(); d.setHours(h, m, 0, 0);
-  d.setDate(d.getDate() + ((weekday % 7) - ((d.getDay() + 6) % 7) + 7) % 7);
-  if (d.getTime() < Date.now()) d.setDate(d.getDate() + 7);
-  d.setDate(d.getDate() + 7 * Math.floor(weekday / 7));
-  return d.toISOString();
+const at = (day: number, hhmm: string) => {
+  const today = clubDay();
+  let d = addDays(today, ((day % 7) - ((weekday(today) + 6) % 7) + 7) % 7);
+  if (clubInstant(d, hhmm).getTime() < Date.now()) d = addDays(d, 7);
+  return clubInstant(addDays(d, 7 * Math.floor(day / 7)), hhmm).toISOString();
 };
 
-const until = (startISO: string, hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); const d = new Date(startISO); d.setHours(h, m, 0, 0); return d.toISOString(); };
+const until = (startISO: string, hhmm: string) => clubInstant(clubDay(startISO), hhmm).toISOString();
 
 export function sampleEvents(): ClubEvent[] {
   return [

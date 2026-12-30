@@ -28,12 +28,15 @@ The club's site rebuilt as a real 3D website. The plan lives in the claude.ai pr
 - The owner wants no Playtomic on the site (December 29, 2026): this site replaces it. Every booking link goes to `/reservar`. Use `Link` from `ui/SiteLink.tsx`, never the router's.
 - A web booking is confirmed at once (`auto_confirm` in `las_palmas.club_booking_settings`), so nobody arrives to a released court. The club sees, cancels and blocks courts at `/recepcion` with the staff key (`pages/Recepcion.tsx`, not linked from the site). Never commit that key.
 - **Every page leads to the restaurant, the tournaments and the events** (the owner's rule, December 30, 2026): `ui/ClubLinks.tsx` closes each page; on one of those three the Shop takes its place. The home has them as scroll-down sections (`pages/HomeSections.tsx`), `/club` as its cards. An e2e test checks it.
+- Side margins are wide (`--gutter`, 10vw on a computer; the owner's choice, December 30, 2026). Every green page uses it with a 1280px column; no page sets its own side padding (only `/club` narrows it below 1280px, for its five cards).
+- `ui/Directions.tsx` shows Google's own map (`CLUB.mapEmbedUrl`, no key needed).
 - Grids close their last row with `ui/PromoTile.tsx`.
 
 ## Rules
 - Courts have no surface categories (no "arcilla"/"cristal" in the UI): they are all the same except the 1v1, court 9. `floor` is only the paint in the 3D.
 - The service_role key and the DB password never go in `web/`. All official writes go through edge functions.
 - Keep the `api.ts` contract stable.
+- Days and hours are always the club's (America/Tijuana), whatever clock the visitor's device has: use `web/src/lib/clubTime.ts`, never `getHours()`, `setHours()` or a zoneless `new Date('…T00:00')`.
 - Every UI string lives in `web/src/i18n/{es,en}.json`. ES comes first, and a test checks that both files have the same keys.
 - Use the design tokens in `web/src/styles.css` and the components in `web/src/ui/`. No page styles its own nav, buttons or cards. On the green pages orange (`ball`, `.btn-cta`) is the action. On the white booking pages green (`brand`, `.desk-cta`) is the action and orange is only the chosen court and the map pin. Small orange labels use `--color-ball-text`.
 - Respect `prefers-reduced-motion`: cut camera moves and use 200 ms fades.

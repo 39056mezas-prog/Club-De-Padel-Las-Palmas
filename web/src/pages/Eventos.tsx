@@ -8,7 +8,8 @@ import type { ClubEvent } from '../content/events';
 import type { Standing, TakenRange, Tournament } from '../lib/types';
 import { CLUB, MEMBERSHIP } from '../content/club';
 import { COURTS, courtKind, type Court } from '../content/courts';
-import { dayISO, freeCourtsAt, isTaken, type Slot } from '../lib/slots';
+import { clubDays, clubFormat } from '../lib/clubTime';
+import { freeCourtsAt, isTaken, type Slot } from '../lib/slots';
 import { contactLink } from '../lib/contact';
 import { dayLabel, longDate } from '../lib/format';
 import { useBackdrop } from '../app/backdrop';
@@ -31,7 +32,7 @@ const more = 'inline-flex min-h-11 shrink-0 items-center text-[14px] font-medium
 const shade = 'absolute inset-0 bg-gradient-to-t from-ink via-ink/65 to-transparent';
 const hero = 'relative h-[400px] overflow-hidden rounded-[18px] border border-[var(--cream-16)] lg:h-[clamp(360px,32vw,520px)]';
 const locale = (l: Lang) => (l === 'en' ? 'en-US' : 'es-MX');
-const when = (e: ClubEvent, lang: Lang) => { const d = new Date(e.starts_at); return [d.toLocaleDateString(locale(lang), { weekday: 'short', day: 'numeric', month: 'short' }), d.toLocaleTimeString(locale(lang), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })]; };
+const when = (e: ClubEvent, lang: Lang) => { return [clubFormat(e.starts_at, locale(lang), { weekday: 'short', day: 'numeric', month: 'short' }), clubFormat(e.starts_at, locale(lang), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })]; };
 
 /** Wide slides with the neighbours peeking in on both sides; it goes round without an end. */
 function Carousel({ items, lang }: { items: ClubEvent[]; lang: Lang }) {
@@ -100,7 +101,7 @@ function BookingBar({ lang }: { lang: Lang }) {
   const { t } = useTranslation();
   const nav = useNavigate();
   const setAssigned = useStore((s) => s.setAssigned);
-  const days = useMemo(() => Array.from({ length: CLUB.daysAhead }, (_, k) => dayISO(new Date(new Date().setHours(12, 0, 0, 0) + k * DAY))), []);
+  const days = useMemo(() => clubDays(CLUB.daysAhead), []);
   const [day, setDay] = useState('');
   const [start, setStart] = useState('');
   const [mode, setMode] = useState<'doubles' | 'solo'>('doubles');
@@ -150,7 +151,7 @@ function Available({ lang }: { lang: Lang }) {
   const [d, setD] = useState<{ tomorrow: boolean; rows: { court: Court; slot: Slot | null }[] } | null>(null);
   const load = useCallback(async () => {
     for (const k of [0, 1]) {
-      const { slots, taken } = await api.daySlots(dayISO(new Date(Date.now() + k * DAY)));
+      const { slots, taken } = await api.daySlots(clubDays(2)[k]);
       const open = slots.filter((s) => Date.parse(s.startISO) > Date.now() + LEAD_MS);
       if (!open.length && k === 0) continue;
       setD({ tomorrow: k === 1, rows: COURTS.map((court) => ({ court, slot: open.find((s) => !isTaken(court.id, s, taken)) ?? null })) });
@@ -283,13 +284,13 @@ export default function Eventos() {
   }, []);
   return (
     <>
-      <header className="relative px-5 pt-[128px] md:px-8 md:pt-[168px]"><div className="mx-auto max-w-[1280px]">
+      <header className="relative px-[var(--gutter)] pt-[128px] md:pt-[168px]"><div className="mx-auto max-w-[1280px]">
         <p className="t-label anim-rise">{t('kicker')}</p>
         <h1 className="t-display anim-rise mt-3">{t('nav.events')}</h1>
         <p className="anim-rise mt-2 max-w-[44ch] text-[18px] text-cream/85 md:text-[22px]">{t('events.pageSub')}</p>
       </div></header>
-      <div className="relative mt-10 bg-gradient-to-b from-transparent to-ink to-[320px] px-5 md:px-8">
-        <div className="mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)] gap-16 md:gap-20">
+      <div className="relative mt-10 bg-gradient-to-b from-transparent to-ink to-[320px] px-[var(--gutter)]">
+        <div className="mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)] gap-20 md:gap-28">
           {events && !events.length ? <LeagueHero lang={lang} /> : <Carousel items={(events ?? []).filter((e) => e.featured)} lang={lang} />}
           <BookingBar lang={lang} />
           <Available lang={lang} />
