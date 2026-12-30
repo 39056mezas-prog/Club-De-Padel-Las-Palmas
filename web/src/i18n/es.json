@@ -1,5 +1,7 @@
 {
   "nav": {
+    "play": "Jugar",
+    "theClub": "El club",
     "home": "Inicio",
     "courts": "Canchas",
     "league": "Torneos",

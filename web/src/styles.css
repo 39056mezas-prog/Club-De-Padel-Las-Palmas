@@ -103,6 +103,9 @@ input[data-bare]:focus-visible { outline: none; }
 
 /* one steady green on every page, so a sunset or a bright photo behind never recolors the bar */
 .glass-nav { background: rgb(9 36 27 / .92); -webkit-backdrop-filter: blur(18px) saturate(40%); backdrop-filter: blur(18px) saturate(40%); border: 1px solid var(--cream-16); box-shadow: 0 16px 40px -18px rgb(0 0 0 / .6); }
+/* the drop-down tabs: solid, because glass inside the bar's glass cannot blur the page */
+.nav-drop { background: rgb(9 36 27 / .98); border: 1px solid var(--cream-16); box-shadow: 0 24px 50px -20px rgb(0 0 0 / .7); }
+html[data-tone='light'] .nav-drop { background: #fff; box-shadow: 0 24px 50px -22px rgb(8 20 14 / .45); }
 .glass-card, .book-panel { background: linear-gradient(150deg, rgb(20 58 45 / .92), rgb(9 32 25 / .94)); border: 1px solid var(--cream-16); box-shadow: 0 30px 70px -30px rgb(0 0 0 / .8); }
 .glass-card { border-radius: 18px; }
 
