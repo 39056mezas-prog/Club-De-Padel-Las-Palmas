@@ -4,18 +4,74 @@ import { Link } from './SiteLink';
 import { useTranslation } from 'react-i18next';
 import { Search } from './Search';
 
-/** One bar for the whole site (the owner's choice, December 30, 2026): the same links, order, sizes and button on every
-    page, with no icons on the links. A page never changes the bar; the booking pages only turn its colors to white. */
-const LINKS = [
+/** One bar for the whole site (the owner's choice, December 30, 2026): the same tabs, order, sizes and button on every
+    page, with no icons on the links. A page never changes the bar; the booking pages only turn its colors to white.
+    The owner found seven links in a row too crowded, so they live in two drop-down tabs. */
+type Leaf = { to: string; key: string; on?: string[] };
+type Tab = Leaf | { key: string; items: Leaf[] };
+const TABS: Tab[] = [
   { to: '/', key: 'home', on: ['/', '/club'] },
-  { to: '/reservar', key: 'courts' },
-  { to: '/torneos', key: 'league' },
-  { to: '/eventos', key: 'events' },
-  { to: '/shop', key: 'shop' },
-  { to: '/restaurante', key: 'restaurant' },
-  { to: '/galeria', key: 'gallery' },
-] as const;
-const isOn = (l: (typeof LINKS)[number], path: string) => ('on' in l ? (l.on as readonly string[]).includes(path) : path.startsWith(l.to));
+  { key: 'play', items: [{ to: '/reservar', key: 'courts' }, { to: '/torneos', key: 'league' }, { to: '/eventos', key: 'events' }] },
+  { key: 'theClub', items: [{ to: '/restaurante', key: 'restaurant' }, { to: '/shop', key: 'shop' }, { to: '/galeria', key: 'gallery' }] },
+];
+const isOn = (l: Tab, path: string): boolean => ('items' in l ? l.items.some((i) => isOn(i, path)) : l.on ? l.on.includes(path) : path.startsWith(l.to));
+
+const Chevron = ({ up }: { up: boolean }) => <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform duration-[220ms] ${up ? 'rotate-180' : ''}`}><path d="m2 3.5 3 3 3-3" /></svg>;
+
+const tabClass = (on: boolean) => `relative flex h-10 items-center gap-2 whitespace-nowrap px-4 text-[14px] ${on ? 'text-cream after:absolute after:inset-x-4 after:bottom-0 after:h-[2px] after:bg-ball light:after:bg-brand' : 'text-cream/85 hover:text-cream'}`;
+
+/** A drop-down tab: opens under the mouse, with a tap or with the keyboard. Closes with Esc, or when the mouse or the focus leaves. */
+function DropTab({ tab, path, tap }: { tab: Extract<Tab, { items: Leaf[] }>; path: string; tap: (to: string) => () => void }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const hover = useRef(false);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => setOpen(false), [path]);
+  const id = `tab-${tab.key}`;
+  return (
+    <li className="relative"
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') { clearTimeout(timer.current); hover.current = true; setOpen(true); } }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') { hover.current = false; timer.current = window.setTimeout(() => setOpen(false), 160); } }}
+      onBlur={(e) => { if (!hover.current && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
+      onKeyDown={(e) => { if (e.key === 'Escape' && open) { setOpen(false); button.current?.focus(); } }}>
+      <button ref={button} aria-expanded={open} aria-controls={id} onClick={(e) => { e.currentTarget.focus(); setOpen((o) => hover.current || !o); }} className={tabClass(isOn(tab, path))}>{t(`nav.${tab.key}`)}<Chevron up={open} /></button>
+      {open && (
+        <div id={id} className="absolute left-1/2 top-full w-[200px] -translate-x-1/2 pt-4">
+          <ul className="nav-drop anim-fade rounded-[18px] p-2">
+            {tab.items.map((l) => {
+              const on = isOn(l, path);
+              return <li key={l.to}><Link to={l.to} onClick={() => { tap(l.to)(); setOpen(false); }} aria-current={on ? 'page' : undefined}
+                className={`flex h-11 items-center rounded-[12px] px-4 text-[15px] ${on ? 'bg-white/8 text-cream light:bg-brand/10' : 'text-cream/85 hover:bg-white/6 hover:text-cream light:hover:bg-brand/6'}`}>{t(`nav.${l.key}`)}</Link></li>;
+            })}
+          </ul>
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** The phone menu: the same tabs as the bar. A drop-down tab opens in place, and the one with the current page starts open. */
+function PhoneTabs({ path, tap }: { path: string; tap: (to: string) => () => void }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(() => TABS.find((x) => 'items' in x && isOn(x, path))?.key);
+  const row = 'flex h-12 w-full items-center justify-between rounded-[14px] px-4 text-[20px] font-light light:text-[18px] light:font-normal';
+  const leaf = (l: Leaf, cls: string) => {
+    const on = isOn(l, path);
+    return <li key={l.to}><Link to={l.to} onClick={tap(l.to)} aria-current={on ? 'page' : undefined} className={`${cls} ${on ? 'bg-white/8 text-cream light:bg-white light:font-semibold' : 'text-cream/85 light:hover:bg-white/60'}`}>{t(`nav.${l.key}`)}</Link></li>;
+  };
+  return (
+    <ul className="grid gap-1">
+      {TABS.map((tab) => !('items' in tab) ? leaf(tab, row) : (
+        <li key={tab.key}>
+          <button aria-expanded={open === tab.key} aria-controls={`phone-${tab.key}`} onClick={() => setOpen((o) => (o === tab.key ? undefined : tab.key))} className={`${row} text-cream`}>{t(`nav.${tab.key}`)}<Chevron up={open === tab.key} /></button>
+          {open === tab.key && <ul id={`phone-${tab.key}`} className="anim-fade grid pb-2 pl-4">{tab.items.map((l) => leaf(l, 'flex h-11 items-center rounded-[12px] px-4 text-[17px]'))}</ul>}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function LangToggle() {
   const { i18n } = useTranslation();
@@ -70,12 +126,7 @@ export function Nav() {
 
   const menu = open && (
     <div id="mobile-menu" className="glass glass-strong anim-rise pointer-events-auto mt-2 rounded-[24px] p-3 lg:hidden">
-      <ul className="grid">
-        {LINKS.map((l) => {
-          const on = isOn(l, path);
-          return <li key={l.to}><Link to={l.to} onClick={tap(l.to)} aria-current={on ? 'page' : undefined} className={`flex h-12 items-center rounded-[14px] px-4 text-[20px] font-light light:rounded-full light:px-5 light:text-[17px] light:font-normal ${on ? 'bg-white/6 text-cream light:bg-white light:font-semibold' : 'text-[var(--cream-64)] light:text-cream light:hover:bg-white/60'}`}>{t(`nav.${l.key}`)}</Link></li>;
-        })}
-      </ul>
+      <PhoneTabs path={path} tap={tap} />
       <div className="mt-2 flex items-center justify-between px-2 pb-1">
         <button onClick={() => { setOpen(false); setSearching(true); }} className="flex h-10 items-center gap-2 px-2 text-[14px] text-[var(--cream-64)]"><Glass />{t('nav.search')}</button>
         <LangToggle />
@@ -90,12 +141,10 @@ export function Nav() {
         <div className="mr-auto pl-2 md:pl-0">
           <Link to="/" onClick={tap('/')} aria-label="Las Palmas Club de Pádel, inicio" className="flex h-14 w-fit shrink-0 items-center pr-3"><img src="/img/logo-lockup.webp" alt="" width="118" height="36" className="h-8 w-auto" /></Link>
         </div>
-        <ul className="hidden items-center lg:flex xl:gap-1">
-          {LINKS.map((l) => {
-            const on = isOn(l, path);
-            return <li key={l.to}><Link to={l.to} onClick={tap(l.to)} aria-current={on ? 'page' : undefined}
-              className={`relative flex h-10 items-center whitespace-nowrap px-3 text-[14px] xl:px-4 ${on ? 'text-cream after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-ball light:after:bg-brand' : 'text-cream/85 hover:text-cream'}`}>{t(`nav.${l.key}`)}</Link></li>;
-          })}
+        <ul className="hidden items-center gap-2 lg:flex">
+          {TABS.map((tab) => 'items' in tab ? <DropTab key={tab.key} tab={tab} path={path} tap={tap} /> : (
+            <li key={tab.key}><Link to={tab.to} onClick={tap(tab.to)} aria-current={isOn(tab, path) ? 'page' : undefined} className={tabClass(isOn(tab, path))}>{t(`nav.${tab.key}`)}</Link></li>
+          ))}
         </ul>
         <div className="flex items-center justify-end gap-2.5">
           <button aria-label={t('nav.search')} onClick={() => setSearching(true)} className="hidden size-10 place-items-center rounded-full text-cream/85 hover:text-cream lg:grid"><Glass /></button>

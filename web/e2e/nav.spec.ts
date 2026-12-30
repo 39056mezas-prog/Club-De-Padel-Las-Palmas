@@ -32,6 +32,35 @@ test('the phone menu closes with Esc, a tap outside, or a tap on the current pag
   await expect(menu).toBeHidden();
 });
 
+test('the drop-down tabs lead to every page', async ({ page, isMobile }) => {
+  const nav = isMobile ? page.locator('#mobile-menu') : page.getByRole('navigation', { name: 'Principal' });
+  for (const [tab, link, to] of [['Jugar', 'Canchas', '/reservar'], ['Jugar', 'Torneos', '/torneos'], ['Jugar', 'Eventos', '/eventos'], ['El club', 'Restaurante', '/restaurante'], ['El club', 'Shop', '/shop'], ['El club', 'Galería', '/galeria']]) {
+    await page.goto('/?tier=poster');
+    if (isMobile) await page.locator('[aria-controls=mobile-menu]').click();
+    await nav.getByRole('button', { name: tab }).click();
+    await nav.getByRole('link', { name: link, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${to}$`));
+  }
+});
+
+test('a drop-down tab works with the keyboard and closes with Esc or a click outside', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the phone menu has its own test');
+  await page.goto('/?tier=poster');
+  const tab = page.getByRole('button', { name: 'Jugar' }), link = page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Torneos' });
+  await tab.focus();
+  await page.keyboard.press('Enter');
+  await expect(link).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(link).toBeHidden();
+  await expect(tab).toBeFocused();
+  await tab.hover();
+  await expect(link).toBeVisible();
+  await tab.click();
+  await expect(link).toBeVisible();
+  await page.mouse.click(700, 600);
+  await expect(link).toBeHidden();
+});
+
 test('the logo leads to the top of the home page from every page, the home page too', async ({ page }) => {
   for (const path of PAGES) {
     await page.goto(`${path}?tier=poster`);

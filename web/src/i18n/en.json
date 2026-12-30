@@ -1,5 +1,7 @@
 {
   "nav": {
+    "play": "Play",
+    "theClub": "The club",
     "home": "Home",
     "courts": "Courts",
     "league": "League",
