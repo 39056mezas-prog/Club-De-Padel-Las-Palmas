@@ -29,13 +29,13 @@ export default function Galeria() {
 
   return (
     <>
-    <section className="relative flex min-h-dvh flex-col items-center px-4 pb-10 pt-[96px] md:px-[78px] md:pt-[120px]">
+    <section className="relative flex min-h-dvh flex-col items-center px-[var(--gutter)] pb-10 pt-[104px] md:pt-[140px]">
       <p className="text-[15px]">{t('gallery.eyebrow')}</p>
       <h1 className="t-light mt-3 text-center">{t('gallery.title')}</h1>
       <div className="mt-5 flex gap-[5px]" role="group" aria-label={t('gallery.filter')}>
         {TAGS.map((k) => <button key={k} aria-pressed={tag === k} onClick={() => { setTag(k); setAt(null); }} className={`chip h-[33px] px-3 text-[11px] max-md:h-10 ${tag === k ? 'chip-on' : ''}`}>{t(`gallery.tags.${k}`)}</button>)}
       </div>
-      <ul className="mt-6 grid w-full max-w-[1500px] auto-rows-auto grid-cols-2 gap-[10px] md:grid-cols-6">
+      <ul className="mt-8 grid w-full max-w-[1280px] auto-rows-auto grid-cols-2 gap-[10px] md:grid-cols-6">
         {set.map((p, i) => (
           <li key={p.id} className={i % 11 === 0 ? 'col-span-2' : ''}>
             <button onClick={() => setAt(i)} aria-label={p[lang]} className={`photo-tile group w-full ${i % 11 === 0 ? 'aspect-[2.05/1]' : 'aspect-square'}`}>

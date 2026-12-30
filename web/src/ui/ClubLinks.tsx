@@ -15,7 +15,7 @@ export function ClubLinks({ here, className }: { here?: Place; className?: strin
   const { t } = useTranslation();
   const keys = (['restaurant', 'league', 'events', 'shop'] as Place[]).filter((k) => k !== here).slice(0, 3);
   return (
-    <nav aria-labelledby="club-links" className={className ?? 'relative bg-ink px-[var(--gutter)] pt-20 md:pt-24'}>
+    <nav aria-labelledby="club-links" className={className ?? 'relative bg-ink px-[var(--gutter)] pt-24 md:pt-32'}>
       <div className="mx-auto max-w-[1280px]">
         <h2 id="club-links" className="t-h2 light:!font-title">{t('events.more')}</h2>
         <ul className="mt-6 grid gap-4 md:grid-cols-[1.45fr_1fr_1fr] md:gap-5">

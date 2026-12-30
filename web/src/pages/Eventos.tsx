@@ -284,13 +284,13 @@ export default function Eventos() {
   }, []);
   return (
     <>
-      <header className="relative px-5 pt-[128px] md:px-8 md:pt-[168px]"><div className="mx-auto max-w-[1280px]">
+      <header className="relative px-[var(--gutter)] pt-[128px] md:pt-[168px]"><div className="mx-auto max-w-[1280px]">
         <p className="t-label anim-rise">{t('kicker')}</p>
         <h1 className="t-display anim-rise mt-3">{t('nav.events')}</h1>
         <p className="anim-rise mt-2 max-w-[44ch] text-[18px] text-cream/85 md:text-[22px]">{t('events.pageSub')}</p>
       </div></header>
-      <div className="relative mt-10 bg-gradient-to-b from-transparent to-ink to-[320px] px-5 md:px-8">
-        <div className="mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)] gap-16 md:gap-20">
+      <div className="relative mt-10 bg-gradient-to-b from-transparent to-ink to-[320px] px-[var(--gutter)]">
+        <div className="mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)] gap-20 md:gap-28">
           {events && !events.length ? <LeagueHero lang={lang} /> : <Carousel items={(events ?? []).filter((e) => e.featured)} lang={lang} />}
           <BookingBar lang={lang} />
           <Available lang={lang} />

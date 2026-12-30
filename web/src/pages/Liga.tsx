@@ -52,7 +52,7 @@ export default function Liga() {
 
   return (
     <>
-    <section className="relative mx-auto min-h-dvh max-w-[1300px] px-3 pb-16 pt-[110px] md:px-[4.5vw] md:pt-[128px]">
+    <section className="relative mx-auto min-h-dvh max-w-[calc(1280px+2*var(--gutter))] px-[var(--gutter)] pb-16 pt-[110px] md:pt-[128px]">
       <div className="relative flex min-h-[144px] items-center gap-4 overflow-hidden px-4 py-5 md:h-[176px] md:gap-7 md:px-8">
         <img src="/photo/poster-jornada.webp" alt="" className="absolute inset-0 size-full object-cover object-[50%_62%] opacity-30" />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink/80 via-transparent to-ink/60" />

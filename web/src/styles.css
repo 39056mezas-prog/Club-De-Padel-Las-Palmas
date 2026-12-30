@@ -47,9 +47,9 @@
   --glass: rgb(14 47 35 / .6);
   --color-ball-text: #fb7430; /* orange for small labels */
   --shade: 7 20 16; /* green-black over photos and film, never the paper color */
-  --gutter: 64px;
+  --gutter: 10vw; /* wide side margins: the owner's choice, December 30, 2026 */
 }
-@media (max-width: 767px) { :root { --gutter: 20px; } }
+@media (max-width: 767px) { :root { --gutter: 24px; } }
 
 html, body, #root { height: 100%; }
 body {
@@ -68,7 +68,7 @@ input[data-bare]:focus-visible { outline: none; }
 
 /* ── Type scale ── */
 .t-display { font-family: var(--font-serif); font-weight: 400; font-size: clamp(56px, 8.2vw, 112px); line-height: .98; letter-spacing: -.01em; }
-.t-h1 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(44px, 5.6vw, 76px); line-height: 1; letter-spacing: -.01em; }
+.t-h1 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(44px, 4.7vw, 72px); line-height: 1; letter-spacing: -.01em; }
 .t-h2 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(34px, 3.4vw, 46px); line-height: 1.04; }
 .t-h3 { font-family: var(--font-serif); font-weight: 400; font-size: 32px; line-height: 1.08; }
 .t-data { font-family: var(--font-data); text-transform: uppercase; letter-spacing: .04em; }

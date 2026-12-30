@@ -8,7 +8,7 @@ export function Footer() {
   const { t } = useTranslation();
   const a = 'inline-flex min-h-11 items-center hover:underline underline-offset-4';
   return (
-    <footer className="relative z-10 bg-ink px-[var(--gutter)] pb-28 pt-20 text-[13px] text-[var(--cream-64)] md:pb-8">
+    <footer className="relative z-10 bg-ink px-[var(--gutter)] pb-28 pt-24 text-[13px] text-[var(--cream-64)] md:pb-8">
       <div className="mx-auto max-w-[1280px] border-t border-[var(--cream-16)] pt-8">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
         <img src="/img/logo-lockup.webp" alt="Las Palmas Club de Pádel" width="118" height="36" className="h-9 w-auto" />
