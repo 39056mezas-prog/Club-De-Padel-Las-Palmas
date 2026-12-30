@@ -110,6 +110,12 @@ input[data-bare]:focus-visible { outline: none; }
 /* the one sheet under every page: see-through on a computer, near white on a phone */
 .desk-sheet { background: rgb(251 250 247 / .93); -webkit-backdrop-filter: blur(30px) saturate(130%); backdrop-filter: blur(30px) saturate(130%); }
 @media (min-width: 1024px) { .desk-sheet { background: rgb(252 251 248 / .86); -webkit-backdrop-filter: blur(14px) brightness(1.3); backdrop-filter: blur(14px) brightness(1.3); } }
+/* the home page: white on the dusk film, so its one button is white with green words */
+.home { --desk-cta: #fff; --desk-cta-ink: var(--color-brand); }
+.home .btn-line { border-color: rgb(255 255 255 / .6); background: rgb(11 10 16 / .3); }
+.home .btn-line:hover { background: rgb(11 10 16 / .55); }
+@media (max-width: 767px) { .home .font-title:not(h1) { font-size: 18px; text-wrap: balance; } .home .btn-line { padding-inline: 20px; font-size: 15px; } }
+.home-shade { background: radial-gradient(ellipse 62% 40% at 50% 50%, rgb(11 10 16 / .42), transparent), linear-gradient(180deg, rgb(11 10 16 / .12), rgb(11 10 16 / .06) 55%, rgb(11 10 16 / .62)); }
 /* the gardens melt into the sheet on all four sides */
 .world-slot > .world { inset: 0; --e: linear-gradient(#0000, #000 13%, #000 87%, #0000); --f: linear-gradient(90deg, #0000, #000 9%, #000 91%, #0000); -webkit-mask-image: var(--e), var(--f); mask-image: var(--e), var(--f); -webkit-mask-composite: source-in; mask-composite: intersect; }
 @media (min-height: 601px) { .desk form .desk-field::placeholder { color: transparent; } }

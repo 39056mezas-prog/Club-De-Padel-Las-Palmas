@@ -14,7 +14,7 @@ export function useBackdrop(src: string | null, opts: { blur?: boolean; dim?: nu
 
 /* A clip between stops (the walk-in, ~2.5 s). It is a transition, not a screen: it plays full screen
    over everything, and on its last frame crossfades (~150 ms) to the page. Tap or Esc cuts straight to the end. */
-export interface Clip { sources: { src: string; type: string }[]; poster: string }
+export interface Clip { sources: { src: string; type: string }[]; poster: string; /** already shot at dusk: no evening grade on top */ graded?: boolean }
 interface Transition { clip: Clip | null; play: (c: Clip) => Promise<void>; end: () => void; resolve: (() => void) | null }
 export const useTransition = create<Transition>((set, get) => ({
   clip: null,

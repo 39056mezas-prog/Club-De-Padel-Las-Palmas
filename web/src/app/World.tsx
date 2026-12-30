@@ -62,10 +62,10 @@ function TransitionPlayer() {
     <div aria-hidden onClick={finish} className={`fixed inset-0 z-30 cursor-pointer bg-ink transition-opacity duration-150 ease-linear ${fading ? 'opacity-0' : 'opacity-100'}`}>
       <video poster={clip.poster} autoPlay muted playsInline preload="auto" onEnded={finish} onError={finish}
         onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration && v.duration - v.currentTime < 0.15) finish(); }}
-        className="size-full object-cover" style={{ filter: GRADE_FILTER }}>
+        className="size-full object-cover" style={clip.graded ? undefined : { filter: GRADE_FILTER }}>
         {clip.sources.map((s) => <source key={s.src} src={s.src} type={s.type} />)}
       </video>
-      <div className="pointer-events-none absolute inset-0" style={{ background: GRADE_OVERLAY }} />
+      {!clip.graded && <div className="pointer-events-none absolute inset-0" style={{ background: GRADE_OVERLAY }} />}
     </div>
   );
 }
