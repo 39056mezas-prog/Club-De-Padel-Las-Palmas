@@ -1,6 +1,6 @@
 /** Depth: photos and titles shift a little when the phone tilts or the page scrolls, and stand still the rest of the time.
     One loop for the whole site; it sleeps when nothing moves. Reduced motion turns it off,
-    and the white booking pages stay still (styles.css, .depth). */
+    and the booking pages stay still (styles.css, .depth). */
 import { useSyncExternalStore } from 'react';
 import { prefersReducedMotion } from '../ui/motion';
 

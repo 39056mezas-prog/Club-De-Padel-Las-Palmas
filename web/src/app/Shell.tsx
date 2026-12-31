@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { Nav } from '../ui/Nav';
 import { World } from './World';
@@ -9,7 +9,8 @@ import { detectTier } from '../three/quality';
 export function Shell() {
   const setTier = useStore((s) => s.setTier);
   const loc = useLocation();
-  useTone(loc.pathname.startsWith('/reservar'));
+  useTone(false);
+  useLayoutEffect(() => { document.documentElement.toggleAttribute('data-still', loc.pathname.startsWith('/reservar')); }, [loc.pathname]);
   useEffect(() => setTier(detectTier()), [setTier]);
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   return (

@@ -11,7 +11,7 @@
 
 /* a short, wide window: a laptop with browser zoom */
 @custom-variant short (@media (min-width: 768px) and (max-height: 600px));
-/* the white booking pages: Shell and Recepcion set data-tone (app/tone.ts) */
+/* the white front desk (/recepcion): Shell and Recepcion set data-tone (app/tone.ts) */
 @custom-variant light (html[data-tone='light'] &);
 
 /* ── Design tokens: one system across the site (plan § Design language) ── */
@@ -46,6 +46,10 @@
   --cream-40: rgb(236 239 226 / .4);
   --glass: rgb(14 47 35 / .6);
   --color-ball-text: #fb7430; /* orange for small labels */
+  --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", Inter, system-ui, sans-serif;
+  /* the booking: orange acts, green is what you chose */
+  --desk-cta: #f76114; --desk-cta-bg: linear-gradient(180deg, #ff8a24, #fb6410 70%); --desk-cta-ink: #071410; --desk-on: #1f6243; --desk-off: rgb(31 50 42 / .96); --desk-err: #ffb492;
+  --field: rgb(255 255 255 / .07); --field-on: rgb(255 255 255 / .13); --field-line: rgb(236 239 226 / .2);
   --shade: 7 20 16; /* green-black over photos and film, never the paper color */
   --gutter: 10vw; /* wide side margins: the owner's choice, December 30, 2026 */
 }
@@ -114,7 +118,7 @@ html[data-tone='light'] .nav-drop { background: #fff; box-shadow: 0 24px 50px -2
 
 /* layers that move with the phone and the scroll (app/tilt.ts); the booking pages stay still */
 .depth { will-change: translate; }
-html[data-tone='light'] .depth { inset: 0 !important; translate: none !important; will-change: auto; }
+html[data-still] .depth { inset: 0 !important; translate: none !important; will-change: auto; }
 @media (prefers-reduced-motion: reduce) { .depth { will-change: auto; } }
 
 /* ── Motion tokens (mirrors src/ui/motion.ts) ── */
@@ -143,17 +147,14 @@ html[data-tone='light'] .depth { inset: 0 !important; translate: none !important
 .world canvas { display: block; }
 .world-shade { background: linear-gradient(90deg, rgb(7 20 16 / .72), transparent 45%), radial-gradient(ellipse 70% 80% at 54% 46%, rgb(7 20 16 / .12) 30%, rgb(7 20 16 / .88) 120%); }
 
-/* ── The booking pages: /reservar, its confirmation and /recepcion are white (the owner's choice, December 30, 2026) ──
-   Light glass after iOS (a web approximation, not Apple's own material): the court photo behind, one tint, capsules,
-   44 px targets. Glass only on what floats; what lies on the glass is a plain white fill, never more glass. */
+/* ── The club's front desk page (/recepcion) is white: light glass, green buttons ── */
 html[data-tone='light'] {
   color-scheme: light;
   --color-ink: #f5f2ea; --color-cream: #14211b; --color-panel: #ffffff;
   --cream-16: rgb(20 33 27 / .14); --cream-64: rgb(20 33 27 / .78); --cream-40: rgb(20 33 27 / .55);
-  --color-brand: #0f3d2c; --desk-cta: #0f3d2c; --desk-cta-ink: #ffffff;
+  --color-brand: #0f3d2c; --desk-cta: #0f3d2c; --desk-cta-bg: #0f3d2c; --desk-cta-ink: #ffffff; --desk-off: rgb(20 33 27 / .08); --desk-err: #a8330f; --field: rgb(255 255 255 / .72); --field-on: #fff; --field-line: rgb(20 33 27 / .2);
   --glass-fill: linear-gradient(160deg, rgb(255 255 255 / .86), rgb(255 255 255 / .74)); --glass-blur: blur(36px) saturate(135%) brightness(1.3);
   --color-free: #1f6b3b; --color-ball-text: #a8441a;
-  --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", Inter, system-ui, sans-serif;
 }
 .glass-light, html[data-tone='light'] .glass, html[data-tone='light'] .glass-nav {
   background: var(--glass-fill); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
@@ -167,37 +168,45 @@ html[data-tone='light'] .t-data { font-family: inherit; letter-spacing: 0; text-
 html[data-tone='light'] .t-data.font-title { font-family: var(--font-title); }
 html[data-tone='light'] .btn-line { gap: 10px; min-height: 50px; padding-inline: 26px; font-size: 16px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 html[data-tone='light'] .btn-line:hover { background: #fff; border-color: var(--cream-40); }
-.arrive-card { border-bottom: 0 !important; border-radius: 30px 30px 0 0 !important; }
-.logo-ink { filter: invert(1) hue-rotate(180deg) brightness(.8); }
-/* the booking controls float on the court photo: round pieces of light glass, dark text, green when chosen */
-.glass-dot, .glass-pill { color: var(--color-cream); border-radius: 999px; background: linear-gradient(155deg, rgb(255 255 255 / .84), rgb(255 255 255 / .66)); -webkit-backdrop-filter: blur(16px) saturate(150%) brightness(1.12); backdrop-filter: blur(16px) saturate(150%) brightness(1.12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .42), inset 0 1.5px 1px rgb(255 255 255 / .85), 0 10px 26px -10px rgb(8 20 14 / .55); transition: transform .3s var(--ease-out), background-color .3s var(--ease-out), color .3s var(--ease-out); }
-.glass-dot:hover:not(:disabled):not([aria-pressed='true']), button.glass-pill:hover, .glass-pill:focus-within { background: rgb(255 255 255 / .86); }
+/* the booking floats on the court photo, after the owner's picture: dark glass, round buttons, green when chosen, no icons */
+.desk-panel, .glass-pill { color: var(--color-cream); -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); border: 1px solid rgb(236 239 226 / .22); }
+.desk-panel { background: linear-gradient(180deg, rgb(22 34 28 / .66), rgb(7 20 16 / .86) 60%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 26px 60px -24px rgb(0 0 0 / .8); }
+.glass-pill { border-radius: 999px; background: rgb(12 28 22 / .62); }
+button.glass-pill { transition: background-color .3s var(--ease-out); }
+button.glass-pill:hover { background: rgb(12 28 22 / .85); }
+.glass-dot, .field-pill { border: 1px solid var(--field-line); border-radius: 999px; background: var(--field); transition: transform .3s var(--ease-out), background-color .3s var(--ease-out); }
+.glass-dot:hover:not(:disabled):not([aria-pressed='true']), .field-pill:hover, .field-pill:focus-within { background: var(--field-on); }
 .glass-dot:active:not(:disabled) { transform: scale(.94); }
-.glass-dot[aria-pressed='true'] { background: var(--desk-cta); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28), inset 0 1.5px 1px rgb(255 255 255 / .3), 0 12px 28px -10px rgb(8 20 14 / .7); }
-.glass-dot:disabled { background: rgb(255 255 255 / .4); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .25); color: rgb(20 33 27 / .72); text-decoration: line-through; text-decoration-thickness: 1px; }
+.glass-dot[aria-pressed='true'] { background: var(--desk-on); border-color: rgb(160 214 182 / .6); color: #fff; }
+.glass-day[aria-pressed='true'] { box-shadow: inset 0 -4px 0 -1px var(--color-ball); }
+.glass-dot:disabled { background: transparent; border-color: rgb(236 239 226 / .1); color: rgb(236 239 226 / .5); text-decoration: line-through; text-decoration-thickness: 1px; }
 .pill-field { width: 100%; background: transparent; font-size: 16px; line-height: 22px; outline: none; }
-.glass-pill:focus-within { box-shadow: 0 0 0 2px var(--desk-cta), 0 10px 26px -10px rgb(8 20 14 / .55); }
-.glass-pill:has([aria-invalid]) { box-shadow: 0 0 0 2px #c23b12, 0 10px 26px -10px rgb(8 20 14 / .55); }
+.field-pill:focus-within { border-color: var(--desk-cta); }
+.field-pill:has([aria-invalid]) { border-color: var(--desk-err); }
 .desk .pill-field::placeholder { color: var(--cream-64); opacity: 1; }
 .desk .pill-field:focus-visible { outline: none; }
-.desk-cta-float:not(:disabled) { box-shadow: 0 14px 30px -12px rgb(8 20 14 / .75); }
-.desk .desk-cta-float:disabled { background: rgb(236 240 236 / .9); color: var(--cream-64); }
 .on-photo { position: relative; isolation: isolate; color: #fff; text-shadow: 0 1px 2px rgb(8 20 14 / .5), 0 2px 18px rgb(8 20 14 / .6); }
 .on-photo::before { content: ''; position: absolute; z-index: -1; inset: -44px auto -44px -90px; width: min(620px, 115vw); background: radial-gradient(closest-side, rgb(var(--shade) / .62), rgb(var(--shade) / .4) 55%, transparent); }
 .on-photo .glass-pill { text-shadow: none; }
+.court-title { letter-spacing: -.015em; }
+.court-title::after { content: ''; display: block; width: 78px; height: 3px; margin-top: 10px; background: var(--color-ball); }
 /* the chosen court, drawn on the photos taken from the air */
 .court-photo img { user-select: none; }
-.court-line { fill: rgb(247 97 20 / .1); stroke: #fff; stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 7px rgb(247 97 20 / .95)); }
+.court-line { fill: rgb(247 97 20 / .12); stroke: #fff; stroke-width: 3.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 5px rgb(255 120 30 / 1)) drop-shadow(0 0 16px rgb(247 97 20 / .9)); }
+/* its number, on a pin whose tip touches the court */
+.court-mark { margin-top: -11px; background: linear-gradient(180deg, #ff9430, #f76114); color: #071410; filter: drop-shadow(0 8px 8px rgb(8 20 14 / .55)); }
+.court-mark::after { content: ''; position: absolute; left: 50%; top: calc(100% - 5px); translate: -50% 0; border: 10px solid transparent; border-top: 16px solid #f76114; border-bottom: 0; }
 /* the map lies in a white square box: the frame is on the page, the canvas shows through its opening */
 .world-slot { overflow: hidden; background: #fff; }
 .world-slot > .world { inset: 0; }
-.map-box { border: 12px solid #fff; border-bottom-width: 0; border-radius: 12px; box-shadow: 0 0 0 1px rgb(20 33 27 / .1), 0 22px 48px -26px rgb(8 20 14 / .4); }
-@media (min-width: 768px) and (max-height: 600px) { .map-box { border-width: 8px; border-bottom-width: 0; } }
+.map-box { --cream-64: rgb(20 33 27 / .78); border: 12px solid #fff; border-bottom-width: 0; border-radius: 12px; box-shadow: 0 0 0 1px rgb(20 33 27 / .1), 0 22px 48px -26px rgb(8 20 14 / .4); }
+@media (min-width: 768px) and (max-height: 600px) { .map-box { --cream-64: rgb(20 33 27 / .78); border-width: 8px; border-bottom-width: 0; } }
 .drag-demo { color: #fff; filter: drop-shadow(0 2px 5px rgb(8 20 14 / .55)); }
-/* selectors: the serif of the titles, light glass, green when chosen */
-.court-list { border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgb(20 33 27 / .12), 0 26px 60px -20px rgb(8 20 14 / .5); animation: fade-in 160ms var(--ease-out); scrollbar-width: thin; scrollbar-color: rgb(20 33 27 / .25) transparent; }
-.court-list [data-at] { background: rgb(15 61 44 / .07); }
-.court-list [aria-selected='true'] { background: rgb(15 61 44 / .12); }
+/* selectors: the serif of the titles on dark glass, green when chosen */
+.court-list { border: 1px solid var(--field-line); border-radius: 22px; background: rgb(9 28 21 / .97); color: var(--color-cream); text-shadow: none; box-shadow: 0 26px 60px -20px rgb(0 0 0 / .8); animation: fade-in 160ms var(--ease-out); scrollbar-width: thin; scrollbar-color: rgb(236 239 226 / .3) transparent; }
+.court-list li { border-radius: 16px; }
+.court-list [data-at] { background: rgb(255 255 255 / .08); }
+.court-list [aria-selected='true'] { background: var(--desk-on); --cream-64: rgb(236 239 226 / .85); }
 @media (min-height: 601px) { .desk .pill-field::placeholder { color: transparent; } }
 @media (min-width: 1024px) { html[data-tone='light'] .glass-nav { background: rgb(255 255 255 / .7); -webkit-backdrop-filter: blur(12px) saturate(130%) brightness(1.3); backdrop-filter: blur(12px) saturate(130%) brightness(1.3); } }
 html[data-tone='light'] .glass-nav { border-radius: 999px; }
@@ -205,9 +214,9 @@ html[data-tone='light'] .glass-nav img { filter: invert(1) hue-rotate(180deg) br
 html[data-tone='light'] .glass-nav [aria-pressed='true'] { background: var(--desk-cta); color: #fff; }
 .desk { font-family: var(--font-ios); font-size: 15px; }
 .desk-title { font-family: var(--font-title); font-weight: 400; letter-spacing: -.015em; line-height: 1.1; }
-.desk-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding-inline: 28px; background: var(--desk-cta); color: var(--desk-cta-ink); font-size: 16px; font-weight: 600; border-radius: 999px; white-space: nowrap; transition: transform .3s var(--ease-out), background-color .3s var(--ease-out); }
+.desk-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding-inline: 28px; background: var(--desk-cta-bg); color: var(--desk-cta-ink); font-size: 16px; font-weight: 600; border-radius: 999px; white-space: nowrap; transition: transform .3s var(--ease-out), background-color .3s var(--ease-out); }
 .desk-cta:active, .pill:active { transform: scale(.97); }
-.desk-cta:disabled { background: rgb(20 33 27 / .08); color: var(--cream-64); cursor: default; }
+.desk-cta:disabled { background: var(--desk-off); color: var(--cream-64); cursor: default; }
 .desk :focus-visible { outline: 2px solid var(--desk-cta); outline-offset: 2px; }
 .pill { border-radius: 999px; background: rgb(255 255 255 / .72); transition: transform .3s var(--ease-out), background-color .3s var(--ease-out); }
 .pill:hover { background: #fff; }
@@ -215,13 +224,13 @@ html[data-tone='light'] .glass-nav [aria-pressed='true'] { background: var(--des
 .desk-opt:hover:not(:disabled):not([aria-pressed='true']) { background: #fff; }
 .desk-opt[aria-pressed='true'] { background: var(--desk-cta); color: #fff; font-weight: 600; }
 .desk-opt:disabled { background: transparent; box-shadow: none; color: var(--cream-40); text-decoration: line-through; text-decoration-thickness: 1px; }
-.desk-field { margin-top: 6px; height: 48px; width: 100%; border: 1px solid rgb(20 33 27 / .2); border-radius: 14px; padding-inline: 14px; background: rgb(255 255 255 / .72); font-size: 16px; outline: none; }
+.desk-field { margin-top: 6px; height: 48px; width: 100%; border: 1px solid var(--field-line); border-radius: 14px; padding-inline: 14px; background: var(--field); font-size: 16px; outline: none; }
 @media (min-width: 768px) and (max-height: 600px) { .desk-field { margin-top: 2px; height: 38px; } }
-.desk-field:focus-visible { outline: none; background: #fff; border-color: var(--desk-cta); }
-.desk-field[aria-invalid] { border-color: #c23b12; }
-.desk-dialog { margin: 12px 12px 12px auto; height: calc(100dvh - 24px); max-height: none; width: min(440px, calc(100vw - 24px)); max-width: none; color: var(--color-cream); border: 1px solid rgb(255 255 255 / .6); border-radius: 34px; background: linear-gradient(160deg, rgb(255 255 255 / .9), rgb(255 255 255 / .8)); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.desk-field:focus-visible { outline: none; background: var(--field-on); border-color: var(--desk-cta); }
+.desk-field[aria-invalid] { border-color: var(--desk-err); }
+.desk-dialog { margin: 12px 12px 12px auto; height: calc(100dvh - 24px); max-height: none; width: min(440px, calc(100vw - 24px)); max-width: none; color: var(--color-cream); border: 1px solid rgb(236 239 226 / .22); border-radius: 34px; background: linear-gradient(180deg, rgb(16 38 30 / .9), rgb(7 20 16 / .94)); -webkit-backdrop-filter: blur(30px) saturate(150%); backdrop-filter: blur(30px) saturate(150%); }
 .desk-dialog::backdrop { background: rgb(10 22 16 / .3); }
 .desk-dialog[open] { animation: desk-in .5s var(--ease-out); }
 @keyframes desk-in { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .desk-dialog[open] { animation: none; } }
-@media (prefers-reduced-transparency: reduce) { html[data-tone='light'] { --glass-fill: #fbfbf9; --glass-blur: none; } .glass-dot:not([aria-pressed='true']), .glass-pill, .desk-dialog, html[data-tone='light'] .glass-nav { background: #fbfbf9; } }
+@media (prefers-reduced-transparency: reduce) { html[data-tone='light'] { --glass-fill: #fbfbf9; --glass-blur: none; } html[data-tone='light'] .glass-nav { background: #fbfbf9; } .desk-panel, .glass-pill, .desk-dialog { background: #0b1f18; } }
