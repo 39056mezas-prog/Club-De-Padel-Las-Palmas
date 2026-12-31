@@ -5,12 +5,14 @@
 export interface HoldInput { court_number: number; start: string; name: string; phone: string; idempotency_key: string; website?: string; minutes?: number }
 export interface HoldRow {
   id: string; code: string | null; club_court_id: string; during: string; status: string;
-  hold_expires_at: string | null; contact_name: string | null; contact_phone: string | null; created_at: string;
+  hold_expires_at: string | null; contact_name: string | null; contact_phone: string | null; created_at: string; price_mxn?: number | null;
 }
 export interface Deps {
   rpc: (args: Record<string, unknown>) => Promise<{ data: HoldRow | null; error: { code?: string; message: string } | null }>;
   hashIp: (ip: string) => Promise<string>;
   notify?: (b: { code: string; court: number; start: string; end: string; name: string; phone: string }) => Promise<void>;
+  /** Opens the card page for a hold that has a price, and answers its address. */
+  pay?: (b: { id: string; code: string; court: number; start: string; end: string; mxn: number }, site: string) => Promise<string>;
   allowedOrigins: string[];
 }
 
@@ -78,13 +80,21 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (!data) return json(500, { error: 'server' }, cors);
 
   const [during_start, during_end] = parseRange(data.during);
-  if (deps.notify && data.code && Date.now() - Date.parse(data.created_at) < 60_000) {
+  // a hold with a price waits for the card; the club hears about it once it is paid
+  const toPay = data.status === 'held' && !!data.price_mxn;
+  let checkout_url: string | undefined;
+  if (toPay) {
+    if (!deps.pay) return json(503, { error: 'payment' }, cors);
+    try { checkout_url = await deps.pay({ id: data.id, code: data.code ?? '', court: input.court_number, start: during_start, end: during_end, mxn: data.price_mxn! }, cors['Access-Control-Allow-Origin']); }
+    catch (e) { console.error('pay', (e as Error).message); return json(502, { error: 'payment' }, cors); }
+  }
+  if (!toPay && deps.notify && data.code && Date.now() - Date.parse(data.created_at) < 60_000) {
     // first time we see this hold (not an idempotent replay): tell the club
     try { await deps.notify({ code: data.code, court: input.court_number, start: during_start, end: during_end, name: data.contact_name ?? '', phone: data.contact_phone ?? '' }); } catch { /* never fail a hold on a notification */ }
   }
   return json(201, {
     id: data.id, code: data.code, club_court_id: `c${input.court_number}`, during_start, during_end,
     status: data.status, hold_expires_at: data.hold_expires_at, contact_name: data.contact_name,
-    contact_phone: data.contact_phone, created_at: data.created_at, source: 'web',
+    contact_phone: data.contact_phone, created_at: data.created_at, source: 'web', ...(checkout_url ? { checkout_url } : {}),
   }, cors);
 }

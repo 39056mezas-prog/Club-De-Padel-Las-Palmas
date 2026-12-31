@@ -8,6 +8,8 @@ export interface BookingRow {
   status: BookingStatus; source: 'web' | 'walk_in' | 'staff';
   contact_name: string | null; contact_phone?: string | null;
   hold_expires_at?: string; created_at: string; code?: string;
+  /** Paid with a card, in MXN. */
+  paid_mxn?: number;
 }
 export interface TakenRange { club_court_id: string; during: [string, string]; status: BookingStatus }
 export interface HoldRequest { courtId: string; startISO: string; endISO: string; name: string; phone: string; idempotencyKey?: string }

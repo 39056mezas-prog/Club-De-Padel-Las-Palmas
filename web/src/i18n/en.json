@@ -462,5 +462,20 @@
     "message": "Message on WhatsApp"
   },
   "links": {"restaurant": "La Bolea restaurant", "league": "Tournaments", "events": "Events", "shop": "Shop"},
-  "home": {"tilt": "Move with your phone", "scroll": "Scroll to see the club", "courtsTitle": "Play today", "courtsSub": "Pick the day, the time and your court on the map. Your booking is confirmed right away.", "nextFree": "Next free court", "courtsCta": "Book a court", "leagueTitle": "Tournaments", "leagueSub": "Eight teams, one league. This is how the Palmas Padel League 2026 stands.", "eventsTitle": "Events", "eventsSub": "Americanos, clinics and nights at the club. Come to play or to watch.", "eventsCta": "See events", "boleaSub": "Seafood, tacos and a bar beside the court. Stay after the match.", "boleaCta": "See La Bolea", "shopCta": "See the catalog", "galleryDesc": "The club in photos"}
+  "home": {"tilt": "Move with your phone", "scroll": "Scroll to see the club", "courtsTitle": "Play today", "courtsSub": "Pick the day, the time and your court on the map. Your booking is confirmed right away.", "nextFree": "Next free court", "courtsCta": "Book a court", "leagueTitle": "Tournaments", "leagueSub": "Eight teams, one league. This is how the Palmas Padel League 2026 stands.", "eventsTitle": "Events", "eventsSub": "Americanos, clinics and nights at the club. Come to play or to watch.", "eventsCta": "See events", "boleaSub": "Seafood, tacos and a bar beside the court. Stay after the match.", "boleaCta": "See La Bolea", "shopCta": "See the catalog", "galleryDesc": "The club in photos"},
+  "pay": {
+    "wait": "Checking your payment",
+    "waitNote": "One moment, please keep this page open.",
+    "unpaid": "The payment was not completed",
+    "unpaidNote": "Nothing was charged and the court is free again. You can try once more.",
+    "refunded": "We are refunding your payment",
+    "refundedNote": "The court was no longer available. The money goes back to your card; your bank may take a few days to show it.",
+    "cancelled": "The club cancelled this booking",
+    "cancelledNote": "Message the club on WhatsApp about your payment.",
+    "error": "We could not check your payment",
+    "errorNote": "If you paid, your booking is safe. Try again in a moment.",
+    "retry": "Check again",
+    "again": "Book again",
+    "paid": "Paid"
+  }
 }

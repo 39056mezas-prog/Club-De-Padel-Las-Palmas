@@ -77,6 +77,26 @@ export async function availability(day: string): Promise<TakenRange[]> {
     .map((b) => ({ club_court_id: b.club_court_id, during: [b.during_start, b.during_end], status: b.status }));
 }
 
+const PENDING = 'lp-pay';
+const takePending = () => { try { const id = sessionStorage.getItem(PENDING); sessionStorage.removeItem(PENDING); return id; } catch { return null; } };
+
+/** Back on /reservar without paying: give the court back before showing what is free. */
+async function dropPending() {
+  const booking = takePending();
+  if (booking) await fetch(cfg.bookingUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'release', booking }) }).catch(() => {});
+}
+
+/** Back from Stripe. null = not paid; 'refunded' = paid, but the court was gone and the money goes back. */
+export async function paid(session: string): Promise<BookingRow | 'refunded' | 'cancelled' | null> {
+  type Row = { result: string; id: string; code: string; court: number; start: string; end: string; name: string; phone: string; mxn: number; created_at: string };
+  const r = await bk<Row>('paid', { session });
+  if (r.result === 'refund') return 'refunded';
+  if (r.result === 'cancelled') return 'cancelled'; // the club cancelled it after the payment
+  if (r.result !== 'confirmed' && r.result !== 'already') return null;
+  takePending();
+  return { id: r.id, code: r.code, club_court_id: `c${r.court}`, during_start: new Date(r.start).toISOString(), during_end: new Date(r.end).toISOString(), status: 'confirmed', source: 'web', contact_name: r.name, contact_phone: r.phone, created_at: r.created_at, paid_mxn: r.mxn };
+}
+
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(3))).map((b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
 
 /** Book a slot: confirmed at once, or held for 15 min if the club turns auto_confirm off. Throws SlotTakenError on a clash (HTTP 409 from the edge function). */
@@ -91,8 +111,15 @@ export async function hold(req: HoldRequest): Promise<BookingRow> {
     });
     if (r.status === 409) throw new SlotTakenError();
     if (r.status === 429) throw new Error('Demasiadas solicitudes. Intenta en unos minutos.');
+    if (r.status === 502 || r.status === 503) throw new Error(document.documentElement.lang === 'en' ? 'The card payment did not open. Nothing was charged. Please try again.' : 'No se pudo abrir el pago con tarjeta. No se cobró nada. Intenta otra vez.');
     if (!r.ok) throw new Error(await r.text());
-    return r.json() as Promise<BookingRow>;
+    const row = await r.json() as BookingRow & { checkout_url?: string };
+    if (!row.checkout_url) return row;
+    // the card page is Stripe's. The booking is confirmed there, and /reservar/confirmada shows it.
+    try { sessionStorage.setItem(PENDING, row.id); } catch { /* private mode: the hold lapses by itself */ }
+    addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); // "back" would show a frozen page
+    location.assign(row.checkout_url);
+    return new Promise(() => {});
   }
   await sleep(320);
   const clash = M.bookings.some((b) => b.club_court_id === req.courtId && ['held', 'confirmed', 'played'].includes(b.status)
@@ -162,6 +189,7 @@ export async function nextFreeSlot(fromDay = new Date(), days: number = CLUB.day
 }
 
 export async function daySlots(day: string): Promise<{ slots: Slot[]; taken: TakenRange[]; hours: ClubHoursRow[] }> {
+  if (cfg.mode === 'booking') await dropPending();
   const [hrs, taken] = await Promise.all([hours(), availability(day)]);
   return { slots: slotsForDay(day, CLUB.slotStarts, CLUB.slotMinutes, hrs), taken, hours: hrs };
 }

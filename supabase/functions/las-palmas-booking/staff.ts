@@ -4,6 +4,7 @@ export interface StaffDb {
   list: (key: string, from: string, to: string) => PromiseLike<unknown>;
   cancel: (key: string, code: string) => PromiseLike<boolean>;
   block: (key: string, court: number, start: string, name: string, minutes: number) => PromiseLike<string>;
+  stripeSetup?: () => Promise<string>;
 }
 
 const iso = (v: unknown) => (typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? new Date(v).toISOString() : null);
@@ -27,6 +28,11 @@ export async function staff(b: Record<string, unknown>, cors: Record<string, str
         const start = iso(b.start);
         if (!start || !Number.isInteger(b.court_number) || !Number.isInteger(b.minutes ?? 90)) return json(400, { error: 'invalid', field: 'block' });
         return json(201, { code: await db.block(key, b.court_number as number, start, typeof b.name === 'string' ? b.name : '', (b.minutes ?? 90) as number) });
+      }
+      case 'stripe_setup': { // run once after the Stripe key is stored
+        const now = new Date().toISOString();
+        await db.list(key, now, now); // fails with 42501 on a wrong key
+        return db.stripeSetup ? json(200, { webhook: await db.stripeSetup() }) : json(503, { error: 'no_key' });
       }
       default:
         return json(400, { error: 'invalid', field: 'action' });
