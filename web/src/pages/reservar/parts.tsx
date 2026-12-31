@@ -1,6 +1,6 @@
 import { CLUB } from '../../content/club';
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { COURTS, courtKind } from '../../content/courts';
+import { COURTS, courtKind, courtPrice } from '../../content/courts';
 import { useStore } from '../../app/store';
 import { courtPhoto, photoPos } from '../../content/courtPhotos';
 import { prefersReducedMotion } from '../../ui/motion';
@@ -156,9 +156,10 @@ export function Details({ b }: { b: Booking }) {
   const show = b.details && b.ok;
   useEffect(() => { const d = ref.current!; if (show && !d.open) d.showModal(); if (!show && d.open) d.close(); }, [show]);
   const { t, court } = b;
+  const price = court && courtPrice(court, b.minutes);
   const rows = court && b.slot ? [
     [t('court.day'), b.longDay(b.day)], [t('court.time'), `${b.slot.start} – ${b.end} · ${b.minutes} min`],
-    [t('arrive.kind'), courtKind(court, b.lang)], [t('court.price'), court.price ? `$${court.price} MXN` : t('court.priceTbd')],
+    [t('arrive.kind'), courtKind(court, b.lang)], [t('court.price'), price ? `$${price} MXN` : t('court.priceTbd')],
   ] : [];
   return (
     <dialog ref={ref} aria-label={t('desk.yourBooking')} onClose={() => b.setDetails(false)} onClick={(e) => { if (e.target === ref.current) b.setDetails(false); }} className="desk desk-dialog pointer-events-auto">

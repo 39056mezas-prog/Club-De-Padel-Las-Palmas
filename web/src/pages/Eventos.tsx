@@ -8,7 +8,7 @@ import * as api from '../lib/api';
 import type { ClubEvent } from '../content/events';
 import type { Standing, TakenRange, Tournament } from '../lib/types';
 import { CLUB, MEMBERSHIP } from '../content/club';
-import { COURTS, courtKind, type Court } from '../content/courts';
+import { COURTS, courtKind, courtPrice, type Court } from '../content/courts';
 import { clubDays, clubFormat } from '../lib/clubTime';
 import { freeCourtsAt, isTaken, type Slot } from '../lib/slots';
 import { contactLink } from '../lib/contact';
@@ -119,6 +119,7 @@ function BookingBar({ lang }: { lang: Lang }) {
   const slot = data?.day === day ? open.find((s) => s.start === start) : undefined;
   const free = slot && data ? freeCourtsAt(COURTS.filter((c) => c.singles === (mode === 'solo')), slot, data.taken) : [];
   const court = free[0];
+  const price = court && courtPrice(court, CLUB.slotMinutes);
   return (
     <section className="glass-card p-5 md:p-8">
       <div><h2 className={h2}>{t('events.bookTitle')}</h2><p className="mt-1.5 text-[15px] text-[var(--cream-64)]">{t('events.bookSub')}</p></div>
@@ -131,7 +132,7 @@ function BookingBar({ lang }: { lang: Lang }) {
       <div aria-live="polite" className="flex min-h-[56px] items-center gap-3">
         <i aria-hidden className={`size-2 shrink-0 rounded-full ${court ? 'bg-free' : 'bg-cream/25'}`} />
         <span><b className="block text-[17px] font-medium leading-tight">{court ? t('events.courtFree', { court: court.name[lang] }) : t('events.noneFree')}</b>
-          <span className="text-[14px] text-[var(--cream-64)]">{court ? `${courtKind(court, lang)} · ${court.price ? `$${court.price}` : t('court.priceTbd')}` : t('events.noneFreeSub')}</span></span>
+          <span className="text-[14px] text-[var(--cream-64)]">{court ? `${courtKind(court, lang)} · ${price ? `$${price} MXN` : t('court.priceTbd')}` : t('events.noneFreeSub')}</span></span>
       </div>
       <div className="flex flex-row-reverse items-center gap-6">
         <button disabled={!court} onClick={() => { if (court && slot) { setAssigned({ slot, court, free }); nav('/reservar'); } }} className={cta}>{t('nav.book')}</button>
