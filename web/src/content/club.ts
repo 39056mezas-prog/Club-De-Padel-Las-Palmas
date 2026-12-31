@@ -7,12 +7,14 @@ export const CLUB = {
   wazeUrl: 'https://waze.com/ul?q=Club%20de%20Padel%20Las%20Palmas%20Ensenada',
   instagram: 'https://www.instagram.com/padelpalmas',
   instagramBolea: 'https://www.instagram.com/labolearestaurante',
-  /** PLACEHOLDER from the owner (December 29, 2026), to be replaced later: 646 273 0294. This is the only place
-      the site keeps it. Country code first, digits only. Empty = Instagram instead. */
+  /** The club's WhatsApp (owner, December 30, 2026). The only place the site keeps it. Country code first, digits only. Empty = Instagram instead. */
   whatsapp: '526462730294',
-  /** Slot grid. TODO(club): confirm slot length and hours. */
-  slotMinutes: 90,
-  slotStarts: ['07:00', '08:30', '10:00', '11:30', '13:00', '14:30', '16:00', '17:30', '19:00', '20:30'],
+  /** The club's schedule (the owner's picture, December 30, 2026): 60, 90 or 120 minutes, a start every half hour
+      from 6:00, and the last game ends at 22:30. The database has the same rules (supabase/las-palmas/04). */
+  durations: [60, 90, 120],
+  slotMinutes: 60, // the length offered first
+  slotStarts: Array.from({ length: 32 }, (_, i) => `${String(6 + (i >> 1)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`),
+  playUntil: '22:30',
   daysAhead: 7,
   timezone: 'America/Tijuana',
 } as const;

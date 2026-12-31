@@ -22,7 +22,7 @@ export const club_courts: ClubCourtRow[] = [
 export const club_hours: ClubHoursRow[] = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
   club_id: CLUB, weekday,
   opens: weekday === 0 || weekday === 6 ? '08:00' : '06:00',
-  closes: weekday === 0 || weekday === 6 ? '22:00' : '23:00',
+  closes: weekday === 0 ? '20:00' : '24:00',
 }));
 
 /** A believable week of bookings (deterministic), so the grid is never empty. */

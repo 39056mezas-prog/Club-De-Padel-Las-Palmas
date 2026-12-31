@@ -22,6 +22,7 @@ test('list, cancel and block check their input', async () => {
   assert.equal(await s({ action: 'cancel', code: 'LP-ABC123' }, db({ cancel: async () => false })), 404);
   assert.equal(await s({ action: 'block', court_number: 2, start: '2026-12-01T18:00:00Z' }), 201);
   assert.equal(await s({ action: 'block', court_number: '2', start: '2026-12-01T18:00:00Z' }), 400);
+  assert.equal(await s({ action: 'block', court_number: 2, start: '2026-12-01T18:00:00Z', minutes: 'x' }), 400);
   assert.equal(await s({ action: 'drop' }), 400);
 });
 test('database refusals keep their meaning and leak nothing', async () => {

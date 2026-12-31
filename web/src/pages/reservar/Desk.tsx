@@ -4,7 +4,7 @@ import type { Booking } from './useBooking';
 import { ClubLinks } from '../../ui/ClubLinks';
 import { CourtPhoto } from './CourtPhoto';
 import { MapBox } from './MapBox';
-import { Continue, Courts, Days, Hours, Notice, Summary } from './parts';
+import { Continue, Courts, Days, Hours, Length, Notice, Summary } from './parts';
 
 const P = 'pointer-events-auto';
 
@@ -28,13 +28,13 @@ export function Desk({ b }: { b: Booking }) {
           </div>
           <div ref={free} className="min-h-[90px] flex-1" />
           <div className={`${P} desk-panel rounded-[32px] px-5 pb-[90px] pt-5 lg:w-fit lg:p-7 lg:max-xl:p-5 short:!p-3`}>
-            <div className="flex items-baseline justify-between gap-4">
-              <h1 className="font-title text-[23px] leading-tight tracking-[-.01em] lg:text-[30px] short:!text-[22px]">{t('book.title')}</h1>
-              <p className="whitespace-nowrap text-[14px]">{b.wide || !court ? t('book.hour') : `${courtKind(court, b.lang)} · 90 min`}</p>
+            <div className="flex items-center justify-between gap-2">
+              <h1 className="font-title text-[clamp(18px,5.4vw,23px)] whitespace-nowrap leading-tight tracking-[-.01em] lg:text-[30px] short:!text-[22px]">{t('book.title')}</h1>
+              <Length b={b} />
             </div>
-            {!b.wide && <Courts b={b} className="-mx-5 mt-4 px-5" />}
-            <Days b={b} className="mt-4 grid grid-cols-[repeat(7,minmax(0,40px))] justify-between sm:grid-cols-[repeat(7,52px)] lg:mt-5 lg:grid-cols-[repeat(7,clamp(44px,3.7vw,54px))] lg:justify-start lg:gap-3.5 lg:max-xl:gap-2.5 short:mt-2 short:!grid-cols-[repeat(7,46px)]" />
-            <Hours b={b} className="mt-4 grid grid-cols-[repeat(5,48px)] justify-between gap-y-2.5 sm:grid-cols-[repeat(5,56px)] lg:flex lg:flex-wrap lg:justify-start lg:gap-3.5 lg:max-xl:gap-2.5 short:!mt-2" item="aspect-square w-full text-[15px] lg:w-[clamp(44px,3.7vw,54px)] lg:text-[clamp(14px,1.18vw,17px)] short:!w-[46px] short:!text-[15px]" />
+            {!b.wide && <Courts b={b} className="-mx-5 mt-3 px-5" />}
+            <Days b={b} className="mt-3 grid grid-cols-[repeat(7,minmax(0,40px))] justify-between sm:grid-cols-[repeat(7,52px)] lg:mt-5 lg:grid-cols-[repeat(7,clamp(44px,3.7vw,54px))] lg:justify-start lg:gap-3.5 lg:max-xl:gap-2.5 short:mt-2 short:!grid-cols-[repeat(7,46px)]" />
+            <Hours b={b} />
             <Notice b={b} />
           </div>
         </section>

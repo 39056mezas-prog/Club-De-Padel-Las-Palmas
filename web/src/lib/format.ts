@@ -1,5 +1,4 @@
 import { clubDay } from './clubTime';
-import { CLUB } from '../content/club';
 
 const locale = (lang: string) => (lang === 'en' ? 'en-US' : 'es-MX');
 
@@ -11,12 +10,6 @@ export function dayLabel(day: string, lang: string, t: (k: string) => string): s
   if (diff === 0) return `${t('court.today')}, ${rest}`;
   if (diff === 1) return `${t('court.tomorrow')}, ${rest}`;
   return rest.charAt(0).toUpperCase() + rest.slice(1);
-}
-
-export function endTime(start: string): string {
-  const [h, m] = start.split(':').map(Number);
-  const tot = h * 60 + m + CLUB.slotMinutes;
-  return `${String(Math.floor(tot / 60) % 24).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
 }
 
 /** "2026-11-22" → "22 de noviembre de 2026" */

@@ -3,8 +3,8 @@ import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import * as api from '../../lib/api';
 import { clubDay, clubDays, clubTime } from '../../lib/clubTime';
-import { freeCourtsAt, isTaken, type Slot } from '../../lib/slots';
-import { SlotTakenError, type TakenRange } from '../../lib/types';
+import { freeCourtsAt, isTaken, slotLength, slotsForDay, type Slot } from '../../lib/slots';
+import { SlotTakenError, type ClubHoursRow, type TakenRange } from '../../lib/types';
 import { COURTS, courtByN, type Court } from '../../content/courts';
 import { CLUB } from '../../content/club';
 import { useStore } from '../../app/store';
@@ -32,7 +32,8 @@ export function useBooking() {
   const chose = useRef(n !== null);
   const [day, setDay] = useState(() => assigned?.slot.day ?? clubDay());
   const [start, setStartRaw] = useState<string | null>(() => assigned?.slot.start ?? null);
-  const [data, setData] = useState<{ day: string; slots: Slot[]; taken: TakenRange[] } | null>(null);
+  const [minutes, setMinutes] = useState<number>(() => (assigned ? slotLength(assigned.slot) : CLUB.slotMinutes));
+  const [data, setData] = useState<{ day: string; hours: ClubHoursRow[]; taken: TakenRange[] } | null>(null);
   const [who, setWhoRaw] = useState(contact);
   const [err, setErr] = useState<{ name?: boolean; phone?: boolean }>({});
   const [msg, setMsg] = useState<string | null>(null);
@@ -53,7 +54,7 @@ export function useBooking() {
   useEffect(() => { setAssigned(null); }, [setAssigned]);
 
   // hours that already went by are not offered; late at night the page opens on tomorrow
-  const ready = useMemo(() => (data?.day === day ? { ...data, slots: data.slots.filter((s) => Date.parse(s.startISO) > Date.now() + LEAD_MS) } : null), [data, day]);
+  const ready = useMemo(() => (data?.day === day ? { ...data, slots: slotsForDay(day, CLUB.slotStarts, minutes, data.hours).filter((s) => Date.parse(s.startISO) > Date.now() + LEAD_MS) } : null), [data, day, minutes]);
   useEffect(() => { if (day === days[0] && ready && !ready.slots.length) setDay(days[1]); }, [ready, day, days]);
   const court = n ? courtByN(n) : undefined;
   const isFree = useCallback((c: Court, s: Slot) => !!ready && !isTaken(c.id, s, ready.taken) && Date.parse(s.startISO) > Date.now() + LEAD_MS, [ready]);
@@ -108,7 +109,7 @@ export function useBooking() {
   const end = slot ? clubTime(slot.endISO) : null;
 
   return {
-    t, lang, poster, n, setN, day, setDay, start, setStart, days, ready, court, slot, end, ok, open, isFree, free, who, setWho, err, msg, busy,
+    t, lang, poster, n, setN, day, setDay, minutes, setMinutes, start, setStart, days, ready, court, slot, end, ok, open, isFree, free, who, setWho, err, msg, busy,
     details, setDetails, arrived, setArrived, tour, confirm, next, wide,
     weekday: (d: string) => (d === days[0] ? t('court.today') : fmt(d, { weekday: 'short' })),
     dayNum: (d: string) => Number(d.slice(8)),

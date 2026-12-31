@@ -2,7 +2,7 @@
    Pure request handling: no Deno or Supabase imports, so it runs under `node --test` too.
    index.ts wires it to Deno.serve, the service-role client and the staff notification. */
 
-export interface HoldInput { court_number: number; start: string; name: string; phone: string; idempotency_key: string; website?: string }
+export interface HoldInput { court_number: number; start: string; name: string; phone: string; idempotency_key: string; website?: string; minutes?: number }
 export interface HoldRow {
   id: string; code: string | null; club_court_id: string; during: string; status: string;
   hold_expires_at: string | null; contact_name: string | null; contact_phone: string | null; created_at: string;
@@ -10,7 +10,7 @@ export interface HoldRow {
 export interface Deps {
   rpc: (args: Record<string, unknown>) => Promise<{ data: HoldRow | null; error: { code?: string; message: string } | null }>;
   hashIp: (ip: string) => Promise<string>;
-  notify?: (b: { code: string; court: number; start: string; name: string; phone: string }) => Promise<void>;
+  notify?: (b: { code: string; court: number; start: string; end: string; name: string; phone: string }) => Promise<void>;
   allowedOrigins: string[];
 }
 
@@ -44,6 +44,7 @@ export function validate(b: unknown): HoldInput | string {
   if (typeof x.name !== 'string' || x.name.trim().length < 2 || x.name.length > 80) return 'name';
   if (typeof x.phone !== 'string' || x.phone.replace(/\D/g, '').length < 10 || x.phone.length > 30) return 'phone';
   if (typeof x.idempotency_key !== 'string' || x.idempotency_key.length < 8 || x.idempotency_key.length > 80) return 'idempotency_key';
+  if (x.minutes !== undefined && (!Number.isInteger(x.minutes) || (x.minutes as number) < 30 || (x.minutes as number) > 240)) return 'minutes';
   return x as unknown as HoldInput;
 }
 
@@ -65,6 +66,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   const { data, error } = await deps.rpc({
     p_court_number: input.court_number, p_start: input.start, p_name: input.name.trim(),
     p_phone: input.phone, p_idempotency_key: input.idempotency_key, p_ip_hash: ip ? await deps.hashIp(ip) : null,
+    p_minutes: input.minutes ?? 90, // a page opened before the lengths existed sells 90 minutes
   });
 
   if (error) {
@@ -78,7 +80,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   const [during_start, during_end] = parseRange(data.during);
   if (deps.notify && data.code && Date.now() - Date.parse(data.created_at) < 60_000) {
     // first time we see this hold (not an idempotent replay): tell the club
-    try { await deps.notify({ code: data.code, court: input.court_number, start: during_start, name: data.contact_name ?? '', phone: data.contact_phone ?? '' }); } catch { /* never fail a hold on a notification */ }
+    try { await deps.notify({ code: data.code, court: input.court_number, start: during_start, end: during_end, name: data.contact_name ?? '', phone: data.contact_phone ?? '' }); } catch { /* never fail a hold on a notification */ }
   }
   return json(201, {
     id: data.id, code: data.code, club_court_id: `c${input.court_number}`, during_start, during_end,

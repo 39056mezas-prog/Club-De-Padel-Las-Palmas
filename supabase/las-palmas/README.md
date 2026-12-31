@@ -8,17 +8,18 @@ Nothing in that project uses it, and it uses nothing from that project, so it ca
 | Tables and rules | `01_schema.sql` (schema `las_palmas`, cron job `las-palmas-expire-holds`) |
 | The club: courts, hours, slot grid | `02_club.sql` |
 | Bookings confirmed at once, and the staff page | `03_own_bookings.sql` |
+| 60, 90 and 120 minute games, and the email notice | `04_schedule_and_email.sql` |
 | The door to the website | `../functions/las-palmas-booking` (edge function, no JWT check: visitors have no account) |
 | The website's only setting | `VITE_BOOKING_URL` in Vercel, the address of that function |
 
-The function works as the role `las_palmas_web`, which can only call eight functions of this schema.
+The function works as the role `las_palmas_web`, which can only call nine functions of this schema.
 The schema is closed to `anon` and `authenticated` and is not exposed through the project's API.
 Shared with the host project: the extensions `btree_gist` (added for this) and `pg_cron` (already there).
 
 ## Move it to its own project
 1. In the old project's SQL editor run `select las_palmas.export_json();` and save the result.
    It holds customers' names and phone numbers: keep it private and never commit it.
-2. In the new project run `01_schema.sql` and `03_own_bookings.sql`. Do not run `02_club.sql`.
+2. In the new project run `01_schema.sql`, `03_own_bookings.sql` and `04_schedule_and_email.sql`. Do not run `02_club.sql`.
 3. In the new project run `select las_palmas.import_json('<the saved result>'::jsonb);`
 4. Deploy the function: `supabase functions deploy las-palmas-booking --no-verify-jwt`
 5. Point `VITE_BOOKING_URL` in Vercel at the new function and redeploy.
@@ -31,9 +32,9 @@ Shared with the host project: the extensions `btree_gist` (added for this) and `
 - New staff key (the old one stops working): `update las_palmas.club_booking_settings set staff_key_hash = encode(sha256(convert_to('<at least 20 random characters>', 'UTF8')), 'hex');`
   Its private link is `/recepcion#clave=<key>`. Never commit it.
 - Go back to 15-minute holds that the club confirms by hand: `update las_palmas.club_booking_settings set auto_confirm = false;`
-- Hours, slot length and booking window: `las_palmas.club_hours` and `las_palmas.club_booking_settings`.
+- Hours, slot length and booking window: `las_palmas.club_hours` and `las_palmas.club_booking_settings` (and `web/src/content/club.ts`).
 
 ## Still pending
-- A notice to the club for each new booking (function secret `STAFF_WEBHOOK_URL`, or WhatsApp once the final number is in
-  `CLUB.whatsapp`, `web/src/content/club.ts`: today's is the owner's placeholder). Until then somebody has to look at `/recepcion`.
+- The email for each new booking works once the function secret `RESEND_API_KEY` is set. The Resend account must belong to
+  the address in `club_booking_settings.staff_email`, because the shared sender only delivers to its own account.
 - Courts sold anywhere else must be blocked at `/recepcion`, or the website can sell them again.
