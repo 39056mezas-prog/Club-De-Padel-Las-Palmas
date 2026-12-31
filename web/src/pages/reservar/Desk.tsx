@@ -18,7 +18,7 @@ export function Desk({ b }: { b: Booking }) {
   const [view, setView] = useState<View>('book');
   return (
     <div className="desk">
-      <div className="lg:grid lg:min-h-dvh lg:grid-cols-[minmax(0,1fr)_clamp(236px,18vw,272px)] lg:gap-x-[clamp(24px,3vw,56px)] lg:px-[clamp(28px,5vw,96px)] lg:pb-12 lg:pt-[104px] short:!pb-4 short:!pt-[68px]">
+      <div className="lg:grid lg:min-h-dvh lg:grid-cols-[minmax(0,1fr)_clamp(236px,18vw,272px)] lg:gap-x-[clamp(24px,3vw,56px)] lg:px-[clamp(28px,5vw,96px)] xl:px-[var(--gutter)] lg:pb-12 lg:pt-[104px] short:!pb-4 short:!pt-[68px]">
         <section className="flex min-h-[max(780px,100dvh)] flex-col pt-[72px] lg:min-h-0 lg:p-0">
           <header className="on-photo relative z-10 px-6 lg:px-0">
             <h1 className="font-title text-[21px] leading-tight tracking-[-.01em] lg:text-[clamp(24px,1.9vw,28px)] short:!text-[21px]">{CLUB.name}</h1>
@@ -55,7 +55,7 @@ export function Desk({ b }: { b: Booking }) {
           {b.wide && <Summary b={b} className={P} />}
         </section>
       </div>
-      <div className="max-lg:bg-[var(--desk-bg)] lg:px-[clamp(28px,5vw,96px)] lg:pb-12">
+      <div className="max-lg:bg-[var(--desk-bg)] lg:px-[clamp(28px,5vw,96px)] xl:px-[var(--gutter)] lg:pb-12">
         <ClubLinks className={`${P} px-6 pb-[120px] max-lg:mx-auto max-lg:max-w-[640px] [&_h2]:!font-title max-md:[&_h2]:text-[19px] lg:rounded-[28px] lg:border lg:border-white/10 lg:bg-[var(--desk-bg)] lg:p-12`} />
       </div>
       {!b.wide && view === 'book' && (
