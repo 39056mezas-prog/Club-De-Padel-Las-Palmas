@@ -37,7 +37,7 @@ function Arrived({ b }: { b: Booking }) {
           ))}
         </dl>
         <button className="desk-cta mt-5 w-full" onClick={() => { back(); if (b.ok) b.next(); }}>{b.ok ? t('desk.continue') : t('court.pickTime')}</button>
-        <button className="glass-pill mt-3 h-12 w-full text-[15px] font-medium" onClick={back}>{t('arrive.back')}</button>
+        <button className="dark-pill mt-3 h-12 w-full text-[15px] font-medium" onClick={back}>{t('arrive.back')}</button>
       </div>
     </section>
   );

@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 // Poster tier keeps CI fast and proves booking works without WebGL.
-const freeHour = (page: import('@playwright/test').Page) => page.getByRole('group', { name: 'Elige la hora' }).getByRole('button', { disabled: false });
+const freeHour = (page: import('@playwright/test').Page) => page.getByRole('group', { name: 'Selecciona la hora' }).getByRole('button', { disabled: false });
 const pickCourt = (page: import('@playwright/test').Page, n: number) =>
-  page.getByRole('group', { name: 'Elige una cancha' }).getByRole('button', { name: `Cancha ${n}` }).click();
+  page.getByRole('group', { name: 'Selecciona cancha' }).getByRole('button', { name: `Cancha ${n}` }).click();
 
 test('sky → entrance → pick a court → confirm', async ({ page }) => {
   await page.goto('/?tier=poster');
@@ -14,7 +14,7 @@ test('sky → entrance → pick a court → confirm', async ({ page }) => {
   await pickCourt(page, 5);
   await expect(page.getByRole('button', { name: 'Elige la hora' })).toBeDisabled();
   const confirm = page.getByRole('button', { name: /Confirmar reserva/ });
-  await page.getByRole('group', { name: 'Elige el día' }).getByRole('button').nth(1).click();
+  await page.getByRole('group', { name: 'Selecciona la fecha' }).getByRole('button').nth(1).click();
   await freeHour(page).first().click();
   // on a wide screen the name is already on the page; elsewhere it is one step further
   const next = page.getByRole('button', { name: 'Continuar' }).filter({ visible: true });
@@ -73,8 +73,8 @@ for (const timezoneId of ['America/Mexico_City', 'Europe/Madrid']) {
 
 test('60, 90 and 120 minutes: a longer game has an earlier last hour, and the ticket shows its end', async ({ page }) => {
   await page.goto('/reservar?tier=poster');
-  await page.getByRole('group', { name: 'Elige el día' }).getByRole('button').nth(1).click();
-  const hours = page.getByRole('group', { name: 'Elige la hora' }).getByRole('button');
+  await page.getByRole('group', { name: 'Selecciona la fecha' }).getByRole('button').nth(1).click();
+  const hours = page.getByRole('group', { name: 'Selecciona la hora' }).getByRole('button');
   const length = page.getByRole('group', { name: 'Duración' });
   const last = async (m: number) => { await length.getByRole('button', { name: `${m} min` }).click(); return (await hours.allInnerTexts()).sort().at(-1); };
   await expect(hours.first()).toBeVisible();
@@ -95,12 +95,12 @@ test('60, 90 and 120 minutes: a longer game has an earlier last hour, and the ti
 test('address, tabs and prices are on the booking screen', async ({ page }) => {
   await page.goto('/reservar?tier=poster');
   await expect(page.getByRole('link', { name: /Sanginés 206/ }).first()).toBeVisible();
-  const court = (n: number) => page.getByRole('group', { name: 'Elige una cancha' }).getByRole('button', { name: `Cancha ${n}` });
-  await page.getByRole('group', { name: 'Elige el día' }).getByRole('button').nth(1).click();
+  const court = (n: number) => page.getByRole('group', { name: 'Selecciona cancha' }).getByRole('button', { name: `Cancha ${n}` });
+  await page.getByRole('group', { name: 'Selecciona la fecha' }).getByRole('button').nth(1).click();
   await page.getByRole('group', { name: 'Duración' }).getByRole('button', { name: '60 min' }).click();
   await expect(court(9)).toContainText(/\$450|Ocupada/);
-  await expect(page.getByRole('group', { name: 'Elige una cancha' })).toContainText('$500');
-  const order = await Promise.all(['Elige el día', 'Duración', 'Elige la hora', 'Elige una cancha'].map(async (name) => (await page.getByRole('group', { name }).boundingBox())!.y));
+  await expect(page.getByRole('group', { name: 'Selecciona cancha' })).toContainText('$500');
+  const order = await Promise.all(['Duración', 'Selecciona la fecha', 'Selecciona la hora', 'Selecciona cancha'].map(async (name) => (await page.getByRole('group', { name }).boundingBox())!.y));
   expect(order[2]).toBeGreaterThan(order[0]); expect(order[3]).toBeGreaterThan(order[2]);
   await page.getByRole('tab', { name: 'Partidos abiertos' }).click();
   await expect(page.getByRole('tabpanel').getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', /wa\.me/);
@@ -113,9 +113,9 @@ test('address, tabs and prices are on the booking screen', async ({ page }) => {
 
 test('the 1v1 court is only for 60 minutes, and a longer game costs more', async ({ page }) => {
   await page.goto('/reservar?tier=poster');
-  const courts = page.getByRole('group', { name: 'Elige una cancha' }), on = courts.locator('[aria-pressed="true"]');
+  const courts = page.getByRole('group', { name: 'Selecciona cancha' }), on = courts.locator('[aria-pressed="true"]');
   const length = (m: number) => page.getByRole('group', { name: 'Duración' }).getByRole('button', { name: `${m} min` });
-  await page.getByRole('group', { name: 'Elige el día' }).getByRole('button').nth(1).click();
+  await page.getByRole('group', { name: 'Selecciona la fecha' }).getByRole('button').nth(1).click();
   await length(90).click();
   await expect(courts).toContainText('$580');
   await length(120).click();
