@@ -2,20 +2,15 @@ import { expect, test } from '@playwright/test';
 
 // Poster tier keeps CI fast and proves booking works without WebGL.
 const freeHour = (page: import('@playwright/test').Page) => page.getByRole('group', { name: 'Elige la hora' }).getByRole('button', { disabled: false });
-const pickCourt = async (page: import('@playwright/test').Page, n: number) => {
-  // a phone has every court in one row to slide; a computer has a list
-  const row = page.getByRole('group', { name: 'Elige una cancha' }).getByRole('button', { name: `Cancha ${n}` });
-  if (page.viewportSize()!.width < 1024) return row.click();
-  await page.getByRole('combobox', { name: 'Cancha', exact: true }).filter({ visible: true }).click();
-  await page.getByRole('option', { name: `Cancha ${n}` }).click();
-};
+const pickCourt = (page: import('@playwright/test').Page, n: number) =>
+  page.getByRole('group', { name: 'Elige una cancha' }).getByRole('button', { name: `Cancha ${n}` }).click();
 
 test('sky → entrance → pick a court → confirm', async ({ page }) => {
   await page.goto('/?tier=poster');
   await page.getByRole('button', { name: 'Explorar club' }).click();
   await expect(page).toHaveURL(/\/club$/);
   await page.getByRole('link', { name: /Ver canchas/ }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Reserva tu cancha');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Las Palmas Club de Pádel');
   await pickCourt(page, 5);
   await expect(page.getByRole('button', { name: 'Elige la hora' })).toBeDisabled();
   const confirm = page.getByRole('button', { name: /Confirmar reserva/ });
@@ -95,4 +90,23 @@ test('60, 90 and 120 minutes: a longer game has an earlier last hour, and the ti
   const [, from, to] = (await page.locator('body').innerText()).match(/(\d\d:\d\d) – (\d\d:\d\d)/)!;
   const min = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
   expect(min(to) - min(from)).toBe(120);
+});
+
+test('address, tabs and prices are on the booking screen', async ({ page }) => {
+  await page.goto('/reservar?tier=poster');
+  await expect(page.getByRole('link', { name: /Sanginés 206/ }).first()).toBeVisible();
+  const court = (n: number) => page.getByRole('group', { name: 'Elige una cancha' }).getByRole('button', { name: `Cancha ${n}` });
+  await page.getByRole('group', { name: 'Elige el día' }).getByRole('button').nth(1).click();
+  await page.getByRole('group', { name: 'Duración' }).getByRole('button', { name: '60 min' }).click();
+  await expect(court(9)).toContainText(/\$450|Ocupada/);
+  await expect(page.getByRole('group', { name: 'Elige una cancha' })).toContainText('$500');
+  const order = await Promise.all(['Elige el día', 'Duración', 'Elige la hora', 'Elige una cancha'].map(async (name) => (await page.getByRole('group', { name }).boundingBox())!.y));
+  expect(order[2]).toBeGreaterThan(order[0]); expect(order[3]).toBeGreaterThan(order[2]);
+  await page.getByRole('tab', { name: 'Partidos abiertos' }).click();
+  await expect(page.getByRole('tabpanel').getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', /wa\.me/);
+  await page.getByRole('tab', { name: 'Partidos abiertos' }).press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Eventos' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel').getByRole('link')).toHaveAttribute('href', /eventos|torneos/);
+  await page.getByRole('tab', { name: 'Reservar' }).click();
+  await expect(court(1)).toBeVisible();
 });

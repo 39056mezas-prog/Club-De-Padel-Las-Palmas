@@ -4,7 +4,6 @@ import { COURTS, courtKind, courtPrice } from '../../content/courts';
 import { useStore } from '../../app/store';
 import { courtPhoto, photoPos } from '../../content/courtPhotos';
 import { prefersReducedMotion } from '../../ui/motion';
-import { CourtPicker } from './CourtPicker';
 import type { Booking } from './useBooking';
 
 /** A place in the layout for the 3D map. The one shared canvas is moved exactly over it and scrolls with the page. */
@@ -39,20 +38,21 @@ export function Legend({ b, className = '' }: { b: Booking; className?: string }
   );
 }
 
-/** Phone: every court by name in one row to slide, above the day and the hour. One tap changes the court. */
-export function Courts({ b, className = '' }: { b: Booking; className?: string }) {
+/** Every court with its price for the chosen length: a row to slide on a phone, all nine at once on a computer. */
+export function Courts({ b }: { b: Booking }) {
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = row.current!, on = el.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }, [b.n]);
   return (
-    <div ref={row} role="group" aria-label={b.t('book.pick')} className={`court-row relative flex gap-2 overflow-x-auto ${className}`}>
+    <div ref={row} role="group" aria-label={b.t('book.pick')} className="court-row relative -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:mt-4 lg:grid lg:grid-cols-9 lg:gap-1.5 lg:overflow-visible lg:px-0 lg:![mask-image:none] lg:![-webkit-mask-image:none] short:!mt-2">
       {COURTS.map((c) => {
-        const busy = !!b.free && !b.free.includes(c.n);
+        const busy = !!b.free && !b.free.includes(c.n), price = courtPrice(c, b.minutes);
         return (
-          <button key={c.n} data-court={c.n} aria-pressed={c.n === b.n} onClick={() => b.setN(c.n)} className={`glass-dot h-10 shrink-0 whitespace-nowrap px-4 font-title text-[17px] leading-none lining-nums ${busy && c.n !== b.n ? '!text-[var(--cream-64)]' : ''}`}>
-            {c.name[b.lang]}{busy && <span className="sr-only">, {b.t('book.busy')}</span>}
+          <button key={c.n} data-court={c.n} aria-pressed={c.n === b.n} onClick={() => b.setN(c.n)} className={`glass-dot flex h-[52px] shrink-0 flex-col items-center justify-center whitespace-nowrap px-4 lg:px-0 lg:max-xl:rounded-[18px] short:!h-10 ${busy && c.n !== b.n ? '!text-[var(--cream-64)]' : ''}`}>
+            <span className="font-title text-[17px] leading-[19px] lining-nums lg:max-xl:text-[13px] short:!text-[15px] short:!leading-4">{c.name[b.lang]}</span>
+            <span className="text-[13px] leading-4 tabular-nums lg:max-xl:text-[12px] short:!text-[12px] short:!leading-[14px]">{busy ? b.t('desk.taken') : <>{(!price || c.singles) && <span className={price ? 'lg:max-xl:hidden' : ''}>{courtKind(c, b.lang)}{price ? ' · ' : ''}</span>}{price && `$${price}`}</>}</span>
           </button>
         );
       })}
@@ -73,15 +73,12 @@ export function Days({ b, className }: { b: Booking; className: string }) {
   );
 }
 
-/** How long the game is: three small circles beside the title. */
+/** How long the game is, in minutes. */
 export function Length({ b }: { b: Booking }) {
   return (
-    <div role="group" aria-label={b.t('book.length')} className="flex gap-1.5 lg:gap-2.5">
+    <div role="group" aria-label={b.t('book.length')} className="mt-3 grid grid-cols-3 gap-2 lg:mt-0 lg:flex">
       {CLUB.durations.map((m) => (
-        <button key={m} aria-label={`${m} min`} aria-pressed={m === b.minutes} onClick={() => b.setMinutes(m)} className="glass-dot flex size-10 flex-col items-center justify-center lg:size-[clamp(44px,3.7vw,54px)]">
-          <span className="font-title text-[16px] leading-[16px] lining-nums tabular-nums lg:text-[19px] lg:leading-[20px]">{m}</span>
-          <span className="text-[10px] leading-[11px]">min</span>
-        </button>
+        <button key={m} aria-pressed={m === b.minutes} onClick={() => b.setMinutes(m)} className="glass-dot h-9 whitespace-nowrap font-title text-[16px] leading-none lining-nums tabular-nums lg:h-10 lg:px-4 lg:max-xl:px-2.5 lg:max-xl:text-[14px]">{m} min</button>
       ))}
     </div>
   );
@@ -140,10 +137,13 @@ function Who({ b, float }: { b: Booking; float?: boolean }) {
 
 /** Under the map: the booking so far, and the last step. */
 export function Summary({ b, className = '' }: { b: Booking; className?: string }) {
-  const { t } = b;
+  const { t, court } = b, price = court && courtPrice(court, b.minutes);
   return (
     <form noValidate aria-label={t('desk.yourBooking')} onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className={`desk-panel grid grid-cols-[minmax(0,1fr)] gap-3.5 rounded-[34px] p-5 lg:max-xl:p-4 short:gap-1.5 short:p-2 ${className}`}>
-      <CourtPicker b={b} />
+      <div className="px-2 pt-1">
+        <p className="flex items-baseline justify-between gap-3 font-title text-[22px] leading-7 lining-nums short:text-[18px] short:leading-5"><span>{court ? court.name[b.lang] : t('book.pick')}</span>{price && <span>${price} MXN</span>}</p>
+        <p className="text-[14px] tabular-nums">{b.shortDay(b.day)}{b.ok && b.slot && ` · ${b.slot.start} – ${b.end}`}</p>
+      </div>
       <Who b={b} float />
       <button type="submit" disabled={!b.ok || b.busy} className="desk-cta w-full lg:min-h-[50px] short:!min-h-11">{b.busy ? t('court.holding') : b.ok ? t('court.confirm') : t('court.pickTime')}</button>
     </form>

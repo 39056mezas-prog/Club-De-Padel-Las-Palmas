@@ -381,6 +381,16 @@
     }
   },
   "book": {
+    "tabs": {
+      "book": "Book",
+      "matches": "Open matches",
+      "events": "Events"
+    },
+    "matchesNone": "No open matches yet.",
+    "matchesHow": "Short of players? Write to the club with your level, the day and the time.",
+    "matchesCta": "Ask on WhatsApp",
+    "matchesMsg": "Hi, I'm looking for an open match. My level, day and time are: ",
+    "eventsAll": "See all events",
     "title": "Book your court",
     "solo": "Court 9 · 1v1",
     "pick": "Pick a court",
