@@ -11,7 +11,7 @@ interface Free { left: number; top: number; width: number; height: number; W: nu
 export function frame(p: Photo, f: Free) {
   const phone = f.W < 1024;
   const fade = phone ? 30 : FADE; // on a phone the photo ends right behind the solid sheet
-  const floor = phone ? Math.min(f.H, f.top + f.height + 62 + fade) : f.H - 90; // the photo reaches at least this far down; 62 is the row with the court's name
+  const floor = phone ? Math.min(f.H, f.top + f.height + 52 + fade) : f.H - 90; // the photo reaches at least this far down; 52 is the row with the court's name
   const [x0, y0, x1, y1] = p.box;
   const cover = Math.max(f.W / p.w, floor / p.h);
   const s = Math.max(cover, Math.min(f.width / (x1 - x0), f.height / (y1 - y0), MAX_SCALE));
@@ -69,7 +69,7 @@ export function CourtPhoto({ n, free }: { n: number; free: RefObject<HTMLElement
                 <img src={p.src} alt="" width={p.w} height={p.h} fetchPriority="high" className="block size-full max-w-none"
                   onLoad={() => setLoaded((all) => (all.includes(l.src) ? all : [...all, l.src]))} />
                   <div key={l.n} className="anim-fade absolute inset-0 [animation-delay:350ms]">
-                    <span className="court-mark absolute grid size-[38px] place-items-center rounded-full text-[20px] font-bold leading-none" style={{ left: cx, top: cy, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: '50% 100%' }}>{l.n}</span>
+                    <span className="court-mark absolute grid size-[30px] place-items-center rounded-full text-[15px] font-bold leading-none" style={{ left: cx, top: cy, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: '50% 100%' }}>{l.n}</span>
                   </div>
               </div>
             </div>

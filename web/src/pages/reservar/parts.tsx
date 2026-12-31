@@ -32,8 +32,8 @@ export function MapSlot({ b, className = '' }: { b: Booking; className?: string 
 export function Legend({ b, className = '' }: { b: Booking; className?: string }) {
   const key = [['bg-[#17573f]', 'desk.free'], ['bg-[#b4b3aa]', 'desk.taken'], ['bg-[#e2700f]', 'desk.yours']] as const;
   return (
-    <div className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[13px] lg:gap-x-3 lg:gap-y-1 short:text-[12px] text-[var(--cream-64)] ${className}`}>
-      {key.map(([c, k]) => <span key={k} className="flex items-center gap-2 lg:gap-1.5"><i aria-hidden className={`size-3.5 rounded-[4px] ${c}`} />{b.t(k)}</span>)}
+    <div className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[12px] lg:gap-x-3 lg:gap-y-1 lg:text-[11px] text-[var(--cream-64)] ${className}`}>
+      {key.map(([c, k]) => <span key={k} className="flex items-center gap-2 lg:gap-1.5"><i aria-hidden className={`size-2.5 rounded-[3px] ${c}`} />{b.t(k)}</span>)}
     </div>
   );
 }
@@ -50,7 +50,7 @@ export const Icon = ({ d, size = 18, className = '' }: { d: keyof typeof ICONS; 
 );
 
 const Label = ({ id, icon, children }: { id: string; icon: keyof typeof ICONS; children: React.ReactNode }) => (
-  <p id={id} className="flex items-center gap-2.5 text-[14px] font-medium leading-5 short:text-[13px] short:leading-4"><Icon d={icon} />{children}</p>
+  <p id={id} className="flex items-center gap-2 text-[12px] leading-4 text-[var(--cream-64)]"><Icon d={icon} size={14} />{children}</p>
 );
 
 const smooth = () => (prefersReducedMotion() ? 'auto' as const : 'smooth' as const);
@@ -72,17 +72,17 @@ function Slider({ b, id, icon, label, to, className, children }: { b: Booking; i
   const go = (k: number) => row.current!.scrollBy({ left: k * (row.current!.clientWidth - 16), behavior: smooth() });
   const arrow = 'grid size-9 place-items-center rounded-full disabled:opacity-30';
   return (
-    <div className="mt-2 lg:mt-3 short:!mt-2">
+    <div className="mt-5 lg:mt-7 short:!mt-2.5">
       <div className="flex items-center justify-between">
         <Label id={id} icon={icon}>{label}</Label>
         {!(at.start && at.end) && (
-          <div className="-my-2 -mr-2 flex lg:hidden">
+          <div className="-my-2.5 -mr-2 flex">
             <button aria-label={`${label}: ${b.t('events.prev')}`} disabled={at.start} onClick={() => go(-1)} className={arrow}><Icon d="prev" size={17} /></button>
             <button aria-label={`${label}: ${b.t('events.next')}`} disabled={at.end} onClick={() => go(1)} className={arrow}><Icon d="next" size={17} /></button>
           </div>
         )}
       </div>
-      <div ref={row} role="group" aria-labelledby={id} onScroll={look} className={`no-scrollbar relative -mx-4 mt-1 flex snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 py-1 lg:mx-0 lg:grid lg:overflow-visible lg:px-0 ${className}`}>{children}</div>
+      <div ref={row} role="group" aria-labelledby={id} onScroll={look} className={`no-scrollbar relative -mx-4 mt-1.5 flex snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 py-1 short:!mt-0.5 ${className}`}>{children}</div>
     </div>
   );
 }
@@ -90,13 +90,13 @@ function Slider({ b, id, icon, label, to, className, children }: { b: Booking; i
 /** Every court with its price for the chosen length: three at a time on a phone, all nine at once on a computer. */
 export function Courts({ b }: { b: Booking }) {
   return (
-    <Slider b={b} id="pick-court" icon="court" label={b.t('book.pick')} to={b.n} className="gap-2 lg:grid-cols-9 lg:gap-1.5">
+    <Slider b={b} id="pick-court" icon="court" label={b.t('book.pick')} to={b.n} className="gap-2.5 lg:mx-0 lg:grid lg:grid-cols-9 lg:gap-2 lg:overflow-visible lg:px-0">
       {COURTS.map((c) => {
         const price = courtPrice(c, b.minutes), busy = !price || (!!b.free && !b.free.includes(c.n)), on = c.n === b.n;
         return (
-          <button key={c.n} data-court={c.n} data-show={on || undefined} aria-pressed={on} onClick={() => b.setN(c.n)} className={`pick flex h-[46px] w-[calc((100%-16px)/3)] shrink-0 snap-start flex-col items-center justify-center whitespace-nowrap rounded-[15px] lg:h-[50px] lg:w-auto short:!h-10 ${busy && !on ? 'pick-off' : ''}`}>
-            <span className="text-[15px] leading-[18px] lg:max-xl:text-[12.5px] short:!text-[14px] short:!leading-4">{c.name[b.lang]}</span>
-            <span className="text-[14px] leading-[18px] tabular-nums lg:text-[13px] lg:max-xl:text-[12px] short:!text-[12px] short:!leading-[14px]">{!price ? <><span className="lg:max-xl:sr-only">{b.t('book.only')} </span>{CLUB.durations.find((m) => courtPrice(c, m))} min</> : busy ? b.t('desk.taken') : <>{c.singles && <span className="lg:max-xl:hidden">{courtKind(c, b.lang)} · </span>}${price}</>}</span>
+          <button key={c.n} data-court={c.n} data-show={on || undefined} aria-pressed={on} onClick={() => b.setN(c.n)} className={`pick flex h-[42px] w-[calc((100%-40px)/4)] shrink-0 snap-start flex-col items-center justify-center whitespace-nowrap rounded-[12px] lg:w-auto short:!h-9 ${busy && !on ? 'pick-off' : ''}`}>
+            <span className="text-[12px] leading-[15px] lg:max-xl:text-[11.5px]">{c.name[b.lang]}</span>
+            <span className="text-[11px] leading-[14px] tabular-nums">{!price ? <><span className="sr-only">{b.t('book.only')} </span>{CLUB.durations.find((m) => courtPrice(c, m))} min</> : busy ? b.t('desk.taken') : <>{c.singles && <span className="lg:max-xl:hidden">{courtKind(c, b.lang)} </span>}${price}</>}</span>
           </button>
         );
       })}
@@ -106,13 +106,13 @@ export function Courts({ b }: { b: Booking }) {
 
 export function Days({ b }: { b: Booking }) {
   return (
-    <div className="mt-2.5 lg:mt-0">
+    <div className="mt-5 lg:mt-0">
       <Label id="pick-day" icon="calendar">{b.t('book.pickDate')}</Label>
-      <div role="group" aria-labelledby="pick-day" className="mt-1.5 grid grid-cols-7 gap-1.5 lg:grid-cols-[repeat(7,clamp(39px,3.7vw,54px))] short:!mt-1">
+      <div role="group" aria-labelledby="pick-day" className="mt-2.5 grid grid-cols-7 gap-2 lg:grid-cols-[repeat(7,36px)] xl:grid-cols-[repeat(7,42px)] short:!mt-1.5">
         {b.days.map((d) => (
-          <button key={d} aria-pressed={d === b.day} onClick={() => b.setDay(d)} className="pick pick-day flex h-[46px] lg:h-[50px] flex-col items-center justify-center rounded-[14px] short:!h-10">
-            <span className="text-[13px] leading-[15px] lg:max-xl:text-[12px] short:!text-[11px] short:!leading-3">{b.weekday(d)}</span>
-            <span className="text-[19px] font-medium leading-[21px] tabular-nums short:!text-[16px] short:!leading-[18px]">{b.dayNum(d)}</span>
+          <button key={d} aria-pressed={d === b.day} onClick={() => b.setDay(d)} className="pick pick-day flex h-[42px] flex-col items-center justify-center rounded-[12px] short:!h-9">
+            <span className="text-[11px] leading-[13px] opacity-80">{b.weekday(d)}</span>
+            <span className="text-[14px] font-medium leading-[17px] tabular-nums">{b.dayNum(d)}</span>
           </button>
         ))}
       </div>
@@ -125,30 +125,32 @@ export function Length({ b }: { b: Booking }) {
   return (
     <div>
       <Label id="pick-length" icon="clock">{b.t('book.length')}</Label>
-      <div role="group" aria-labelledby="pick-length" className="mt-1.5 grid grid-cols-3 gap-2 lg:grid-cols-[repeat(3,clamp(60px,6.4vw,94px))] lg:max-xl:gap-1.5 short:!mt-1">
+      <div role="group" aria-labelledby="pick-length" className="mt-2.5 grid max-w-[280px] grid-cols-3 gap-2.5 lg:grid-cols-[repeat(3,66px)] lg:gap-2 lg:pt-[5px] short:!mt-1.5 short:!pt-0.5">
         {CLUB.durations.map((m) => (
-          <button key={m} aria-pressed={m === b.minutes} onClick={() => b.setMinutes(m)} className="pick h-[34px] whitespace-nowrap rounded-full text-[15px] tabular-nums lg:h-[50px] lg:max-xl:text-[13px] short:!h-10">{m} min</button>
+          <button key={m} aria-pressed={m === b.minutes} onClick={() => b.setMinutes(m)} className="pick h-8 whitespace-nowrap rounded-full text-[13px] tabular-nums">{m} min</button>
         ))}
       </div>
     </div>
   );
 }
 
-const PAGE = 15; // hours on one page of the phone: three rows of five, as in the owner's picture
+/* hours on one page, the rest one tap away: three rows of five on a phone, as in the owner's picture; two of eight on a computer */
+const PAGE = 15, PAGE_WIDE = 16;
 
 /** A start every half hour, in order. */
 export function Hours({ b }: { b: Booking }) {
+  const size = b.wide ? PAGE_WIDE : PAGE;
   const slots = b.ready?.slots, focus = b.start ?? slots?.find((s) => b.open(s))?.start;
-  const pages = slots ? Array.from({ length: Math.ceil(slots.length / PAGE) }, (_, i) => slots.slice(i * PAGE, (i + 1) * PAGE)) : [null];
-  const pill = 'pick h-7 rounded-full text-[14px] tabular-nums lg:h-9 lg:max-xl:text-[13px] short:!h-[26px] short:!text-[13px]';
+  const pages = slots ? Array.from({ length: Math.ceil(slots.length / size) }, (_, i) => slots.slice(i * size, (i + 1) * size)) : [null];
+  const pill = 'pick h-7 rounded-full text-[12.5px] tabular-nums lg:h-[30px] short:!h-[26px]';
   return (
-    <Slider b={b} id="pick-hour" icon="clock" label={b.t('book.pickTime')} to={`${focus} ${b.day} ${pages.length} ${!slots}`} className="gap-4 lg:grid-cols-11 lg:gap-1.5 short:!gap-1 xl:short:!grid-cols-[repeat(16,minmax(0,1fr))]">
+    <Slider b={b} id="pick-hour" icon="clock" label={b.t('book.pickTime')} to={`${focus} ${b.day} ${pages.length} ${!slots}`} className="gap-4">
       {pages.map((page, i) => (
-        <div key={i} data-page className="grid w-full shrink-0 snap-start auto-rows-min grid-cols-5 gap-x-2 gap-y-1 lg:contents">
+        <div key={i} data-page className="grid w-full shrink-0 snap-start auto-rows-min grid-cols-5 gap-x-2.5 gap-y-2 lg:grid-cols-8 lg:gap-x-2 lg:gap-y-2.5 short:!gap-y-1.5">
           {page ? page.map((s) => {
             const ok = b.open(s);
             return <button key={s.start} data-start={s.start} data-show={s.start === focus || undefined} disabled={!ok} aria-pressed={ok && s.start === b.start} onClick={() => b.setStart(s.start)} className={pill}>{s.start}</button>;
-          }) : Array.from({ length: PAGE }, (_, k) => <span key={k} className={`${pill} animate-pulse`} />)}
+          }) : Array.from({ length: size }, (_, k) => <span key={k} className={`${pill} animate-pulse`} />)}
         </div>
       ))}
     </Slider>
@@ -159,7 +161,7 @@ export function Hours({ b }: { b: Booking }) {
 export function Continue({ b, className = '' }: { b: Booking; className?: string }) {
   return (
     <button className={`desk-cta ${className}`} disabled={!b.ok} onClick={b.next}>
-      {b.court && !b.ok ? b.t('court.pickTime') : <>{b.t('desk.continue')}<svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="ml-3"><path d="M4 12h16M14 6l6 6-6 6" /></svg></>}
+      {b.court && !b.ok ? b.t('court.pickTime') : <>{b.t('desk.continue')}<svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-2.5"><path d="M4 12h16M14 6l6 6-6 6" /></svg></>}
     </button>
   );
 }
@@ -169,8 +171,8 @@ export const Notice = ({ b }: { b: Booking }) => (b.msg ? <p role="alert" classN
 /** The two things the club needs to know. `float`: each field is its own piece of glass over the photo. */
 function Who({ b, float }: { b: Booking; float?: boolean }) {
   const { t } = b;
-  const box = float ? 'field-pill flex h-[50px] flex-col justify-center px-6 short:h-11' : 'block text-[13px] text-[var(--cream-64)]';
-  const label = float ? 'text-[12px] leading-4 short:sr-only' : '', field = float ? 'pill-field' : 'desk-field text-cream';
+  const box = float ? 'field-pill flex h-[44px] flex-col justify-center px-5 short:h-10' : 'block text-[13px] text-[var(--cream-64)]';
+  const label = float ? 'text-[11px] leading-[14px] opacity-75 short:sr-only' : '', field = float ? 'pill-field' : 'desk-field text-cream';
   return (
     <>
       <label className={`${box} ${float ? '' : 'mt-8 short:mt-3'}`}><span className={label}>{t('book.name')}</span>
@@ -188,13 +190,13 @@ function Who({ b, float }: { b: Booking; float?: boolean }) {
 export function Summary({ b, className = '' }: { b: Booking; className?: string }) {
   const { t, court } = b, price = court && courtPrice(court, b.minutes);
   return (
-    <form noValidate aria-label={t('desk.yourBooking')} onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className={`desk-panel grid grid-cols-[minmax(0,1fr)] gap-3.5 rounded-[34px] p-5 lg:max-xl:p-4 short:gap-1.5 short:p-2 ${className}`}>
-      <div className="px-2 pt-1">
-        <p className="flex items-baseline justify-between gap-3 text-[19px] font-medium leading-7 tabular-nums short:text-[17px] short:leading-5"><span>{court ? court.name[b.lang] : t('book.pick')}</span>{price && <span>${price} MXN</span>}</p>
-        <p className="text-[14px] tabular-nums">{b.shortDay(b.day)}{b.ok && b.slot && ` · ${b.slot.start} – ${b.end}`}</p>
+    <form noValidate aria-label={t('desk.yourBooking')} onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className={`desk-panel grid grid-cols-[minmax(0,1fr)] gap-3.5 rounded-[24px] p-5 short:gap-1.5 short:p-2 ${className}`}>
+      <div className="px-1 pb-1.5 short:pb-0">
+        <p className="flex items-baseline justify-between gap-3 text-[15px] font-medium leading-6 tabular-nums short:leading-5"><span>{court ? court.name[b.lang] : t('book.pick')}</span>{price && <span>${price} MXN</span>}</p>
+        <p className="text-[12.5px] tabular-nums text-[var(--cream-64)]">{b.shortDay(b.day)}{b.ok && b.slot && ` · ${b.slot.start} – ${b.end}`}</p>
       </div>
       <Who b={b} float />
-      <button type="submit" disabled={!b.ok || b.busy} className="desk-cta w-full lg:min-h-[50px] short:!min-h-11">{b.busy ? t('court.holding') : b.ok ? t('court.confirm') : t('court.pickTime')}</button>
+      <button type="submit" disabled={!b.ok || b.busy} className="desk-cta w-full !min-h-[40px] !text-[14px]">{b.busy ? t('court.holding') : b.ok ? t('court.confirm') : t('court.pickTime')}</button>
     </form>
   );
 }
@@ -213,12 +215,12 @@ export function Details({ b }: { b: Booking }) {
   return (
     <dialog ref={ref} aria-label={t('desk.yourBooking')} onClose={() => b.setDetails(false)} onClick={(e) => { if (e.target === ref.current) b.setDetails(false); }} className="desk desk-dialog pointer-events-auto">
       {show && court && (
-        <form noValidate onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className="flex min-h-full flex-col px-6 py-5 sm:px-8 sm:py-7 short:!py-3">
+        <form noValidate onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className="flex min-h-full flex-col px-7 py-5 sm:px-9 sm:py-8 short:!py-3">
           <button type="button" onClick={() => b.setDetails(false)} className="-ml-1 self-start px-1 py-2 text-[14px] text-[var(--cream-64)] hover:text-cream">← {t('desk.back')}</button>
-          <img src={courtPhoto(court.n).src} alt="" style={{ objectPosition: photoPos(court.n) }} className="mt-4 h-[148px] w-full rounded-[20px] object-cover [@media(max-height:640px)]:hidden" />
-          <h2 className="desk-title mt-6 text-[34px] short:mt-0 short:text-[26px]">{court.name[b.lang]}</h2>
+          <img src={courtPhoto(court.n).src} alt="" style={{ objectPosition: photoPos(court.n) }} className="mt-4 h-[132px] w-full rounded-[18px] object-cover [@media(max-height:640px)]:hidden" />
+          <h2 className="desk-title mt-8 text-[26px] short:mt-0 short:text-[22px]">{court.name[b.lang]}</h2>
           <dl className="mt-4 short:mt-1">
-            {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-6 border-b border-[var(--cream-16)] py-3 short:py-1"><dt className="text-[var(--cream-64)]">{k}</dt><dd className="text-right">{v}</dd></div>)}
+            {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-6 border-b border-[var(--cream-16)] py-3 text-[14px] short:py-1"><dt className="text-[var(--cream-64)]">{k}</dt><dd className="text-right">{v}</dd></div>)}
           </dl>
           <Who b={b} />
           <div className="mt-auto pt-8 short:pt-4">

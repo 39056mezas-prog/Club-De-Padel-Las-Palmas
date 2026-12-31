@@ -27,15 +27,15 @@ export function ClubLinks({ here, className }: { here?: Place; className?: strin
   const photos = PHOTOS[useLocation().pathname] ?? OTHER;
   const keys = (['restaurant', 'league', 'events', 'shop'] as Place[]).filter((k) => k !== here).slice(0, 3);
   return (
-    <nav aria-labelledby="club-links" className={className ?? 'relative bg-ink px-[var(--gutter)] pt-24 md:pt-32'}>
-      <div className="mx-auto max-w-[1280px]">
+    <nav aria-labelledby="club-links" className={className ?? 'relative bg-ink px-[var(--gutter)] pt-28 md:pt-44'}>
+      <div className="mx-auto max-w-[1080px]">
         <h2 id="club-links" className="t-h2 light:!font-title">{t('events.more')}</h2>
-        <ul className="mt-4 grid md:mt-6 grid-cols-3 gap-3 md:grid-cols-[1.45fr_1fr_1fr] md:gap-5">
+        <ul className="mt-4 grid md:mt-8 grid-cols-3 gap-4 md:gap-8">
           {keys.map((k) => {
             const src = photos[k] ?? OTHER[k]!;
             return (
               <li key={k}>
-                <Link to={PLACES[k]} className="group relative block md:h-[300px] md:overflow-hidden md:rounded-[18px]">
+                <Link to={PLACES[k]} className="group relative block md:h-[190px] md:overflow-hidden md:rounded-[18px]">
                   <span className="relative block aspect-square overflow-hidden rounded-[14px] md:absolute md:inset-0 md:aspect-auto md:rounded-none">
                     <Depth><picture className="contents">
                       {src.startsWith('/photo/') && src !== '/photo/entrance-day.webp' && <source media="(max-width: 767px)" srcSet={src.replace('.webp', '-sq.webp')} />}
@@ -43,9 +43,9 @@ export function ClubLinks({ here, className }: { here?: Place; className?: strin
                     </picture></Depth>
                     <span aria-hidden className="absolute inset-0 hidden bg-gradient-to-t from-[rgb(7_20_16/.92)] via-[rgb(7_20_16/.35)] to-transparent md:block" />
                   </span>
-                  <span className="mt-2.5 block md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:p-6 md:text-white">
-                    <span className="block font-title text-[16px] leading-tight md:font-serif md:text-[32px] md:leading-[1.08]">{t(`links.${k}`)}</span>
-                    <span className="mt-1 hidden text-[15px] text-white/85 md:block">{t(`entrada.cards.${k}.desc`)}</span>
+                  <span className="mt-2.5 block md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:p-5 md:text-white">
+                    <span className="block font-title text-[14px] leading-tight md:font-serif md:text-[20px] md:leading-[1.2]">{t(`links.${k}`)}</span>
+                    <span className="mt-1 hidden text-[13px] text-white/85 md:block">{t(`entrada.cards.${k}.desc`)}</span>
                   </span>
                 </Link>
               </li>

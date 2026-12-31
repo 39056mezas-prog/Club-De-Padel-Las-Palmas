@@ -19,22 +19,22 @@ export function Tabs({ b, view, onView }: { b: Booking; view: View; onView: (v: 
     onView(to); document.getElementById(`tab-${to}`)?.focus();
   };
   return (
-    <div role="tablist" aria-label={b.t('book.title')} onKeyDown={go} className="flex items-center justify-between lg:justify-start lg:gap-6">
+    <div role="tablist" aria-label={b.t('book.title')} onKeyDown={go} className="flex items-center justify-between lg:justify-start lg:gap-7">
       {VIEWS.map((v) => (
-        <button key={v} id={`tab-${v}`} role="tab" aria-selected={v === view} aria-controls="desk-view" tabIndex={v === view ? 0 : -1} onClick={() => onView(v)} className="desk-tab">{v === 'book' && <Icon d="calendar" size={21} />}{b.t(`book.tabs.${v}`)}</button>
+        <button key={v} id={`tab-${v}`} role="tab" aria-selected={v === view} aria-controls="desk-view" tabIndex={v === view ? 0 : -1} onClick={() => onView(v)} className="desk-tab">{v === 'book' && <Icon d="calendar" size={15} />}{b.t(`book.tabs.${v}`)}</button>
       ))}
     </div>
   );
 }
 
-const act = (b: Booking) => `${b.wide ? 'dark-pill inline-flex h-11 items-center px-6 text-[15px] font-medium' : 'desk-cta w-full'} mt-5`;
+const act = (b: Booking) => `${b.wide ? 'dark-pill inline-flex h-10 items-center px-5 text-[13px] font-medium' : 'desk-cta w-full'} mt-7`;
 
 /** Nobody can publish a match on the site yet, so this says so and leads to the club. No made-up matches. */
 export function Matches({ b }: { b: Booking }) {
   return (
     <div className="py-3">
-      <p className="text-[19px] font-medium leading-tight lg:text-[22px]">{b.t('book.matchesNone')}</p>
-      <p className="mt-2 max-w-[46ch] text-[15px]">{b.t('book.matchesHow')}</p>
+      <p className="text-[16px] font-medium leading-tight lg:text-[17px]">{b.t('book.matchesNone')}</p>
+      <p className="mt-2 max-w-[46ch] text-[13.5px]">{b.t('book.matchesHow')}</p>
       <a href={contactLink(b.t('book.matchesMsg'))} target="_blank" rel="noreferrer" className={act(b)}>{b.t('book.matchesCta')}</a>
     </div>
   );
@@ -52,14 +52,14 @@ export function Events({ b }: { b: Booking }) {
         <ul className="-mt-3">
           {next.map((e) => (
             <li key={e.id} className="flex items-baseline justify-between gap-4 border-b border-[var(--cream-16)] py-2.5">
-              <span><span className="block text-[16px] font-medium leading-6">{e.title}</span>
-                <span className="text-[14px] text-[var(--cream-64)]">{clubFormat(e.starts_at, lang, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</span></span>
-              {e.price && <span className="text-[16px] font-medium tabular-nums">{e.price}</span>}
+              <span><span className="block text-[14px] font-medium leading-6">{e.title}</span>
+                <span className="text-[12.5px] text-[var(--cream-64)]">{clubFormat(e.starts_at, lang, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</span></span>
+              {e.price && <span className="text-[14px] font-medium tabular-nums">{e.price}</span>}
             </li>
           ))}
         </ul>
       ) : list && (
-        <><p className="text-[19px] font-medium leading-tight lg:text-[22px]">Palmas Padel League 2026</p><p className="mt-2 max-w-[46ch] text-[15px]">{t('events.soon')}</p></>
+        <><p className="text-[16px] font-medium leading-tight lg:text-[17px]">Palmas Padel League 2026</p><p className="mt-2 max-w-[46ch] text-[13.5px]">{t('events.soon')}</p></>
       )}
       {next.length > 0 && api.isMock() && <p className="mt-3 text-[13px] text-[var(--cream-64)]">{t('events.sample')}</p>}
       {list && <Link to={next.length ? '/eventos' : '/torneos'} className={act(b)}>{t(next.length ? 'book.eventsAll' : 'events.seeTableShort')}</Link>}

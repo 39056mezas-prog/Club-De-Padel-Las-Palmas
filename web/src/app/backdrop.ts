@@ -12,7 +12,7 @@ export function useBackdrop(src: string | null, opts: { blur?: boolean; dim?: nu
   useEffect(() => { set({ src, blur, dim, pan, video, pos }); }, [src, blur, dim, pan, video, pos, set]);
 }
 
-/* A clip between stops (the walk-in, ~2.5 s). It is a transition, not a screen: it plays full screen
+/* A clip between stops (the zoom down from the home page). It is a transition, not a screen: it plays full screen
    over everything, and on its last frame crossfades (~150 ms) to the page. Tap or Esc cuts straight to the end. */
 export interface Clip { sources: { src: string; type: string }[]; poster: string; /** already shot at dusk: no evening grade on top */ graded?: boolean }
 interface Transition { clip: Clip | null; play: (c: Clip) => Promise<void>; end: () => void; resolve: (() => void) | null }
@@ -22,10 +22,3 @@ export const useTransition = create<Transition>((set, get) => ({
   play: (clip) => new Promise<void>((resolve) => set({ clip, resolve })),
   end: () => { get().resolve?.(); set({ clip: null, resolve: null }); },
 }));
-
-/** The recorded walk from the entrance to the courts, sized for the screen. */
-export function walkClip(): Clip {
-  const small = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 767px)').matches;
-  const base = `/video/walkin${small ? '-m' : ''}`;
-  return { sources: [{ src: `${base}.webm`, type: 'video/webm' }, { src: `${base}.mp4`, type: 'video/mp4' }], poster: '/video/walkin.webp' };
-}

@@ -58,8 +58,8 @@ export default function Confirmada() {
             <h1 className="desk-title text-[32px] md:text-[40px]">{t(`pay.${pay}`)}</h1>
             <p className="mt-3 text-[var(--cream-64)]">{t(`pay.${pay}Note`)}</p>
           </div>
-          {pay === 'error' && <button onClick={() => location.reload()} className="btn-cta mt-6 h-[54px] px-8">{t('pay.retry')}</button>}
-          {(pay === 'unpaid' || pay === 'refunded' || pay === 'cancelled') && <Link to="/reservar" className="btn-cta mt-6 h-[54px] px-8">{t('pay.again')}</Link>}
+          {pay === 'error' && <button onClick={() => location.reload()} className="btn-cta mt-6">{t('pay.retry')}</button>}
+          {(pay === 'unpaid' || pay === 'refunded' || pay === 'cancelled') && <Link to="/reservar" className="btn-cta mt-6">{t('pay.again')}</Link>}
         </GlassPanel>
       </div>
     </section>

@@ -41,16 +41,16 @@ export default function Cielo() {
       <div aria-hidden className="pointer-events-none fixed inset-0 home-shade" />
       <Depth mode="page" tilt={-7} scroll={0.22} className="relative">
       <div className={`relative text-center transition-[transform,opacity] duration-[850ms] ease-in ${diving ? 'scale-[1.08] opacity-0' : ''}`}>
-        <p className="t-label anim-rise mb-6 !text-cream">{t('kicker')}</p>
+        <p className="t-label anim-rise mb-7 !text-cream">{t('kicker')}</p>
         <h1 className="t-display anim-rise text-balance [animation-delay:80ms]">{t('cielo.title1')} <em>{t('cielo.title2')}</em></h1>
         <div className="anim-rise relative mt-10 [animation-delay:160ms]">
-          <button className="btn-cta h-[58px] px-8 !text-[14px]" onClick={explore}>{t('cielo.cta')}<Arrow /></button>
+          <button className="btn-cta" onClick={explore}>{t('cielo.cta')}<Arrow /></button>
           <TiltButton className="absolute left-1/2 top-full mt-4 -translate-x-1/2" />
         </div>
       </div>
       </Depth>
       <a href="#canchas" onClick={(e) => { e.preventDefault(); document.getElementById('canchas')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }}
-        className={`absolute inset-x-0 bottom-6 mx-auto flex h-12 w-fit items-center gap-3 px-4 text-[15px] text-cream/90 transition-opacity hover:text-cream ${diving ? 'opacity-0' : ''}`}>
+        className={`absolute inset-x-0 bottom-6 mx-auto flex h-12 w-fit items-center gap-3 px-4 text-[13px] text-cream/90 transition-opacity hover:text-cream ${diving ? 'opacity-0' : ''}`}>
         {t('home.scroll')}<svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" /></svg>
       </a>
     </section>

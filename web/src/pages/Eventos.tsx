@@ -27,11 +27,11 @@ type DayData = { slots: Slot[]; taken: TakenRange[] };
 const LEAD_MS = 20 * 60000;
 const DAY = 86400000;
 const h2 = 't-h2';
-const cta = 'btn-cta h-[50px] px-7';
-const line = 'btn-line h-[50px] px-6';
-const more = 'inline-flex min-h-11 shrink-0 items-center text-[14px] font-medium underline-offset-4 hover:underline';
+const cta = 'btn-cta';
+const line = 'btn-line';
+const more = 'inline-flex min-h-11 shrink-0 items-center text-[13px] font-medium underline-offset-4 hover:underline';
 const shade = 'absolute inset-0 bg-gradient-to-t from-ink via-ink/65 to-transparent';
-const hero = 'relative h-[400px] overflow-hidden rounded-[18px] border border-[var(--cream-16)] lg:h-[clamp(360px,32vw,520px)]';
+const hero = 'relative h-[330px] overflow-hidden rounded-[18px] border border-[var(--cream-16)] lg:h-[clamp(300px,25vw,380px)]';
 const locale = (l: Lang) => (l === 'en' ? 'en-US' : 'es-MX');
 const when = (e: ClubEvent, lang: Lang) => { return [clubFormat(e.starts_at, locale(lang), { weekday: 'short', day: 'numeric', month: 'short' }), clubFormat(e.starts_at, locale(lang), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })]; };
 
@@ -46,7 +46,7 @@ function Carousel({ items, lang }: { items: ClubEvent[]; lang: Lang }) {
     const id = setInterval(() => setI((x) => x + 1), 8000);
     return () => clearInterval(id);
   }, [n, hold]);
-  if (!n) return <div className="h-[400px] animate-pulse rounded-[18px] bg-white/5" />;
+  if (!n) return <div className="h-[330px] animate-pulse rounded-[18px] bg-white/5" />;
   const at = ((i % n) + n) % n;
   const arrow = 'absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-ink/60 text-cream hover:bg-ink max-md:hidden';
   const chevron = (d: string) => <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
@@ -63,7 +63,7 @@ function Carousel({ items, lang }: { items: ClubEvent[]; lang: Lang }) {
                 <div className={shade} />
                 <div className="absolute inset-x-6 bottom-7 text-cream md:inset-x-[72px] md:bottom-9">
                   <h2 className="t-h1">{e.title}</h2>
-                  <p className="mt-2 text-[16px]">{t(`events.status.${e.status}`)} · {e.subtitle.split(' · ')[0]} · {date} · {time}</p>
+                  <p className="mt-2 text-[14px]">{t(`events.status.${e.status}`)} · {e.subtitle.split(' · ')[0]} · {date} · {time}</p>
                   <div className="mt-6 flex flex-wrap gap-2.5">
                     {e.type === 'liga' ? (
                       <><Link to="/torneos" className={cta}>{t('events.seeTableShort')}</Link><Link to="/torneos" state={{ tab: 'calendar' }} className={line}>{t('events.seeCalendar')}</Link></>
@@ -90,9 +90,9 @@ function Carousel({ items, lang }: { items: ClubEvent[]; lang: Lang }) {
 
 function Field({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: React.ReactNode }) {
   return (
-    <label className="block min-w-0 flex-1 rounded-[12px] border border-[var(--cream-16)] bg-white/5 px-4 py-2.5 focus-within:border-ball hover:border-[var(--cream-40)]">
-      <span className="block text-[13px] text-[var(--cream-64)]">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full appearance-none truncate bg-transparent text-[15px] outline-none focus-visible:outline-none max-md:text-[16px]">{children}</select>
+    <label className="block min-w-0 flex-1 rounded-[12px] border border-[var(--cream-16)] bg-white/5 px-4 py-2 focus-within:border-ball hover:border-[var(--cream-40)]">
+      <span className="block text-[12px] text-[var(--cream-64)]">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full appearance-none truncate bg-transparent text-[14px] outline-none focus-visible:outline-none max-md:text-[16px]">{children}</select>
     </label>
   );
 }
@@ -122,7 +122,7 @@ function BookingBar({ lang }: { lang: Lang }) {
   const price = court && courtPrice(court, CLUB.slotMinutes);
   return (
     <section className="glass-card p-5 md:p-8">
-      <div><h2 className={h2}>{t('events.bookTitle')}</h2><p className="mt-1.5 text-[15px] text-[var(--cream-64)]">{t('events.bookSub')}</p></div>
+      <div><h2 className={h2}>{t('events.bookTitle')}</h2><p className="mt-1.5 text-[13px] text-[var(--cream-64)]">{t('events.bookSub')}</p></div>
       <div className="mt-6 grid grid-cols-2 gap-3 md:flex">
         <Field label={t('events.day')} value={day} onChange={setDay}>{days.map((d) => <option key={d} value={d} className="bg-panel">{dayLabel(d, lang, t)}</option>)}</Field>
         <Field label={t('events.hour')} value={start} onChange={setStart}>{open.map((s) => <option key={s.start} value={s.start} className="bg-panel">{s.start} · {CLUB.slotMinutes} min</option>)}</Field>
@@ -131,13 +131,13 @@ function BookingBar({ lang }: { lang: Lang }) {
       <div className="mt-5 flex flex-wrap items-center justify-between gap-5">
       <div aria-live="polite" className="flex min-h-[56px] items-center gap-3">
         <i aria-hidden className={`size-2 shrink-0 rounded-full ${court ? 'bg-free' : 'bg-cream/25'}`} />
-        <span><b className="block text-[17px] font-medium leading-tight">{court ? t('events.courtFree', { court: court.name[lang] }) : t('events.noneFree')}</b>
-          <span className="text-[14px] text-[var(--cream-64)]">{court ? `${courtKind(court, lang)} · ${price ? `$${price} MXN` : t('court.priceTbd')}` : t('events.noneFreeSub')}</span></span>
+        <span><b className="block text-[15px] font-medium leading-tight">{court ? t('events.courtFree', { court: court.name[lang] }) : t('events.noneFree')}</b>
+          <span className="text-[13px] text-[var(--cream-64)]">{court ? `${courtKind(court, lang)} · ${price ? `$${price} MXN` : t('court.priceTbd')}` : t('events.noneFreeSub')}</span></span>
       </div>
       <div className="flex flex-row-reverse items-center gap-6">
         <button disabled={!court} onClick={() => { if (court && slot) { setAssigned({ slot, court, free }); nav('/reservar'); } }} className={cta}>{t('nav.book')}</button>
-        <Link to="/reservar" className="flex h-11 items-center gap-2 whitespace-nowrap text-[15px] font-medium hover:underline underline-offset-4">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" /></svg>{t('events.see3d')}
+        <Link to="/reservar" className="flex h-11 items-center gap-2 whitespace-nowrap text-[13px] font-medium hover:underline underline-offset-4">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" /></svg>{t('events.see3d')}
         </Link>
       </div>
       </div>
@@ -168,9 +168,9 @@ function Available({ lang }: { lang: Lang }) {
         {(d?.rows ?? COURTS.map((court) => ({ court, slot: null }))).map(({ court, slot }) => (
           <li key={court.id}>
             <button disabled={!slot} onClick={() => { if (slot) { setAssigned({ slot, court, free: [court] }); nav('/reservar'); } }}
-              className="h-[88px] w-full rounded-[18px] border border-[var(--cream-16)] bg-panel px-3 text-center transition-colors enabled:hover:border-ball disabled:opacity-60">
-              <span className="block whitespace-nowrap text-[13px] opacity-80">{court.name[lang]}</span>
-              <span className="mt-1.5 block text-[20px] font-medium leading-none tabular-nums">{slot ? slot.start : d ? t('events.fullCourt') : '–'}</span>
+              className="h-[66px] w-full rounded-[14px] border border-[var(--cream-16)] bg-panel px-3 text-center transition-colors enabled:hover:border-ball disabled:opacity-60">
+              <span className="block whitespace-nowrap text-[12px] opacity-80">{court.name[lang]}</span>
+              <span className="mt-1.5 block text-[15px] font-medium leading-none tabular-nums">{slot ? slot.start : d ? t('events.fullCourt') : '–'}</span>
             </button>
           </li>
         ))}
@@ -189,11 +189,11 @@ function EventCard({ e, lang }: { e: ClubEvent; lang: Lang }) {
     <>
       <div className="relative aspect-[1.5] overflow-hidden rounded-[18px]">
         <img src={e.poster} alt="" loading="lazy" className="size-full object-cover object-[50%_30%] transition-transform duration-[600ms] group-hover:scale-[1.04]" />
-        <span className="absolute left-3 top-3 rounded-full bg-cream px-3 py-1 text-[13px] text-ink">{t(`events.types.${e.type}`)}</span>
+        <span className="absolute left-3 top-3 rounded-full bg-cream px-2.5 py-0.5 text-[11px] text-ink">{t(`events.types.${e.type}`)}</span>
       </div>
       <h3 className="t-h3 mt-4">{title}</h3>
-      <p className="mt-1.5 text-[14px] text-[var(--cream-64)]">{date} · {time}{e.spots_left != null && ` · ${e.spots_left ? t('events.spots', { n: e.spots_left }) : t('events.full')}`}</p>
-      <p className="mt-1 text-[14px] text-[var(--cream-64)]">{t(`events.tags.${e.type}`)}: {tag}</p>
+      <p className="mt-1.5 text-[13px] text-[var(--cream-64)]">{date} · {time}{e.spots_left != null && ` · ${e.spots_left ? t('events.spots', { n: e.spots_left }) : t('events.full')}`}</p>
+      <p className="mt-1 text-[13px] text-[var(--cream-64)]">{t(`events.tags.${e.type}`)}: {tag}</p>
     </>
   );
   return league
@@ -209,14 +209,14 @@ function Upcoming({ events, lang }: { events: ClubEvent[]; lang: Lang }) {
   // league first, then by date
   const shown = events.filter((e) => Date.parse(e.ends_at ?? e.starts_at) > now && Date.parse(e.starts_at) < until)
     .sort((a, b) => Number(b.type === 'liga') - Number(a.type === 'liga') || a.starts_at.localeCompare(b.starts_at));
-  const tab = (on: boolean) => `chip h-11 px-4 text-[14px] ${on ? 'chip-on' : ''}`;
+  const tab = (on: boolean) => `chip h-10 px-4 text-[13px] lg:h-9 ${on ? 'chip-on' : ''}`;
   return (
     <section>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className={h2}>{t('events.upcoming')}</h2>
         {announced && <div className="flex gap-2"><button aria-pressed={span === 'week'} onClick={() => setSpan('week')} className={tab(span === 'week')}>{t('events.thisWeek')}</button><button aria-pressed={span === 'month'} onClick={() => setSpan('month')} className={tab(span === 'month')}>{t('events.thisMonth')}</button></div>}
       </div>
-      <ul className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">{shown.map((e) => <li key={e.id}><EventCard e={e} lang={lang} /></li>)}</ul>
+      <ul className="mt-6 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">{shown.map((e) => <li key={e.id}><EventCard e={e} lang={lang} /></li>)}</ul>
       {!announced && <p className="text-[var(--cream-64)]">{t('events.soon')} <a href={CLUB.instagram} target="_blank" rel="noreferrer" className="text-cream underline underline-offset-4">@padelpalmas</a></p>}
       {events.length > 0 && !shown.length && <p className="mt-4 text-[var(--cream-64)]">{t('events.none')}</p>}
       {api.isMock() && <p className="t-tag mt-6">{t('events.sample')}</p>}
@@ -229,9 +229,9 @@ function League({ table, cup }: { table: Standing[]; cup: Tournament | null }) {
   return (
     <div className="glass-card p-5 md:p-8">
       <div className="flex items-end justify-between"><h2 className={h2}>{t('events.leagueTitle')}</h2>{cup && <span className="text-[14px] text-[var(--cream-64)]">{t('events.matchesCount', { a: cup.matches_played ?? 0, b: cup.matches_total ?? 0 })}</span>}</div>
-      <table className="mt-5 w-full text-left text-[15px]">
-        <thead className="text-[14px] text-[var(--cream-64)]"><tr><th className="w-10 pb-2 font-normal">{t('league.pos')}</th><th className="pb-2 font-normal">{t('league.team')}</th><th className="pb-2 text-right font-normal">{t('league.pts')}</th></tr></thead>
-        <tbody>{table.slice(0, 5).map((r) => <tr key={r.competitor} className="h-12 border-t border-[var(--cream-16)]"><td className={r.position <= 2 ? 'font-semibold' : ''}>{r.position}</td><td>{r.competitorName}</td><td className={`text-right ${r.position <= 2 ? 'font-semibold' : ''}`}>{r.rankingPoints}</td></tr>)}</tbody>
+      <table className="mt-5 w-full text-left text-[14px]">
+        <thead className="text-[12px] text-[var(--cream-64)]"><tr><th className="w-10 pb-2 font-normal">{t('league.pos')}</th><th className="pb-2 font-normal">{t('league.team')}</th><th className="pb-2 text-right font-normal">{t('league.pts')}</th></tr></thead>
+        <tbody>{table.slice(0, 5).map((r) => <tr key={r.competitor} className="h-11 border-t border-[var(--cream-16)]"><td className={r.position <= 2 ? 'font-semibold' : ''}>{r.position}</td><td>{r.competitorName}</td><td className={`text-right ${r.position <= 2 ? 'font-semibold' : ''}`}>{r.rankingPoints}</td></tr>)}</tbody>
       </table>
       <Link to="/torneos" className={more}>{t('events.fullLeague')} →</Link>
     </div>
@@ -244,10 +244,10 @@ function Membership({ lang }: { lang: Lang }) {
     <a href={contactLink(MEMBERSHIP.name[lang])} target="_blank" rel="noreferrer" className="glass-card group flex flex-wrap items-center justify-between gap-x-10 gap-y-5 p-6 md:p-8">
       <div className="max-w-[52ch]">
         <p className="t-h2">{MEMBERSHIP.name[lang]}</p>
-        <p className="mt-2 text-[17px]"><b className="font-semibold">{MEMBERSHIP.price}</b> {MEMBERSHIP.period[lang]} · {MEMBERSHIP.perks.map((p) => p[lang]).join(' · ')}</p>
-        <p className="mt-1.5 text-[14px] text-[var(--cream-64)]">{MEMBERSHIP.hours.map((h) => `${h[lang]} ${h.t}`).join(' · ')}</p>
+        <p className="mt-2 text-[15px]"><b className="font-semibold">{MEMBERSHIP.price}</b> {MEMBERSHIP.period[lang]} · {MEMBERSHIP.perks.map((p) => p[lang]).join(' · ')}</p>
+        <p className="mt-1.5 text-[13px] text-[var(--cream-64)]">{MEMBERSHIP.hours.map((h) => `${h[lang]} ${h.t}`).join(' · ')}</p>
       </div>
-      <span className="btn-line h-[50px] px-6 group-hover:border-cream">{t('events.membershipCta')}<Arrow /></span>
+      <span className="btn-line group-hover:border-cream">{t('events.membershipCta')}<Arrow /></span>
     </a>
   );
 }
@@ -261,7 +261,7 @@ function LeagueHero({ lang }: { lang: Lang }) {
       <div className={shade} />
       <div className="absolute inset-x-6 bottom-7 text-cream md:inset-x-[72px] md:bottom-9">
         <h2 className="t-h1">Palmas Padel League 2026</h2>
-        <p className="mt-2 text-[16px]">{t('league.asOf', { date: longDate(api.TABLE_DATE, lang) })}</p>
+        <p className="mt-2 text-[14px]">{t('league.asOf', { date: longDate(api.TABLE_DATE, lang) })}</p>
         <div className="mt-6"><Link to="/torneos" className={cta}>{t('events.seeTableShort')}</Link></div>
       </div>
     </section>
@@ -286,18 +286,18 @@ export default function Eventos() {
   }, []);
   return (
     <>
-      <header className="relative px-[var(--gutter)] pt-[128px] md:pt-[168px]"><div className="mx-auto max-w-[1280px]">
+      <header className="relative px-[var(--gutter)] pt-[128px] md:pt-[168px]"><div className="mx-auto max-w-[1080px]">
         <p className="t-label anim-rise">{t('kicker')}</p>
         <h1 className="t-display anim-rise mt-3">{t('nav.events')}</h1>
-        <p className="anim-rise mt-2 max-w-[44ch] text-[18px] text-cream/85 md:text-[22px]">{t('events.pageSub')}</p>
+        <p className="anim-rise mt-3 max-w-[44ch] text-[15px] text-cream/85">{t('events.pageSub')}</p>
       </div></header>
-      <div className="relative mt-10 bg-gradient-to-b from-transparent to-ink to-[320px] px-[var(--gutter)]">
-        <div className="mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)] gap-20 md:gap-28">
+      <div className="relative mt-14 bg-gradient-to-b from-transparent to-ink to-[320px] px-[var(--gutter)]">
+        <div className="mx-auto grid max-w-[1080px] grid-cols-[minmax(0,1fr)] gap-28 md:gap-44">
           {events && !events.length ? <LeagueHero lang={lang} /> : <Carousel items={(events ?? []).filter((e) => e.featured)} lang={lang} />}
           <BookingBar lang={lang} />
           <Available lang={lang} />
           {events && <Upcoming events={events} lang={lang} />}
-          <section className="grid gap-5 lg:grid-cols-2"><League table={table} cup={cup} /><Directions /></section>
+          <section className="grid gap-8 lg:grid-cols-2 lg:gap-12"><League table={table} cup={cup} /><Directions /></section>
           <Membership lang={lang} />
         </div>
       </div>

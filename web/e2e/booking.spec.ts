@@ -28,14 +28,10 @@ test('sky → entrance → pick a court → confirm', async ({ page }) => {
   await expect(page.getByText(/Nos vemos en la/)).toBeVisible();
 });
 
-test('walk to the court ends on the Llegaste card and goes back to the map', async ({ page }) => {
+test('there is no walk-in video on the page', async ({ page }) => {
   await page.goto('/reservar?tier=poster');
-  await pickCourt(page, 3);
-  await page.getByRole('button', { name: 'Ver el recorrido' }).filter({ visible: true }).click();
-  await expect(page.getByText('Llegaste')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Cancha 3');
-  await page.getByRole('button', { name: 'Volver al plano' }).click();
-  await expect(page.getByRole('button', { name: 'Ver el recorrido' }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Reservar' })).toBeVisible();
+  await expect(page.getByText('Ver el recorrido')).toHaveCount(0);
 });
 
 test('the photo of the chosen court fills the screen and changes with it', async ({ page }) => {

@@ -41,7 +41,7 @@ function PhotoLayer() {
 const GRADE_FILTER = 'saturate(.9) brightness(.92) contrast(1.05)';
 const GRADE_OVERLAY = 'linear-gradient(180deg, rgba(64,30,80,.34) 0%, rgba(247,97,20,.05) 40%, rgba(7,20,16,.35) 100%)';
 
-/** The walk-in: a ~2.5 s clip, no UI. Crossfades to the page on its last frame. */
+/** The zoom down from the home page: a short clip, no UI. Crossfades to the page on its last frame. */
 function TransitionPlayer() {
   const { clip, end } = useTransition();
   const [fading, setFading] = useState(false);
