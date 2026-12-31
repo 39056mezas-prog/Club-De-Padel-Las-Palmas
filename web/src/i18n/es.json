@@ -381,10 +381,23 @@
     }
   },
   "book": {
+    "only": "Solo",
+    "tabs": {
+      "book": "Reservar",
+      "matches": "Partidos abiertos",
+      "events": "Eventos"
+    },
+    "matchesNone": "Todavía no hay partidos abiertos.",
+    "matchesHow": "¿Te faltan jugadores? Escribe al club con tu nivel, el día y la hora.",
+    "matchesCta": "Preguntar por WhatsApp",
+    "matchesMsg": "Hola, busco un partido abierto. Mi nivel, día y hora son: ",
+    "eventsAll": "Ver todos los eventos",
     "title": "Reserva tu cancha",
     "solo": "Cancha 9 · 1v1",
-    "pick": "Elige una cancha",
-    "hour": "Hora · 90 min",
+    "pick": "Selecciona cancha",
+    "length": "Duración del partido",
+    "pickDate": "Selecciona la fecha",
+    "pickTime": "Selecciona la hora",
     "name": "Nombre",
     "tour": "Ver el recorrido",
     "tourAgain": "Ver el recorrido otra vez",

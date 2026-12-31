@@ -91,8 +91,8 @@ const Glass = () => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" 
 function MenuButton({ open, onClick }: { open: boolean; onClick: () => void }) {
   const { t } = useTranslation();
   return (
-    <button className="grid size-10 place-items-center rounded-full text-cream lg:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? t('nav.close') : t('nav.menu')} onClick={onClick}>
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+    <button className="grid size-10 place-items-center rounded-full border border-[var(--cream-40)] text-cream lg:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? t('nav.close') : t('nav.menu')} onClick={onClick}>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
         {open ? <path d="M4 4l10 10M14 4 4 14" /> : <path d="M2 5h14M2 9h14M2 13h14" />}
       </svg>
     </button>
@@ -103,6 +103,8 @@ export function Nav() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [top, setTop] = useState(() => scrollY < 12);
+  useEffect(() => { const on = () => setTop(scrollY < 12); on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on); }, []);
   const path = useLocation().pathname;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -137,9 +139,9 @@ export function Nav() {
 
   return (
     <header ref={header} className="pointer-events-none fixed inset-x-0 top-0 z-40 px-2.5 pt-2.5 md:px-[1.6vw]">
-      <nav aria-label="Principal" className="glass-nav pointer-events-auto flex h-14 items-center rounded-full px-2 font-sans md:pl-5 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+      <nav aria-label="Principal" className={`glass-nav ${top ? 'nav-bare' : ''} pointer-events-auto flex h-14 items-center rounded-full px-2 font-sans md:pl-5 lg:grid lg:grid-cols-[1fr_auto_1fr]`}>
         <div className="mr-auto pl-2 md:pl-0">
-          <Link to="/" onClick={tap('/')} aria-label="Las Palmas Club de Pádel, inicio" className="flex h-14 w-fit shrink-0 items-center pr-3"><img src="/img/logo-lockup.webp" alt="" width="118" height="36" className="h-8 w-auto" /></Link>
+          <Link to="/" onClick={tap('/')} aria-label="Las Palmas Club de Pádel, inicio" className="flex h-14 w-fit shrink-0 items-center pr-3"><img src="/img/logo-lockup.webp" alt="" width="118" height="36" className="h-[clamp(32px,10.2vw,40px)] w-auto lg:h-8" /></Link>
         </div>
         <ul className="hidden items-center gap-2 lg:flex">
           {TABS.map((tab) => 'items' in tab ? <DropTab key={tab.key} tab={tab} path={path} tap={tap} /> : (

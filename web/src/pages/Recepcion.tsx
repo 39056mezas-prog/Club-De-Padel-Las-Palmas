@@ -35,7 +35,7 @@ export default function Recepcion() {
   const [hours, setHours] = useState<ClubHoursRow[]>([]);
   const [msg, setMsg] = useState('');
   const [asking, setAsking] = useState('');
-  const [block, setBlock] = useState({ court: '1', start: '', name: '' });
+  const [block, setBlock] = useState({ court: '1', start: '', name: '', minutes: CLUB.slotMinutes as number });
 
   useEffect(() => {
     document.title = `${t('staff.title')} · Las Palmas`;
@@ -62,7 +62,7 @@ export default function Recepcion() {
     setMsg('');
     try { await work; setList({ day, rows: await api.staffBookings(key, day) }); return true; } catch (e) { fail(e); return false; }
   };
-  const slots = slotsForDay(day, CLUB.slotStarts, CLUB.slotMinutes, hours);
+  const slots = slotsForDay(day, CLUB.slotStarts, block.minutes, hours);
   const rows = list?.day === day ? list.rows : null;
 
   if (!key) {
@@ -110,13 +110,14 @@ export default function Recepcion() {
         <GlassPanel className="mt-10 p-6">
           <h2 className="desk-title text-[24px]">{t('staff.block')}</h2>
           <p className="mt-1 text-[14px] text-[var(--cream-64)]">{t('staff.blockSub')}</p>
-          <form className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_1.4fr_auto]" onSubmit={async (e) => {
+          <form className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_1.4fr_auto]" onSubmit={async (e) => {
             e.preventDefault();
             const s = slots.find((x) => x.start === block.start) ?? slots[0];
-            if (s && await act(api.staffBlock(key, Number(block.court), s.startISO, block.name.trim()))) setBlock((x) => ({ ...x, name: '' }));
+            if (s && await act(api.staffBlock(key, Number(block.court), s.startISO, block.name.trim(), block.minutes))) setBlock((x) => ({ ...x, name: '' }));
           }}>
             <label className="text-[14px]">{lang === 'en' ? 'Court' : 'Cancha'}<select value={block.court} onChange={(e) => setBlock({ ...block, court: e.target.value })} className="desk-field">{COURTS.map((c) => <option key={c.n} value={c.n}>{c.name[lang]}</option>)}</select></label>
             <label className="text-[14px]">{t('court.time')}<select value={block.start || slots[0]?.start} onChange={(e) => setBlock({ ...block, start: e.target.value })} className="desk-field">{slots.map((s) => <option key={s.start}>{s.start}</option>)}</select></label>
+            <label className="text-[14px]">{t('book.length')}<select value={block.minutes} onChange={(e) => setBlock({ ...block, minutes: Number(e.target.value) })} className="desk-field">{CLUB.durations.map((m) => <option key={m} value={m}>{m} min</option>)}</select></label>
             <label className="text-[14px]">{t('staff.who')}<input value={block.name} maxLength={80} onChange={(e) => setBlock({ ...block, name: e.target.value })} className="desk-field" /></label>
             <button disabled={!slots.length} className="desk-cta">{t('staff.save')}</button>
           </form>

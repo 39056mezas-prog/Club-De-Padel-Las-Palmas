@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
-import { COURTS, courtKind } from '../../content/courts';
+import { CLUB } from '../../content/club';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { COURTS, courtKind, courtPrice } from '../../content/courts';
 import { useStore } from '../../app/store';
 import { courtPhoto, photoPos } from '../../content/courtPhotos';
 import { prefersReducedMotion } from '../../ui/motion';
-import { CourtPicker } from './CourtPicker';
 import type { Booking } from './useBooking';
 
 /** A place in the layout for the 3D map. The one shared canvas is moved exactly over it and scrolls with the page. */
@@ -38,49 +38,120 @@ export function Legend({ b, className = '' }: { b: Booking; className?: string }
   );
 }
 
-/** Phone: every court by name in one row to slide, above the day and the hour. One tap changes the court. */
-export function Courts({ b, className = '' }: { b: Booking; className?: string }) {
+/* the small line icons of the owner's picture, one beside each label */
+const ICONS = {
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7.2V12l3 2',
+  calendar: 'M5 5h14a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 5 5ZM3.5 9.5h17M8 3v4M16 3v4M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01M16 16.5h.01',
+  court: 'M4 4h16v16H4zM4 12h16M4 8h16M4 16h16M12 8v8',
+  next: 'm9 5 7 7-7 7', prev: 'm15 5-7 7 7 7',
+};
+export const Icon = ({ d, size = 18, className = '' }: { d: keyof typeof ICONS; size?: number; className?: string }) => (
+  <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}><path d={ICONS[d]} /></svg>
+);
+
+const Label = ({ id, icon, children }: { id: string; icon: keyof typeof ICONS; children: React.ReactNode }) => (
+  <p id={id} className="flex items-center gap-2.5 text-[14px] font-medium leading-5 short:text-[13px] short:leading-4"><Icon d={icon} />{children}</p>
+);
+
+const smooth = () => (prefersReducedMotion() ? 'auto' as const : 'smooth' as const);
+
+/** A labelled row that slides on a phone, with arrows so nobody misses what lies further; on a computer everything shows at once. */
+function Slider({ b, id, icon, label, to, className, children }: { b: Booking; id: string; icon: keyof typeof ICONS; label: string; to: unknown; className: string; children: React.ReactNode }) {
   const row = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState({ start: true, end: true });
+  const look = () => { const el = row.current; if (el) setAt({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 }); };
   useEffect(() => {
-    const el = row.current!, on = el.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-  }, [b.n]);
+    const el = row.current!, on = el.querySelector<HTMLElement>('[data-show]');
+    if (on) {
+      const page = on.closest<HTMLElement>('[data-page]') ?? on;
+      el.scrollTo({ left: page === on ? on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2 : page.offsetLeft - 16, behavior: smooth() });
+    }
+    look();
+  }, [to]);
+  useEffect(() => { addEventListener('resize', look); return () => removeEventListener('resize', look); }, []);
+  const go = (k: number) => row.current!.scrollBy({ left: k * (row.current!.clientWidth - 16), behavior: smooth() });
+  const arrow = 'grid size-9 place-items-center rounded-full disabled:opacity-30';
   return (
-    <div ref={row} role="group" aria-label={b.t('book.pick')} className={`court-row relative flex gap-2 overflow-x-auto ${className}`}>
+    <div className="mt-2 lg:mt-3 short:!mt-2">
+      <div className="flex items-center justify-between">
+        <Label id={id} icon={icon}>{label}</Label>
+        {!(at.start && at.end) && (
+          <div className="-my-2 -mr-2 flex lg:hidden">
+            <button aria-label={`${label}: ${b.t('events.prev')}`} disabled={at.start} onClick={() => go(-1)} className={arrow}><Icon d="prev" size={17} /></button>
+            <button aria-label={`${label}: ${b.t('events.next')}`} disabled={at.end} onClick={() => go(1)} className={arrow}><Icon d="next" size={17} /></button>
+          </div>
+        )}
+      </div>
+      <div ref={row} role="group" aria-labelledby={id} onScroll={look} className={`no-scrollbar relative -mx-4 mt-1 flex snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 py-1 lg:mx-0 lg:grid lg:overflow-visible lg:px-0 ${className}`}>{children}</div>
+    </div>
+  );
+}
+
+/** Every court with its price for the chosen length: three at a time on a phone, all nine at once on a computer. */
+export function Courts({ b }: { b: Booking }) {
+  return (
+    <Slider b={b} id="pick-court" icon="court" label={b.t('book.pick')} to={b.n} className="gap-2 lg:grid-cols-9 lg:gap-1.5">
       {COURTS.map((c) => {
-        const busy = !!b.free && !b.free.includes(c.n);
+        const price = courtPrice(c, b.minutes), busy = !price || (!!b.free && !b.free.includes(c.n)), on = c.n === b.n;
         return (
-          <button key={c.n} data-court={c.n} aria-pressed={c.n === b.n} onClick={() => b.setN(c.n)} className={`glass-dot h-10 shrink-0 whitespace-nowrap px-4 font-title text-[17px] leading-none lining-nums ${busy && c.n !== b.n ? '!text-[var(--cream-64)]' : ''}`}>
-            {c.name[b.lang]}{busy && <span className="sr-only">, {b.t('book.busy')}</span>}
+          <button key={c.n} data-court={c.n} data-show={on || undefined} aria-pressed={on} onClick={() => b.setN(c.n)} className={`pick flex h-[46px] w-[calc((100%-16px)/3)] shrink-0 snap-start flex-col items-center justify-center whitespace-nowrap rounded-[15px] lg:h-[50px] lg:w-auto short:!h-10 ${busy && !on ? 'pick-off' : ''}`}>
+            <span className="text-[15px] leading-[18px] lg:max-xl:text-[12.5px] short:!text-[14px] short:!leading-4">{c.name[b.lang]}</span>
+            <span className="text-[14px] leading-[18px] tabular-nums lg:text-[13px] lg:max-xl:text-[12px] short:!text-[12px] short:!leading-[14px]">{!price ? <><span className="lg:max-xl:sr-only">{b.t('book.only')} </span>{CLUB.durations.find((m) => courtPrice(c, m))} min</> : busy ? b.t('desk.taken') : <>{c.singles && <span className="lg:max-xl:hidden">{courtKind(c, b.lang)} · </span>}${price}</>}</span>
           </button>
         );
       })}
+    </Slider>
+  );
+}
+
+export function Days({ b }: { b: Booking }) {
+  return (
+    <div className="mt-2.5 lg:mt-0">
+      <Label id="pick-day" icon="calendar">{b.t('book.pickDate')}</Label>
+      <div role="group" aria-labelledby="pick-day" className="mt-1.5 grid grid-cols-7 gap-1.5 lg:grid-cols-[repeat(7,clamp(39px,3.7vw,54px))] short:!mt-1">
+        {b.days.map((d) => (
+          <button key={d} aria-pressed={d === b.day} onClick={() => b.setDay(d)} className="pick pick-day flex h-[46px] lg:h-[50px] flex-col items-center justify-center rounded-[14px] short:!h-10">
+            <span className="text-[13px] leading-[15px] lg:max-xl:text-[12px] short:!text-[11px] short:!leading-3">{b.weekday(d)}</span>
+            <span className="text-[19px] font-medium leading-[21px] tabular-nums short:!text-[16px] short:!leading-[18px]">{b.dayNum(d)}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
-export function Days({ b, className }: { b: Booking; className: string }) {
+/** How long the game is, in minutes. */
+export function Length({ b }: { b: Booking }) {
   return (
-    <div role="group" aria-label={b.t('court.pickDay')} className={className}>
-      {b.days.map((d) => (
-        <button key={d} aria-pressed={d === b.day} onClick={() => b.setDay(d)} className="glass-dot glass-day flex aspect-square flex-col items-center justify-center">
-          <span className="text-[11px] leading-[12px] lg:leading-[13px]">{b.weekday(d)}</span>
-          <span className="font-title text-[18px] leading-[18px] lining-nums tabular-nums lg:text-[21px] lg:leading-[22px] short:!text-[20px] short:!leading-[20px]">{b.dayNum(d)}</span>
-        </button>
+    <div>
+      <Label id="pick-length" icon="clock">{b.t('book.length')}</Label>
+      <div role="group" aria-labelledby="pick-length" className="mt-1.5 grid grid-cols-3 gap-2 lg:grid-cols-[repeat(3,clamp(60px,6.4vw,94px))] lg:max-xl:gap-1.5 short:!mt-1">
+        {CLUB.durations.map((m) => (
+          <button key={m} aria-pressed={m === b.minutes} onClick={() => b.setMinutes(m)} className="pick h-[34px] whitespace-nowrap rounded-full text-[15px] tabular-nums lg:h-[50px] lg:max-xl:text-[13px] short:!h-10">{m} min</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const PAGE = 15; // hours on one page of the phone: three rows of five, as in the owner's picture
+
+/** A start every half hour, in order. */
+export function Hours({ b }: { b: Booking }) {
+  const slots = b.ready?.slots, focus = b.start ?? slots?.find((s) => b.open(s))?.start;
+  const pages = slots ? Array.from({ length: Math.ceil(slots.length / PAGE) }, (_, i) => slots.slice(i * PAGE, (i + 1) * PAGE)) : [null];
+  const pill = 'pick h-7 rounded-full text-[14px] tabular-nums lg:h-9 lg:max-xl:text-[13px] short:!h-[26px] short:!text-[13px]';
+  return (
+    <Slider b={b} id="pick-hour" icon="clock" label={b.t('book.pickTime')} to={`${focus} ${b.day} ${pages.length} ${!slots}`} className="gap-4 lg:grid-cols-11 lg:gap-1.5 short:!gap-1 xl:short:!grid-cols-[repeat(16,minmax(0,1fr))]">
+      {pages.map((page, i) => (
+        <div key={i} data-page className="grid w-full shrink-0 snap-start auto-rows-min grid-cols-5 gap-x-2 gap-y-1 lg:contents">
+          {page ? page.map((s) => {
+            const ok = b.open(s);
+            return <button key={s.start} data-start={s.start} data-show={s.start === focus || undefined} disabled={!ok} aria-pressed={ok && s.start === b.start} onClick={() => b.setStart(s.start)} className={pill}>{s.start}</button>;
+          }) : Array.from({ length: PAGE }, (_, k) => <span key={k} className={`${pill} animate-pulse`} />)}
+        </div>
       ))}
-    </div>
-  );
-}
-
-export function Hours({ b, className, item }: { b: Booking; className: string; item: string }) {
-  return (
-    <div role="group" aria-label={b.t('court.pickTime')} className={className}>
-      {!b.ready && Array.from({ length: 10 }, (_, i) => <span key={i} className={`${item} glass-dot animate-pulse`} />)}
-      {b.ready?.slots.map((s) => {
-        const ok = b.open(s);
-        return <button key={s.start} disabled={!ok} aria-pressed={ok && s.start === b.start} onClick={() => b.setStart(s.start)} className={`glass-dot font-title lining-nums tabular-nums ${item}`}>{s.start}</button>;
-      })}
-    </div>
+    </Slider>
   );
 }
 
@@ -88,7 +159,7 @@ export function Hours({ b, className, item }: { b: Booking; className: string; i
 export function Continue({ b, className = '' }: { b: Booking; className?: string }) {
   return (
     <button className={`desk-cta ${className}`} disabled={!b.ok} onClick={b.next}>
-      {b.court && !b.ok ? b.t('court.pickTime') : b.t('desk.continue')}
+      {b.court && !b.ok ? b.t('court.pickTime') : <>{b.t('desk.continue')}<svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="ml-3"><path d="M4 12h16M14 6l6 6-6 6" /></svg></>}
     </button>
   );
 }
@@ -115,10 +186,13 @@ function Who({ b, float }: { b: Booking; float?: boolean }) {
 
 /** Under the map: the booking so far, and the last step. */
 export function Summary({ b, className = '' }: { b: Booking; className?: string }) {
-  const { t } = b;
+  const { t, court } = b, price = court && courtPrice(court, b.minutes);
   return (
     <form noValidate aria-label={t('desk.yourBooking')} onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className={`desk-panel grid grid-cols-[minmax(0,1fr)] gap-3.5 rounded-[34px] p-5 lg:max-xl:p-4 short:gap-1.5 short:p-2 ${className}`}>
-      <CourtPicker b={b} />
+      <div className="px-2 pt-1">
+        <p className="flex items-baseline justify-between gap-3 text-[19px] font-medium leading-7 tabular-nums short:text-[17px] short:leading-5"><span>{court ? court.name[b.lang] : t('book.pick')}</span>{price && <span>${price} MXN</span>}</p>
+        <p className="text-[14px] tabular-nums">{b.shortDay(b.day)}{b.ok && b.slot && ` · ${b.slot.start} – ${b.end}`}</p>
+      </div>
       <Who b={b} float />
       <button type="submit" disabled={!b.ok || b.busy} className="desk-cta w-full lg:min-h-[50px] short:!min-h-11">{b.busy ? t('court.holding') : b.ok ? t('court.confirm') : t('court.pickTime')}</button>
     </form>
@@ -131,9 +205,10 @@ export function Details({ b }: { b: Booking }) {
   const show = b.details && b.ok;
   useEffect(() => { const d = ref.current!; if (show && !d.open) d.showModal(); if (!show && d.open) d.close(); }, [show]);
   const { t, court } = b;
+  const price = court && courtPrice(court, b.minutes);
   const rows = court && b.slot ? [
-    [t('court.day'), b.longDay(b.day)], [t('court.time'), `${b.slot.start} – ${b.end}`],
-    [t('arrive.kind'), courtKind(court, b.lang)], [t('court.price'), court.price ? `$${court.price} MXN` : t('court.priceTbd')],
+    [t('court.day'), b.longDay(b.day)], [t('court.time'), `${b.slot.start} – ${b.end} · ${b.minutes} min`],
+    [t('arrive.kind'), courtKind(court, b.lang)], [t('court.price'), price ? `$${price} MXN` : t('court.priceTbd')],
   ] : [];
   return (
     <dialog ref={ref} aria-label={t('desk.yourBooking')} onClose={() => b.setDetails(false)} onClick={(e) => { if (e.target === ref.current) b.setDetails(false); }} className="desk desk-dialog pointer-events-auto">
