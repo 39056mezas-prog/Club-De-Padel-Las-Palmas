@@ -13,7 +13,7 @@ import { prefersReducedMotion } from '../ui/motion';
 /** 01 · Cielo — the sky over Carlos Pacheco, one button.
     Background: the 360 spin over the club (cielo-loop). "Explorar club" plays the zoom down to the
     entrance pavilion (apertura) as a transition, then lands on La entrada.
-    Both clips are the Blender previews until the Higgsfield versions replace them (same file names). */
+    Both clips are cut from the final graded 4K dusk render (December 31, 2026). */
 export default function Cielo() {
   useMeta('home');
   const { t } = useTranslation();
