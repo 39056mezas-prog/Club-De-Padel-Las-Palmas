@@ -124,7 +124,7 @@ function BookingBar({ lang }: { lang: Lang }) {
       <div><h2 className={h2}>{t('events.bookTitle')}</h2><p className="mt-1.5 text-[15px] text-[var(--cream-64)]">{t('events.bookSub')}</p></div>
       <div className="mt-6 grid grid-cols-2 gap-3 md:flex">
         <Field label={t('events.day')} value={day} onChange={setDay}>{days.map((d) => <option key={d} value={d} className="bg-panel">{dayLabel(d, lang, t)}</option>)}</Field>
-        <Field label={t('events.hour')} value={start} onChange={setStart}>{open.map((s) => <option key={s.start} value={s.start} className="bg-panel">{s.start} · 90 min</option>)}</Field>
+        <Field label={t('events.hour')} value={start} onChange={setStart}>{open.map((s) => <option key={s.start} value={s.start} className="bg-panel">{s.start} · {CLUB.slotMinutes} min</option>)}</Field>
         <Field label={t('events.mode')} value={mode} onChange={(v) => setMode(v as 'doubles' | 'solo')}><option value="doubles" className="bg-panel">{t('events.doubles')}</option><option value="solo" className="bg-panel">1 v 1</option></Field>
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-5">

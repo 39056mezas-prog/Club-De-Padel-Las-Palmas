@@ -1,3 +1,4 @@
+import { CLUB } from '../../content/club';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { COURTS, courtKind } from '../../content/courts';
 import { useStore } from '../../app/store';
@@ -72,13 +73,37 @@ export function Days({ b, className }: { b: Booking; className: string }) {
   );
 }
 
-export function Hours({ b, className, item }: { b: Booking; className: string; item: string }) {
+/** How long the game is: three small circles beside the title. */
+export function Length({ b }: { b: Booking }) {
   return (
-    <div role="group" aria-label={b.t('court.pickTime')} className={className}>
-      {!b.ready && Array.from({ length: 10 }, (_, i) => <span key={i} className={`${item} glass-dot animate-pulse`} />)}
-      {b.ready?.slots.map((s) => {
+    <div role="group" aria-label={b.t('book.length')} className="flex gap-1.5 lg:gap-2.5">
+      {CLUB.durations.map((m) => (
+        <button key={m} aria-label={`${m} min`} aria-pressed={m === b.minutes} onClick={() => b.setMinutes(m)} className="glass-dot flex size-10 flex-col items-center justify-center lg:size-[clamp(44px,3.7vw,54px)]">
+          <span className="font-title text-[16px] leading-[16px] lining-nums tabular-nums lg:text-[19px] lg:leading-[20px]">{m}</span>
+          <span className="text-[10px] leading-[11px]">min</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A start every half hour, in two rows: the hour above, its half hour below. It slides on a phone. */
+export function Hours({ b }: { b: Booking }) {
+  const row = useRef<HTMLDivElement>(null);
+  const slots = b.ready?.slots, focus = b.start ?? slots?.find((s) => b.open(s))?.start;
+  useEffect(() => {
+    const el = row.current!, on = focus && el.querySelector<HTMLElement>(`[data-start="${focus}"]`);
+    if (on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }, [focus, b.day, !slots]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dot = 'glass-dot aspect-square w-full text-[15px] lg:max-xl:w-11 short:!w-10 short:!text-[13px]';
+  const hourOf = (start: string) => Number(start.slice(0, 2)), first = slots?.length ? hourOf(slots[0].start) : 0;
+  return (
+    <div ref={row} role="group" aria-label={b.t('court.pickTime')}
+      className="court-row relative -mx-5 mt-3 grid auto-cols-[46px] grid-flow-col grid-rows-2 gap-2 overflow-x-auto px-5 lg:mx-0 lg:mt-5 lg:gap-1.5 lg:overflow-visible lg:px-0 lg:![mask-image:none] lg:![-webkit-mask-image:none] lg:max-xl:flex lg:max-xl:flex-wrap xl:auto-cols-[minmax(0,54px)] short:!mt-2 short:!flex short:!flex-wrap short:!gap-1">
+      {!slots && Array.from({ length: 20 }, (_, i) => <span key={i} className={`${dot} animate-pulse`} />)}
+      {slots?.map((s) => {
         const ok = b.open(s);
-        return <button key={s.start} disabled={!ok} aria-pressed={ok && s.start === b.start} onClick={() => b.setStart(s.start)} className={`glass-dot font-title lining-nums tabular-nums ${item}`}>{s.start}</button>;
+        return <button key={s.start} data-start={s.start} disabled={!ok} aria-pressed={ok && s.start === b.start} onClick={() => b.setStart(s.start)} style={{ gridRow: s.start.endsWith(':30') ? 2 : 1, gridColumn: hourOf(s.start) - first + 1 }} className={`${dot} font-title lining-nums tabular-nums`}>{s.start}</button>;
       })}
     </div>
   );
@@ -132,7 +157,7 @@ export function Details({ b }: { b: Booking }) {
   useEffect(() => { const d = ref.current!; if (show && !d.open) d.showModal(); if (!show && d.open) d.close(); }, [show]);
   const { t, court } = b;
   const rows = court && b.slot ? [
-    [t('court.day'), b.longDay(b.day)], [t('court.time'), `${b.slot.start} – ${b.end}`],
+    [t('court.day'), b.longDay(b.day)], [t('court.time'), `${b.slot.start} – ${b.end} · ${b.minutes} min`],
     [t('arrive.kind'), courtKind(court, b.lang)], [t('court.price'), court.price ? `$${court.price} MXN` : t('court.priceTbd')],
   ] : [];
   return (

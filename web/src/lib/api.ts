@@ -87,7 +87,7 @@ export async function hold(req: HoldRequest): Promise<BookingRow> {
     const r = await fetch(own ? cfg.bookingUrl : `${cfg.url}/functions/v1/booking-hold`, {
       method: 'POST',
       headers: { ...(own ? {} : headers()), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ court_number: Number(req.courtId.replace(/\D/g, '')), start: req.startISO, name: req.name, phone: req.phone, idempotency_key: idempotencyKey, website: '' }),
+      body: JSON.stringify({ court_number: Number(req.courtId.replace(/\D/g, '')), start: req.startISO, minutes: (Date.parse(req.endISO) - Date.parse(req.startISO)) / 60000, name: req.name, phone: req.phone, idempotency_key: idempotencyKey, website: '' }),
     });
     if (r.status === 409) throw new SlotTakenError();
     if (r.status === 429) throw new Error('Demasiadas solicitudes. Intenta en unos minutos.');
@@ -130,9 +130,9 @@ export async function staffCancel(key: string, code: string): Promise<void> {
   if (cfg.mode === 'booking') { await staff(key, 'cancel', { code }); return; }
   const b = M.bookings.find((x) => (x.code ?? x.id) === code); if (b) b.status = 'cancelled';
 }
-export async function staffBlock(key: string, court: number, startISO: string, name: string): Promise<void> {
-  if (cfg.mode === 'booking') { await staff(key, 'block', { court_number: court, start: startISO, name }); return; }
-  await hold({ courtId: `c${court}`, startISO, endISO: new Date(Date.parse(startISO) + CLUB.slotMinutes * 60000).toISOString(), name, phone: '' });
+export async function staffBlock(key: string, court: number, startISO: string, name: string, minutes: number): Promise<void> {
+  if (cfg.mode === 'booking') { await staff(key, 'block', { court_number: court, start: startISO, name, minutes }); return; }
+  await hold({ courtId: `c${court}`, startISO, endISO: new Date(Date.parse(startISO) + minutes * 60000).toISOString(), name, phone: '' });
 }
 
 export type Assigned = NextFree<(typeof COURTS)[number]>;
@@ -161,9 +161,9 @@ export async function nextFreeSlot(fromDay = new Date(), days: number = CLUB.day
   return null;
 }
 
-export async function daySlots(day: string): Promise<{ slots: Slot[]; taken: TakenRange[] }> {
+export async function daySlots(day: string): Promise<{ slots: Slot[]; taken: TakenRange[]; hours: ClubHoursRow[] }> {
   const [hrs, taken] = await Promise.all([hours(), availability(day)]);
-  return { slots: slotsForDay(day, CLUB.slotStarts, CLUB.slotMinutes, hrs), taken };
+  return { slots: slotsForDay(day, CLUB.slotStarts, CLUB.slotMinutes, hrs), taken, hours: hrs };
 }
 
 /* ── tournaments ──

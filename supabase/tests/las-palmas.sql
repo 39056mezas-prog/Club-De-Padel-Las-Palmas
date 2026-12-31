@@ -32,6 +32,16 @@ begin
   reset role;
   perform las_palmas.expire_holds();
   assert (select status from las_palmas.bookings where id = b.id) = 'confirmed', 'FAIL the cleaner leaves confirmed bookings alone';
+  -- the schedule: 60, 90 and 120 minutes, every half hour, done by 22:30
+  b := las_palmas.request_hold(7, (d + time '21:30') at time zone tz, 'Eva Paz', '6463330000', 'key-00000009', null, 60);
+  assert upper(b.during) - lower(b.during) = interval '60 minutes', 'FAIL a 60 minute game';
+  begin perform las_palmas.request_hold(8, (d + time '21:30') at time zone tz, 'Eva Paz', '6463330000', 'key-00000010', null, 90); assert false, 'FAIL past the last hour';
+  exception when sqlstate '22023' then null; end;
+  begin perform las_palmas.request_hold(8, t, 'Eva Paz', '6463330000', 'key-00000011', null, 75); assert false, 'FAIL odd length';
+  exception when sqlstate '22023' then null; end;
+  perform las_palmas.request_hold(8, t + interval '30 minutes', 'Eva Paz', '6463330000', 'key-00000012', null, 120);
+  begin perform las_palmas.request_hold(8, t + interval '2 hours', 'Leo Mar', '6462220000', 'key-00000013', null, 60); assert false, 'FAIL overlap across lengths';
+  exception when exclusion_violation then null; end;
   update las_palmas.club_booking_settings set auto_confirm = false;
   b := las_palmas.request_hold(6, t, 'Leo Mar', '6462220000', 'key-00000008');
   assert b.status = 'held' and b.hold_expires_at is not null, 'FAIL holds still work when auto_confirm is off';

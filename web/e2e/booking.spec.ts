@@ -70,8 +70,29 @@ for (const timezoneId of ['America/Mexico_City', 'Europe/Madrid']) {
       await page.clock.setFixedTime(new Date('2026-12-30T02:00:00Z')); // Tuesday 29, 18:00 in Ensenada
       await page.goto('/reservar?tier=poster');
       const hours = page.getByRole('button', { name: /^\d\d:\d\d/ }).filter({ visible: true });
-      await expect(hours).toHaveText([/19:00/, /20:30/]);
+      await expect(hours).toHaveText([/18:30/, /19:00/, /19:30/, /20:00/, /20:30/, /21:00/, /21:30/]);
       await expect(page.getByRole('button', { name: /29/ }).first()).toHaveAttribute('aria-pressed', 'true');
     });
   });
 }
+
+test('60, 90 and 120 minutes: a longer game has an earlier last hour, and the ticket shows its end', async ({ page }) => {
+  await page.goto('/reservar?tier=poster');
+  await page.getByRole('group', { name: 'Elige el día' }).getByRole('button').nth(1).click();
+  const hours = page.getByRole('group', { name: 'Elige la hora' }).getByRole('button');
+  const length = page.getByRole('group', { name: 'Duración' });
+  const last = async (m: number) => { await length.getByRole('button', { name: `${m} min` }).click(); return (await hours.allInnerTexts()).sort().at(-1); };
+  await expect(hours.first()).toBeVisible();
+  const [a, b, c] = [await last(60), await last(90), await last(120)];
+  expect(a! > b! && b! > c!).toBe(true);
+  await freeHour(page).first().click();
+  const next = page.getByRole('button', { name: 'Continuar' }).filter({ visible: true });
+  if (await next.count()) await next.click();
+  await page.fill('#bk-name', 'Prueba E2E');
+  await page.fill('#bk-phone', '6460000000');
+  await page.getByRole('button', { name: /Confirmar reserva/ }).click();
+  await expect(page).toHaveURL(/confirmada/);
+  const [, from, to] = (await page.locator('body').innerText()).match(/(\d\d:\d\d) – (\d\d:\d\d)/)!;
+  const min = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
+  expect(min(to) - min(from)).toBe(120);
+});

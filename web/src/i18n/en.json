@@ -384,7 +384,7 @@
     "title": "Book your court",
     "solo": "Court 9 · 1v1",
     "pick": "Pick a court",
-    "hour": "Time · 90 min",
+    "length": "Length",
     "name": "Name",
     "tour": "Watch the walk-in",
     "tourAgain": "Watch the walk-in again",

@@ -1,6 +1,7 @@
 /* Slot generation and "next free court" logic. Pure functions, so the same
    rules run in mock mode, in tests, and as the reference for the
    next_free_slot RPC. Times are the club's local wall-clock time. */
+import { CLUB } from '../content/club';
 import { clubInstant, weekday } from './clubTime';
 import type { ClubHoursRow, TakenRange } from './types';
 
@@ -12,7 +13,7 @@ export const toMin = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Numb
 export function slotsForDay(day: string, starts: readonly string[], slotMinutes: number, hours: ClubHoursRow[]): Slot[] {
   const h = hours.find((r) => r.weekday === weekday(day));
   if (!h) return [];
-  const open = toMin(h.opens), close = toMin(h.closes);
+  const open = toMin(h.opens), close = Math.min(toMin(h.closes), toMin(CLUB.playUntil));
   return starts
     .filter((s) => toMin(s) >= open && toMin(s) + slotMinutes <= close)
     .map((s) => {
@@ -21,6 +22,8 @@ export function slotsForDay(day: string, starts: readonly string[], slotMinutes:
       return { day, start: s, startISO: st.toISOString(), endISO: en.toISOString() };
     });
 }
+
+export const slotLength = (s: Slot) => (Date.parse(s.endISO) - Date.parse(s.startISO)) / 60000;
 
 export function isTaken(courtId: string, slot: Slot, taken: TakenRange[]): boolean {
   const s = Date.parse(slot.startISO), e = Date.parse(slot.endISO);

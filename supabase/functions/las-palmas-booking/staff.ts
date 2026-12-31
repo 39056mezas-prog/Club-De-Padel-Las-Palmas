@@ -3,7 +3,7 @@
 export interface StaffDb {
   list: (key: string, from: string, to: string) => PromiseLike<unknown>;
   cancel: (key: string, code: string) => PromiseLike<boolean>;
-  block: (key: string, court: number, start: string, name: string) => PromiseLike<string>;
+  block: (key: string, court: number, start: string, name: string, minutes: number) => PromiseLike<string>;
 }
 
 const iso = (v: unknown) => (typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? new Date(v).toISOString() : null);
@@ -25,8 +25,8 @@ export async function staff(b: Record<string, unknown>, cors: Record<string, str
         return (await db.cancel(key, b.code)) ? json(200, { ok: true }) : json(404, { error: 'not_found' });
       case 'block': {
         const start = iso(b.start);
-        if (!start || !Number.isInteger(b.court_number)) return json(400, { error: 'invalid', field: 'block' });
-        return json(201, { code: await db.block(key, b.court_number as number, start, typeof b.name === 'string' ? b.name : '') });
+        if (!start || !Number.isInteger(b.court_number) || !Number.isInteger(b.minutes ?? 90)) return json(400, { error: 'invalid', field: 'block' });
+        return json(201, { code: await db.block(key, b.court_number as number, start, typeof b.name === 'string' ? b.name : '', (b.minutes ?? 90) as number) });
       }
       default:
         return json(400, { error: 'invalid', field: 'action' });

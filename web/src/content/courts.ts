@@ -13,7 +13,7 @@ export interface Court {
   singles: boolean;
   /** Walking order from the hallway: lower = nearer. Used to pick "la más próxima". */
   walkOrder: number;
-  /** Price for one 90-minute slot, MXN. `null` until the club confirms prices. */
+  /** Price for one game, MXN. `null` until the club confirms prices. */
   price: number | null;
 }
 
