@@ -27,12 +27,11 @@ export const COURTS: Court[] = [
   { n: 9, id: 'c9', name: { es: 'Cancha 9', en: 'Court 9' }, meta: { es: 'Más corta', en: 'Shorter' }, floor: 'lime', singles: true, walkOrder: 9 },
 ];
 
-/** Price of a court in MXN, by kind and minutes: the only place the site keeps it.
-    60 is from the owner's screenshot (Friday January 1, 12:00). `null` = the club has not said it yet, and the
-    page shows no amount. Not known either: whether evenings or weekends cost more. */
-export const COURT_PRICES: Record<'doubles' | 'singles', Record<number, number | null>> = {
-  doubles: { 60: 500, 90: null, 120: null },
-  singles: { 60: 450, 90: null, 120: null },
+/** Price of a court in MXN, by kind and minutes (the owner, December 30, 2026): the only place the site keeps it.
+    A length with no price is not sold: the 1 v 1 is only for 60 minutes, and the database says so too. */
+export const COURT_PRICES: Record<'doubles' | 'singles', Record<number, number>> = {
+  doubles: { 60: 500, 90: 580, 120: 600 },
+  singles: { 60: 450 },
 };
 export const courtPrice = (c: Court, minutes: number) => COURT_PRICES[c.singles ? 'singles' : 'doubles'][minutes] ?? null;
 

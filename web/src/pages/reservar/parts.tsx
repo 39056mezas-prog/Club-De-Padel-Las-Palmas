@@ -48,11 +48,11 @@ export function Courts({ b }: { b: Booking }) {
   return (
     <div ref={row} role="group" aria-label={b.t('book.pick')} className="court-row relative -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:mt-4 lg:grid lg:grid-cols-9 lg:gap-1.5 lg:overflow-visible lg:px-0 lg:![mask-image:none] lg:![-webkit-mask-image:none] short:!mt-2">
       {COURTS.map((c) => {
-        const busy = !!b.free && !b.free.includes(c.n), price = courtPrice(c, b.minutes);
+        const price = courtPrice(c, b.minutes), busy = !price || (!!b.free && !b.free.includes(c.n));
         return (
           <button key={c.n} data-court={c.n} aria-pressed={c.n === b.n} onClick={() => b.setN(c.n)} className={`glass-dot flex h-[52px] shrink-0 flex-col items-center justify-center whitespace-nowrap px-4 lg:px-0 lg:max-xl:rounded-[18px] short:!h-10 ${busy && c.n !== b.n ? '!text-[var(--cream-64)]' : ''}`}>
             <span className="font-title text-[17px] leading-[19px] lining-nums lg:max-xl:text-[13px] short:!text-[15px] short:!leading-4">{c.name[b.lang]}</span>
-            <span className="text-[13px] leading-4 tabular-nums lg:max-xl:text-[12px] short:!text-[12px] short:!leading-[14px]">{busy ? b.t('desk.taken') : <>{(!price || c.singles) && <span className={price ? 'lg:max-xl:hidden' : ''}>{courtKind(c, b.lang)}{price ? ' · ' : ''}</span>}{price && `$${price}`}</>}</span>
+            <span className="text-[13px] leading-4 tabular-nums lg:max-xl:text-[12px] short:!text-[12px] short:!leading-[14px]">{!price ? <><span className="lg:max-xl:sr-only">{b.t('book.only')} </span>{CLUB.durations.find((m) => courtPrice(c, m))} min</> : busy ? b.t('desk.taken') : <>{c.singles && <span className="lg:max-xl:hidden">{courtKind(c, b.lang)} · </span>}${price}</>}</span>
           </button>
         );
       })}

@@ -381,6 +381,7 @@
     }
   },
   "book": {
+    "only": "Only",
     "tabs": {
       "book": "Book",
       "matches": "Open matches",

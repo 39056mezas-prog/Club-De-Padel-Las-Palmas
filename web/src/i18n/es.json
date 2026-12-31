@@ -381,6 +381,7 @@
     }
   },
   "book": {
+    "only": "Solo",
     "tabs": {
       "book": "Reservar",
       "matches": "Partidos abiertos",

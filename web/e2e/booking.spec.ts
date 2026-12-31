@@ -110,3 +110,22 @@ test('address, tabs and prices are on the booking screen', async ({ page }) => {
   await page.getByRole('tab', { name: 'Reservar' }).click();
   await expect(court(1)).toBeVisible();
 });
+
+test('the 1v1 court is only for 60 minutes, and a longer game costs more', async ({ page }) => {
+  await page.goto('/reservar?tier=poster');
+  const courts = page.getByRole('group', { name: 'Elige una cancha' }), on = courts.locator('[aria-pressed="true"]');
+  const length = (m: number) => page.getByRole('group', { name: 'Duración' }).getByRole('button', { name: `${m} min` });
+  await page.getByRole('group', { name: 'Elige el día' }).getByRole('button').nth(1).click();
+  await length(90).click();
+  await expect(courts).toContainText('$580');
+  await length(120).click();
+  await expect(courts).toContainText('$600');
+  await expect(courts.locator('[data-court="9"]')).toContainText('Solo 60 min');
+  await pickCourt(page, 9); // goes back to its own length
+  await expect(length(60)).toHaveAttribute('aria-pressed', 'true');
+  await expect(on).toHaveAttribute('data-court', '9');
+  await length(90).click(); // and a longer game proposes a doubles court
+  await expect(on).toHaveAttribute('data-court', /^[1-8]$/);
+  await freeHour(page).first().click();
+  await expect(on).toHaveCount(1);
+});
