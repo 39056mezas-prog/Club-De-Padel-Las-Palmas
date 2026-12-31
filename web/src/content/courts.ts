@@ -13,21 +13,28 @@ export interface Court {
   singles: boolean;
   /** Walking order from the hallway: lower = nearer. Used to pick "la más próxima". */
   walkOrder: number;
-  /** Price for one game, MXN. `null` until the club confirms prices. */
-  price: number | null;
 }
 
 export const COURTS: Court[] = [
-  { n: 1, id: 'c1', name: { es: 'Cancha 1', en: 'Court 1' }, meta: { es: 'Chevrolet', en: 'Chevrolet' }, floor: 'blue', singles: false, walkOrder: 1, price: null },
-  { n: 2, id: 'c2', name: { es: 'Cancha 2', en: 'Court 2' }, meta: { es: 'Central', en: 'Centre' }, floor: 'blue', singles: false, walkOrder: 2, price: null },
-  { n: 3, id: 'c3', name: { es: 'Cancha 3', en: 'Court 3' }, meta: { es: 'Junto al restaurante', en: 'Beside the restaurant' }, floor: 'red', singles: false, walkOrder: 3, price: null },
-  { n: 4, id: 'c4', name: { es: 'Cancha 4', en: 'Court 4' }, meta: { es: 'Bloque sur', en: 'South block' }, floor: 'red', singles: false, walkOrder: 5, price: null },
-  { n: 5, id: 'c5', name: { es: 'Cancha 5', en: 'Court 5' }, meta: { es: 'Bloque sur', en: 'South block' }, floor: 'red', singles: false, walkOrder: 6, price: null },
-  { n: 6, id: 'c6', name: { es: 'Cancha 6', en: 'Court 6' }, meta: { es: 'Bloque sur', en: 'South block' }, floor: 'red', singles: false, walkOrder: 7, price: null },
-  { n: 7, id: 'c7', name: { es: 'Cancha 7', en: 'Court 7' }, meta: { es: 'Ala oriente', en: 'East wing' }, floor: 'blue', singles: false, walkOrder: 4, price: null },
-  { n: 8, id: 'c8', name: { es: 'Cancha 8', en: 'Court 8' }, meta: { es: 'Ala oriente', en: 'East wing' }, floor: 'blue', singles: false, walkOrder: 8, price: null },
-  { n: 9, id: 'c9', name: { es: 'Cancha 9', en: 'Court 9' }, meta: { es: 'Más corta', en: 'Shorter' }, floor: 'lime', singles: true, walkOrder: 9, price: null },
+  { n: 1, id: 'c1', name: { es: 'Cancha 1', en: 'Court 1' }, meta: { es: 'Chevrolet', en: 'Chevrolet' }, floor: 'blue', singles: false, walkOrder: 1 },
+  { n: 2, id: 'c2', name: { es: 'Cancha 2', en: 'Court 2' }, meta: { es: 'Central', en: 'Centre' }, floor: 'blue', singles: false, walkOrder: 2 },
+  { n: 3, id: 'c3', name: { es: 'Cancha 3', en: 'Court 3' }, meta: { es: 'Junto al restaurante', en: 'Beside the restaurant' }, floor: 'red', singles: false, walkOrder: 3 },
+  { n: 4, id: 'c4', name: { es: 'Cancha 4', en: 'Court 4' }, meta: { es: 'Bloque sur', en: 'South block' }, floor: 'red', singles: false, walkOrder: 5 },
+  { n: 5, id: 'c5', name: { es: 'Cancha 5', en: 'Court 5' }, meta: { es: 'Bloque sur', en: 'South block' }, floor: 'red', singles: false, walkOrder: 6 },
+  { n: 6, id: 'c6', name: { es: 'Cancha 6', en: 'Court 6' }, meta: { es: 'Bloque sur', en: 'South block' }, floor: 'red', singles: false, walkOrder: 7 },
+  { n: 7, id: 'c7', name: { es: 'Cancha 7', en: 'Court 7' }, meta: { es: 'Ala oriente', en: 'East wing' }, floor: 'blue', singles: false, walkOrder: 4 },
+  { n: 8, id: 'c8', name: { es: 'Cancha 8', en: 'Court 8' }, meta: { es: 'Ala oriente', en: 'East wing' }, floor: 'blue', singles: false, walkOrder: 8 },
+  { n: 9, id: 'c9', name: { es: 'Cancha 9', en: 'Court 9' }, meta: { es: 'Más corta', en: 'Shorter' }, floor: 'lime', singles: true, walkOrder: 9 },
 ];
+
+/** Price of a court in MXN, by kind and minutes: the only place the site keeps it.
+    60 is from the owner's screenshot (Friday January 1, 12:00). `null` = the club has not said it yet, and the
+    page shows no amount. Not known either: whether evenings or weekends cost more. */
+export const COURT_PRICES: Record<'doubles' | 'singles', Record<number, number | null>> = {
+  doubles: { 60: 500, 90: null, 120: null },
+  singles: { 60: 450, 90: null, 120: null },
+};
+export const courtPrice = (c: Court, minutes: number) => COURT_PRICES[c.singles ? 'singles' : 'doubles'][minutes] ?? null;
 
 export const courtById = (id: string) => COURTS.find((c) => c.id === id);
 export const courtByN = (n: number) => COURTS.find((c) => c.n === n);

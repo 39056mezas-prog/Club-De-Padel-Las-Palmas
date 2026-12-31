@@ -14,7 +14,7 @@ import { ClubLinks } from '../ui/ClubLinks';
 import { clubDay, clubFormat, clubTime } from '../lib/clubTime';
 import { CLUB } from '../content/club';
 import { contactLink } from '../lib/contact';
-import { courtKind } from '../content/courts';
+import { courtKind, courtPrice } from '../content/courts';
 import { dayLabel, icsFor, maskPhone } from '../lib/format';
 
 const Action = ({ href, onClick, children, download }: { href?: string; onClick?: () => void; children: React.ReactNode; download?: string }) => {
@@ -41,6 +41,7 @@ export default function Confirmada() {
   const loc = lang === 'en' ? 'en-US' : 'es-MX';
 
   const { booking, court, slot } = confirmed;
+  const price = courtPrice(court, (Date.parse(slot.endISO) - Date.parse(slot.startISO)) / 60_000);
   const day = dayLabel(slot.day, lang, t);
   const time = `${slot.start} – ${clubTime(slot.endISO)}`;
   const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor({ title: `Pádel · ${court.name[lang]} · Las Palmas`, startISO: slot.startISO, endISO: slot.endISO, location: CLUB.address, description: `${t('done.code')}: ${booking.code ?? booking.id.slice(0, 6)}` }))}`;
@@ -67,7 +68,7 @@ export default function Confirmada() {
               <div><dt className="t-label">{lang === 'en' ? 'Court' : 'Cancha'}</dt><dd className="t-data mt-1 text-[22px]">{court.name[lang]}</dd><dd className="text-[13px] text-[var(--cream-64)]">{courtKind(court, lang)}</dd></div>
               <div><dt className="t-label">{t('court.day')}</dt><dd className="t-data mt-1 text-[22px]">{day}</dd><dd className="text-[13px] text-[var(--cream-64)]">{time}</dd></div>
               <div><dt className="t-label">{t('court.name')}</dt><dd className="mt-1">{booking.contact_name}</dd><dd className="text-[13px] text-[var(--cream-64)]">{maskPhone(booking.contact_phone ?? '')}</dd></div>
-              <div><dt className="t-label">{t('court.price')}</dt><dd className="mt-1">{court.price ? `$${court.price} MXN` : t('court.priceTbd')}</dd></div>
+              <div><dt className="t-label">{t('court.price')}</dt><dd className="mt-1">{price ? `$${price} MXN` : t('court.priceTbd')}</dd></div>
             </dl>
           </div>
 
