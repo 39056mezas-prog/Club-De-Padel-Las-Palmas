@@ -23,11 +23,11 @@ export default function Bolea() {
   useEffect(() => setStop('bolea'), [setStop]);
   return (
     <>
-    <section className="relative mx-auto grid min-h-dvh max-w-[calc(1280px+2*var(--gutter))] items-center gap-8 px-[var(--gutter)] pb-4 pt-[88px] md:pb-20 md:pt-[120px] lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-[47px]">
+    <section className="relative mx-auto grid min-h-dvh max-w-[calc(1080px+2*var(--gutter))] items-center gap-12 px-[var(--gutter)] pb-4 pt-[88px] md:pb-20 md:pt-[150px] lg:grid-cols-[minmax(0,320px)_1fr] lg:gap-[80px]">
       <div className="glass-card anim-rise px-[26px] pb-6 pt-8 md:pt-[46px] lg:self-start lg:mt-4">
-        <p className="text-[15px]">{t('bolea.kicker')}</p>
+        <p className="text-[13px]">{t('bolea.kicker')}</p>
         <h1 className="t-light mt-3">{t('bolea.title')}</h1>
-        <p className="mt-3 text-[15px] font-light leading-[22px] text-[var(--cream-64)]">{t('bolea.sub')}</p>
+        <p className="mt-3 text-[14px] font-light leading-[22px] text-[var(--cream-64)]">{t('bolea.sub')}</p>
         {menuSections().map((s) => (
           <div key={s.title.es} className="mt-6">
             <h2 className="t-tag !text-[var(--color-ball-text)]">{s.title[lang]}</h2>
@@ -44,7 +44,7 @@ export default function Bolea() {
         {MENU.isSample && menuSections().length > 0 && <p className="mt-5 text-[10px] italic text-[var(--cream-64)]">{t('bolea.sample')}</p>}
         <a href={CLUB.instagramBolea} target="_blank" rel="noreferrer" className="mt-4 inline-block font-mono text-[11px] tracking-[.08em] text-[var(--cream-64)] hover:text-cream">@labolearestaurante</a>
       </div>
-      <ul className="grid grid-cols-2 gap-[10px] md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 md:gap-5 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
         {FOOD.map((p, i) => (
           <li key={p.id} className={`anim-rise ${i === 0 ? 'col-span-2' : ''}`} style={{ animationDelay: `${i * 50}ms` }}>
             <button onClick={() => setAt(i)} aria-label={p[lang]} className={`photo-tile group w-full ${i === 0 ? 'aspect-[2.04/1]' : 'aspect-square'}`}>

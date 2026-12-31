@@ -30,13 +30,13 @@ export default function Galeria() {
 
   return (
     <>
-    <section className="relative flex min-h-dvh flex-col items-center px-[var(--gutter)] pb-10 pt-[104px] md:pt-[140px]">
-      <p className="text-[15px]">{t('gallery.eyebrow')}</p>
+    <section className="relative flex min-h-dvh flex-col items-center px-[var(--gutter)] pb-10 pt-[104px] md:pt-[170px]">
+      <p className="text-[13px]">{t('gallery.eyebrow')}</p>
       <h1 className="t-light mt-3 text-center">{t('gallery.title')}</h1>
       <div className="mt-5 flex gap-[5px]" role="group" aria-label={t('gallery.filter')}>
         {TAGS.map((k) => <button key={k} aria-pressed={tag === k} onClick={() => { setTag(k); setAt(null); }} className={`chip h-[33px] px-3 text-[11px] max-md:h-10 ${tag === k ? 'chip-on' : ''}`}>{t(`gallery.tags.${k}`)}</button>)}
       </div>
-      <ul className="mt-8 grid w-full max-w-[1280px] auto-rows-auto grid-cols-2 gap-[10px] md:grid-cols-6">
+      <ul className="mt-12 grid w-full max-w-[1080px] auto-rows-auto grid-cols-2 gap-3 md:grid-cols-6 md:gap-5">
         {set.map((p, i) => (
           <li key={p.id} className={i % 11 === 0 ? 'col-span-2' : ''}>
             <button onClick={() => setAt(i)} aria-label={p[lang]} className={`photo-tile group w-full ${i % 11 === 0 ? 'aspect-[2.05/1]' : 'aspect-square'}`}>
@@ -46,7 +46,7 @@ export default function Galeria() {
         ))}
         {left > 0 && <li className="hidden md:block" style={{ gridColumn: `span ${left}` }}><PromoTile span={1} fill square={left < 2} exclude="standings" /></li>}
       </ul>
-      <div className="grid shrink-0 place-items-center py-10"><Link to="/reservar" className="btn-cta h-[54px] px-8">{t('entrada.bookCourt')}<Arrow /></Link></div>
+      <div className="grid shrink-0 place-items-center py-16"><Link to="/reservar" className="btn-cta">{t('entrada.bookCourt')}<Arrow /></Link></div>
       <Lightbox set={set} at={at} onAt={setAt} />
     </section>
     <ClubLinks />

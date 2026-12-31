@@ -167,7 +167,8 @@
     "directions": "Llegar"
   },
   "events": {
-    "pageSub": "La liga, los próximos eventos y lo que pasa en el club.", "featured": "Evento destacado",
+    "pageSub": "La liga, los próximos eventos y lo que pasa en el club.",
+    "featured": "Evento destacado",
     "prev": "Anterior",
     "next": "Siguiente",
     "quickKicker": "Próxima cancha libre",
@@ -272,7 +273,8 @@
     "spots": "{{n}} lugares",
     "matchesCount": "{{a}}/{{b}} partidos",
     "fullLeague": "Ver tabla completa",
-    "openMaps": "Abrir en Google Maps", "mapTitle": "Mapa de Google: Las Palmas Club de Pádel",
+    "openMaps": "Abrir en Google Maps",
+    "mapTitle": "Mapa de Google: Las Palmas Club de Pádel",
     "hours": "Horario: {{hours}}",
     "sample": "Eventos, horarios y disponibilidad de muestra"
   },
@@ -399,8 +401,6 @@
     "pickDate": "Selecciona la fecha",
     "pickTime": "Selecciona la hora",
     "name": "Nombre",
-    "tour": "Ver el recorrido",
-    "tourAgain": "Ver el recorrido otra vez",
     "here": "Reservar",
     "hint": "Toca una cancha · Arrastra para girar",
     "court": "Cancha",
@@ -408,9 +408,6 @@
     "busy": "ocupada"
   },
   "arrive": {
-    "kicker": "Llegaste",
-    "noTime": "Sin elegir",
-    "back": "Volver al plano",
     "kind": "Tipo"
   },
   "status": {
@@ -461,8 +458,29 @@
     "refresh": "Se actualiza sola cada 30 segundos",
     "message": "Escribir por WhatsApp"
   },
-  "links": {"restaurant": "Restaurante La Bolea", "league": "Torneos", "events": "Eventos", "shop": "Shop"},
-  "home": {"tilt": "Mover con el teléfono", "scroll": "Baja y conoce el club", "courtsTitle": "Juega hoy", "courtsSub": "Elige el día, la hora y tu cancha en el mapa. Tu reserva queda confirmada al momento.", "nextFree": "Próxima cancha libre", "courtsCta": "Reservar cancha", "leagueTitle": "Torneos", "leagueSub": "Ocho equipos, una liga. Así va la Palmas Padel League 2026.", "eventsTitle": "Eventos", "eventsSub": "Americanos, clínicas y noches en el club. Ven a jugar o a mirar.", "eventsCta": "Ver eventos", "boleaSub": "Mariscos, tacos y barra junto a la cancha. Quédate después del partido.", "boleaCta": "Ver La Bolea", "shopCta": "Ver catálogo", "galleryDesc": "El club en fotos"},
+  "links": {
+    "restaurant": "Restaurante La Bolea",
+    "league": "Torneos",
+    "events": "Eventos",
+    "shop": "Shop"
+  },
+  "home": {
+    "tilt": "Mover con el teléfono",
+    "scroll": "Baja y conoce el club",
+    "courtsTitle": "Juega hoy",
+    "courtsSub": "Elige el día, la hora y tu cancha en el mapa. Tu reserva queda confirmada al momento.",
+    "nextFree": "Próxima cancha libre",
+    "courtsCta": "Reservar cancha",
+    "leagueTitle": "Torneos",
+    "leagueSub": "Ocho equipos, una liga. Así va la Palmas Padel League 2026.",
+    "eventsTitle": "Eventos",
+    "eventsSub": "Americanos, clínicas y noches en el club. Ven a jugar o a mirar.",
+    "eventsCta": "Ver eventos",
+    "boleaSub": "Mariscos, tacos y barra junto a la cancha. Quédate después del partido.",
+    "boleaCta": "Ver La Bolea",
+    "shopCta": "Ver catálogo",
+    "galleryDesc": "El club en fotos"
+  },
   "pay": {
     "wait": "Revisando tu pago",
     "waitNote": "Un momento, no cierres esta página.",

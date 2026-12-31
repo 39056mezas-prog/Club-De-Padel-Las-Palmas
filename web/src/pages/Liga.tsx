@@ -53,34 +53,34 @@ export default function Liga() {
 
   return (
     <>
-    <section className="relative mx-auto min-h-dvh max-w-[calc(1280px+2*var(--gutter))] px-[var(--gutter)] pb-16 pt-[110px] md:pt-[128px]">
+    <section className="relative mx-auto min-h-dvh max-w-[calc(1080px+2*var(--gutter))] px-[var(--gutter)] pb-16 pt-[110px] md:pt-[128px]">
       <div className="relative flex min-h-[144px] items-center gap-4 overflow-hidden px-4 py-5 md:h-[176px] md:gap-7 md:px-8">
         <Depth tilt={10} scroll={14}><img src="/photo/poster-jornada.webp" alt="" className="size-full object-cover object-[50%_62%] opacity-30" /></Depth>
         <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink/80 via-transparent to-ink/60" />
-        <img src="/img/league-crest.webp" alt="Palmas Padel League" className="relative h-[70px] w-auto md:h-[112px]" />
+        <img src="/img/league-crest.webp" alt="Palmas Padel League" className="relative h-[58px] w-auto md:h-[78px]" />
         <div className="relative min-w-0 flex-1">
           <p className="t-tag">{t('league.org')}</p>
-          <h1 className="mt-1.5 text-[22px] font-light leading-[1.05] tracking-[-.01em] md:text-[38px]">Palmas Padel League 2026</h1>
+          <h1 className="mt-1.5 text-[20px] font-light leading-[1.1] tracking-[-.01em] md:text-[28px]">Palmas Padel League 2026</h1>
           {d && <p className="mt-2 text-[13px] text-[var(--cream-64)]">{t('league.summary', { ties: d.m.length || 28, ...count })}</p>}
         </div>
-        {d && count.b > 0 && <div className="relative text-right max-md:hidden"><p className="t-tag">{t('league.season')}</p><p className="mt-1 text-[25px] font-semibold">{Math.round((count.a / count.b) * 100)}%</p></div>}
+        {d && count.b > 0 && <div className="relative text-right max-md:hidden"><p className="t-tag">{t('league.season')}</p><p className="mt-1 text-[19px] font-semibold">{Math.round((count.a / count.b) * 100)}%</p></div>}
       </div>
 
       {!api.isMock() && <p className="t-tag mt-7">{t('league.asOf', { date: longDate(api.TABLE_DATE, lang) })}</p>}
       {api.isMock() && <p className="t-tag mt-7 inline-flex items-center gap-2.5 rounded-full border border-ball/60 bg-ball/8 px-4 py-2 !text-[var(--color-ball-text)]"><i className="size-1.5 shrink-0 rounded-full bg-ball" />{t('league.sample')}</p>}
-      <h2 className="mt-6 text-[26px] font-light md:text-[38px]">{t('league.heading')}</h2>
+      <h2 className="mt-12 text-[22px] font-light md:mt-16 md:text-[28px]">{t('league.heading')}</h2>
 
       <div className="mt-8 flex border-b border-[var(--cream-16)] md:mt-10" role="tablist">
         {tabs.map((k) => (
           <button key={k} role="tab" aria-selected={shown === k} onClick={() => setTab(k)}
-            className={`relative h-12 px-[18px] text-[12px] uppercase tracking-[.16em] ${shown === k ? 'text-cream after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-ball' : 'text-[var(--cream-64)] hover:text-cream'}`}>{t(`league.tabs.${k}`)}</button>
+            className={`relative h-11 px-[16px] text-[11px] uppercase tracking-[.16em] ${shown === k ? 'text-cream after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-ball' : 'text-[var(--cream-64)] hover:text-cream'}`}>{t(`league.tabs.${k}`)}</button>
         ))}
       </div>
 
       <div className="glass-card anim-rise mt-8 overflow-hidden">
-        <div className="flex h-[62px] items-center gap-3 border-b border-[var(--cream-16)] bg-white/4 px-5">
+        <div className="flex h-[54px] items-center gap-3 border-b border-[var(--cream-16)] bg-white/4 px-5">
           <span aria-hidden className="grid size-7 place-items-center rounded-full bg-ball/20 text-[12px] font-semibold text-[var(--color-ball-text)]">A</span>
-          <h3 className="text-[16px] font-medium">{t('league.group')}</h3>
+          <h3 className="text-[14px] font-medium">{t('league.group')}</h3>
           {d && <span className="ml-auto font-mono text-[11px] text-[var(--cream-64)]">{t('league.count', count)}</span>}
         </div>
         {!d && <p className="p-8 text-center text-[var(--cream-64)]">…</p>}
@@ -97,18 +97,18 @@ export default function Liga() {
               {d.s.map((r) => {
                 const tm = team(r.competitor), top = r.position <= 2;
                 return (
-                  <tr key={r.competitor} className={`h-[55px] border-t ${r.position === 3 ? 'border-t-ball' : 'border-t-white/8'}`}>
+                  <tr key={r.competitor} className={`h-[50px] border-t ${r.position === 3 ? 'border-t-ball' : 'border-t-white/8'}`}>
                     <td className="pl-2"><span className={`grid size-[27px] place-items-center rounded-[7px] text-[14px] font-semibold ${top ? 'bg-ball/20 text-[var(--color-ball-text)]' : ''}`}>{r.position}</span></td>
                     <td className="px-2">
                       <span className="flex items-center gap-3">
-                        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full text-[8px] font-bold text-ink ring-2 ring-ink/60" style={{ background: tm.color }}>{tm.abbr}</span>
-                        <span className="text-[14px] font-medium"><span className="max-md:hidden">{r.competitorName}</span><span className="md:hidden" title={r.competitorName}>{tm.abbr || r.competitorName}</span></span>
+                        <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full text-[8px] font-bold text-ink ring-2 ring-ink/60" style={{ background: tm.color }}>{tm.abbr}</span>
+                        <span className="text-[13px] font-medium"><span className="max-md:hidden">{r.competitorName}</span><span className="md:hidden" title={r.competitorName}>{tm.abbr || r.competitorName}</span></span>
                         {r.tied && <span className="rounded-full border border-ball/60 px-2 py-[2px] text-[8px] uppercase tracking-[.14em] text-[var(--color-ball-text)] md:ml-1">{t('league.tie')}</span>}
                       </span>
                     </td>
                     <td className={num}>{r.played}</td><td className={num}>{r.wins}–{r.losses}</td><td className={num}>{r.setsWon}–{r.setsLost}</td><td className={num}>{r.pointsFor}–{r.pointsAgainst}</td>
                     <td className={`${num} ${r.pointDiff > 0 ? '!text-free' : r.pointDiff < 0 ? '!text-[#f08a78]' : ''}`}>{r.pointDiff > 0 ? '+' : ''}{r.pointDiff}</td>
-                    <td className="pr-3 text-right text-[18px] font-semibold tabular-nums">{r.rankingPoints}</td>
+                    <td className="pr-3 text-right text-[15px] font-semibold tabular-nums">{r.rankingPoints}</td>
                   </tr>
                 );
               })}

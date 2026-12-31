@@ -37,9 +37,9 @@ export function PromoTile({ span, square, fill, exclude }: { span: number; squar
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-5">
           <Badge t="status">{t('promo.nextEvent')}</Badge>
-          <p className={`mt-3 font-serif leading-[1.02] ${square ? 'text-[24px]' : 'text-[34px]'}`}>{next.title}</p>
+          <p className={`mt-3 font-serif leading-[1.02] ${square ? 'text-[18px]' : 'text-[22px]'}`}>{next.title}</p>
           <p className="t-data mt-1 text-[15px] text-[var(--cream-64)]">{clubFormat(next.starts_at, lang, { weekday: 'short', day: 'numeric', month: 'short' })} · {clubFormat(next.starts_at, lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}</p>
-          {!square && <span className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-ball px-4 text-[14px] font-medium text-ink">{t('promo.seeEvent')}<Arrow /></span>}
+          {!square && <span className="mt-4 inline-flex h-9 items-center gap-2 rounded-full bg-ball px-4 text-[13px] font-medium text-ink">{t('promo.seeEvent')}<Arrow /></span>}
         </div>
       </Link>
     );
@@ -50,9 +50,9 @@ export function PromoTile({ span, square, fill, exclude }: { span: number; squar
         <img src="/photo/night-match.webp" alt="" className="absolute inset-0 size-full object-cover opacity-60 transition-transform duration-[600ms] group-hover:scale-[1.04]" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-5">
-          <p className={`font-serif leading-[1.02] ${square ? 'text-[24px]' : 'text-[34px]'}`}>{t('promo.signup')}</p>
+          <p className={`font-serif leading-[1.02] ${square ? 'text-[18px]' : 'text-[22px]'}`}>{t('promo.signup')}</p>
           {!square && <p className="mt-1 text-[14px] text-[var(--cream-64)]">{t('promo.signupSub')}</p>}
-          <span className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-ball px-4 text-[14px] font-medium text-ink">{t('promo.signupCta')}<Arrow /></span>
+          <span className="mt-4 inline-flex h-9 items-center gap-2 rounded-full bg-ball px-4 text-[13px] font-medium text-ink">{t('promo.signupCta')}<Arrow /></span>
         </div>
       </Link>
     );

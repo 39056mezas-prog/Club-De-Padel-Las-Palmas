@@ -167,7 +167,8 @@
     "directions": "Directions"
   },
   "events": {
-    "pageSub": "The league, upcoming events and what’s on at the club.", "featured": "Featured event",
+    "pageSub": "The league, upcoming events and what’s on at the club.",
+    "featured": "Featured event",
     "prev": "Previous",
     "next": "Next",
     "quickKicker": "Next free court",
@@ -272,7 +273,8 @@
     "spots": "{{n}} spots",
     "matchesCount": "{{a}}/{{b}} matches",
     "fullLeague": "See the full table",
-    "openMaps": "Open in Google Maps", "mapTitle": "Google map: Las Palmas Club de Pádel",
+    "openMaps": "Open in Google Maps",
+    "mapTitle": "Google map: Las Palmas Club de Pádel",
     "hours": "Hours: {{hours}}",
     "sample": "Sample events, hours and availability"
   },
@@ -399,8 +401,6 @@
     "pickDate": "Select the date",
     "pickTime": "Select the time",
     "name": "Name",
-    "tour": "Watch the walk-in",
-    "tourAgain": "Watch the walk-in again",
     "here": "Book",
     "hint": "Tap a court · Drag to turn",
     "court": "Court",
@@ -408,9 +408,6 @@
     "busy": "taken"
   },
   "arrive": {
-    "kicker": "You're here",
-    "noTime": "Not chosen",
-    "back": "Back to the map",
     "kind": "Type"
   },
   "status": {
@@ -461,8 +458,29 @@
     "refresh": "Updates by itself every 30 seconds",
     "message": "Message on WhatsApp"
   },
-  "links": {"restaurant": "La Bolea restaurant", "league": "Tournaments", "events": "Events", "shop": "Shop"},
-  "home": {"tilt": "Move with your phone", "scroll": "Scroll to see the club", "courtsTitle": "Play today", "courtsSub": "Pick the day, the time and your court on the map. Your booking is confirmed right away.", "nextFree": "Next free court", "courtsCta": "Book a court", "leagueTitle": "Tournaments", "leagueSub": "Eight teams, one league. This is how the Palmas Padel League 2026 stands.", "eventsTitle": "Events", "eventsSub": "Americanos, clinics and nights at the club. Come to play or to watch.", "eventsCta": "See events", "boleaSub": "Seafood, tacos and a bar beside the court. Stay after the match.", "boleaCta": "See La Bolea", "shopCta": "See the catalog", "galleryDesc": "The club in photos"},
+  "links": {
+    "restaurant": "La Bolea restaurant",
+    "league": "Tournaments",
+    "events": "Events",
+    "shop": "Shop"
+  },
+  "home": {
+    "tilt": "Move with your phone",
+    "scroll": "Scroll to see the club",
+    "courtsTitle": "Play today",
+    "courtsSub": "Pick the day, the time and your court on the map. Your booking is confirmed right away.",
+    "nextFree": "Next free court",
+    "courtsCta": "Book a court",
+    "leagueTitle": "Tournaments",
+    "leagueSub": "Eight teams, one league. This is how the Palmas Padel League 2026 stands.",
+    "eventsTitle": "Events",
+    "eventsSub": "Americanos, clinics and nights at the club. Come to play or to watch.",
+    "eventsCta": "See events",
+    "boleaSub": "Seafood, tacos and a bar beside the court. Stay after the match.",
+    "boleaCta": "See La Bolea",
+    "shopCta": "See the catalog",
+    "galleryDesc": "The club in photos"
+  },
   "pay": {
     "wait": "Checking your payment",
     "waitNote": "One moment, please keep this page open.",

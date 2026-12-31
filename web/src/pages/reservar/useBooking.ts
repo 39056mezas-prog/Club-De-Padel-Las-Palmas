@@ -8,8 +8,6 @@ import { SlotTakenError, type ClubHoursRow, type TakenRange } from '../../lib/ty
 import { COURTS, courtByN, courtPrice, type Court } from '../../content/courts';
 import { CLUB } from '../../content/club';
 import { useStore } from '../../app/store';
-import { useTransition, walkClip } from '../../app/backdrop';
-import { prefersReducedMotion } from '../../ui/motion';
 import { validPhone } from '../../lib/format';
 
 const WIDE = '(min-width:1024px)';
@@ -23,7 +21,6 @@ export function useBooking() {
   const nav = useNavigate();
   const loc = useLocation();
   const { assigned, setAssigned, contact, setContact, setConfirmed, tier, pick, setCourtView } = useStore();
-  const playClip = useTransition((s) => s.play);
 
   // a court or an hour chosen on another page (Eventos, search) arrives already picked
   const [n, setCourt] = useState<number | null>(() => assigned?.court.n ?? (loc.state as { court?: number } | null)?.court ?? null);
@@ -39,7 +36,6 @@ export function useBooking() {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [details, setDetails] = useState(false);
-  const [arrived, setArrived] = useState(false);
   const poster = tier === 'poster';
   const [wide, setWide] = useState(() => matchMedia(WIDE).matches);
   useEffect(() => { const m = matchMedia(WIDE), on = () => { setWide(m.matches); if (m.matches) setDetails(false); }; m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
@@ -88,12 +84,6 @@ export function useBooking() {
   const seen = useRef(pick?.at ?? 0);
   useEffect(() => { if (pick && pick.at !== seen.current) { seen.current = pick.at; setN(pick.n); } }, [pick, setN]);
 
-  const tour = async () => {
-    setDetails(false);
-    if (!prefersReducedMotion() && !poster) await playClip(walkClip());
-    setArrived(true);
-  };
-
   /** On a wide screen the third card already asks for the name; elsewhere it opens on its own sheet. */
   const next = () => { if (wide) setTimeout(() => document.getElementById('bk-name')?.focus(), 60); else setDetails(true); };
 
@@ -120,7 +110,7 @@ export function useBooking() {
 
   return {
     t, lang, poster, n, setN, day, setDay, minutes, setMinutes, start, setStart, days, ready, court, slot, end, ok, open, isFree, free, who, setWho, err, msg, busy,
-    details, setDetails, arrived, setArrived, tour, confirm, next, wide,
+    details, setDetails, confirm, next, wide,
     weekday: (d: string) => (d === days[0] ? t('court.today') : fmt(d, { weekday: 'short' })),
     dayNum: (d: string) => Number(d.slice(8)),
     month: (d: string) => fmt(d, { month: 'long' }),

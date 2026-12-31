@@ -46,7 +46,7 @@ function DragDemo() {
     <div ref={root} aria-hidden style={{ opacity: 0 }} className="drag-demo absolute inset-0 grid place-items-center">
       <div className="relative grid h-14 w-[176px] place-items-center rounded-full">
         <svg width="176" height="56" viewBox="0 0 176 56" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="absolute inset-0"><path d="M18 28h140M27 19l-9 9 9 9M149 19l9 9-9 9" /></svg>
-        <div ref={hand} className="relative translate-y-3 text-brand"><Hand size={46} fill="#fff" /></div>
+        <div ref={hand} className="relative translate-y-3 text-brand"><Hand size={38} fill="#fff" /></div>
       </div>
     </div>
   );
@@ -58,11 +58,11 @@ export function MapBox({ b }: { b: Booking }) {
   return (
     <div className="map-box">
       <div className="relative">
-        <MapSlot b={b} className="h-[min(326px,calc(100vw-64px))] lg:h-[clamp(150px,100dvh_-_522px,280px)] short:!h-[128px]" />
+        <MapSlot b={b} className="h-[min(270px,calc(100vw-72px))] lg:h-[clamp(140px,100dvh_-_520px,220px)] short:!h-[118px]" />
         {!b.poster && <DragDemo />}
       </div>
       <div className="bg-white pb-3 pt-2.5 short:pb-1.5 short:pt-1.5">
-        {!b.poster && <p className="mb-1.5 flex items-center justify-center gap-2 text-[14px] lg:text-[13px] lg:max-xl:gap-1.5 lg:max-xl:text-[12px] font-medium text-brand short:hidden"><Hand size={18} />{b.t('book.hint')}</p>}
+        {!b.poster && <p className="mb-1.5 flex items-center justify-center gap-2 text-[12px] font-medium text-brand short:hidden"><Hand size={15} />{b.t('book.hint')}</p>}
         <Legend b={b} />
       </div>
     </div>
