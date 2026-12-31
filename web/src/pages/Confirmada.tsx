@@ -31,7 +31,7 @@ export default function Confirmada() {
   const lang = i18n.language === 'en' ? 'en' : 'es';
   const { confirmed, setStop } = useStore();
   const n = confirmed?.court.n;
-  useBackdrop(confirmed ? courtPhoto(confirmed.court.n).src : null, { dim: 0, pos: photoPos(confirmed?.court.n) });
+  useBackdrop(confirmed ? courtPhoto(confirmed.court.n).src : null, { dim: 0.5, pos: photoPos(confirmed?.court.n) });
   useEffect(() => { if (n) setStop(`court-${n}`); }, [n, setStop]);
   const [upcoming, setUpcoming] = useState<ClubEvent[]>([]);
   useEffect(() => { void api.events().then((e) => setUpcoming(e.filter((x) => Date.parse(x.starts_at) > Date.now()).sort((a, b) => a.starts_at.localeCompare(b.starts_at)))); }, []);
@@ -58,7 +58,7 @@ export default function Confirmada() {
           <h1 className="desk-title mt-5 text-[36px] md:text-[44px]">{t('done.title')} <em className="not-italic">{court.name[lang]}.</em></h1>
           <p className="mt-3 text-[var(--cream-64)]">{t(sure ? 'done.sureNote' : 'done.holdNote')}</p>
 
-          <div className="mt-7 rounded-[18px] border border-[var(--cream-16)] bg-white/50 p-5">
+          <div className="mt-7 rounded-[18px] border border-[var(--cream-16)] bg-white/5 p-5">
             <div className="flex items-center justify-between">
               <span className="t-label">{t('done.ticket')}</span>
               <Badge t="free">{t('done.code')} {booking.code ?? booking.id.slice(0, 6).toUpperCase()}</Badge>

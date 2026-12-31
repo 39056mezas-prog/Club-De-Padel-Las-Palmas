@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 
-/** The site is dark green; the booking pages are white. styles.css reads data-tone, index.html sets it before the
+/** The site is dark green; only the club's own front desk page (/recepcion) is white. styles.css reads data-tone, index.html sets it before the
     first paint, and this keeps it right while the visitor moves between pages. */
 export function useTone(light: boolean) {
   useLayoutEffect(() => {

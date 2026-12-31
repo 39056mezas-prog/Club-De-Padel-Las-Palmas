@@ -70,7 +70,7 @@ export function CourtPhoto({ n, free }: { n: number; free: RefObject<HTMLElement
                 {p.line && (
                   <div key={l.n} className="anim-fade absolute inset-0 [animation-delay:350ms]">
                     <svg viewBox={`0 0 ${p.w} ${p.h}`} className="absolute inset-0 size-full"><polygon className="court-line" points={p.line.map((q) => q.join()).join(' ')} /></svg>
-                    <span className="absolute grid size-10 place-items-center rounded-full bg-ball font-title text-[22px] leading-none text-[#071410] shadow-[0_6px_16px_-4px_rgb(8_20_14/.7)]" style={{ left: cx, top: cy, transform: `translate(-50%,-50%) scale(${1 / s})` }}>{l.n}</span>
+                    <span className="court-mark absolute grid size-11 place-items-center rounded-full font-title text-[25px] leading-none" style={{ left: cx, top: cy, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: '50% 100%' }}>{l.n}</span>
                   </div>
                 )}
               </div>
@@ -78,7 +78,7 @@ export function CourtPhoto({ n, free }: { n: number; free: RefObject<HTMLElement
           </div>
         );
       })}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(7_20_16/.55),rgb(7_20_16/.18)_190px,transparent_300px,transparent_calc(100%-420px),rgb(7_20_16/.5)_calc(100%-190px),rgb(7_20_16/.6))]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(7_20_16/.8),rgb(7_20_16/.4)_170px,transparent_320px,transparent_calc(100%-420px),rgb(7_20_16/.5)_calc(100%-190px),rgb(7_20_16/.6))]" />
     </div>,
     document.body,
   );

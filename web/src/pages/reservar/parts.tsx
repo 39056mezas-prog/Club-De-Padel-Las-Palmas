@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { courtKind } from '../../content/courts';
 import { useStore } from '../../app/store';
 import { courtPhoto, photoPos } from '../../content/courtPhotos';
-import { Icon } from '../../ui/Icon';
 import { CourtPicker } from './CourtPicker';
 import type { Booking } from './useBooking';
 
@@ -42,7 +41,7 @@ export function Days({ b, className }: { b: Booking; className: string }) {
   return (
     <div role="group" aria-label={b.t('court.pickDay')} className={className}>
       {b.days.map((d) => (
-        <button key={d} aria-pressed={d === b.day} onClick={() => b.setDay(d)} className="glass-dot flex aspect-square flex-col items-center justify-center">
+        <button key={d} aria-pressed={d === b.day} onClick={() => b.setDay(d)} className="glass-dot glass-day flex aspect-square flex-col items-center justify-center">
           <span className="text-[11px] leading-[13px] lg:text-[12px]">{b.weekday(d)}</span>
           <span className="font-title text-[20px] leading-[21px] lining-nums tabular-nums lg:text-[25px] lg:leading-[26px] short:!text-[20px] short:!leading-[20px]">{b.dayNum(d)}</span>
         </button>
@@ -72,12 +71,12 @@ export function Continue({ b, className = '' }: { b: Booking; className?: string
   );
 }
 
-export const Notice = ({ b }: { b: Booking }) => (b.msg ? <p role="alert" className="glass-pill mt-3 w-fit px-5 py-2.5 text-[14px]">{b.msg}</p> : null);
+export const Notice = ({ b }: { b: Booking }) => (b.msg ? <p role="alert" className="mt-3 text-[14px] text-[var(--desk-err)]">{b.msg}</p> : null);
 
 /** The two things the club needs to know. `float`: each field is its own piece of glass over the photo. */
 function Who({ b, float }: { b: Booking; float?: boolean }) {
   const { t } = b;
-  const box = float ? 'glass-pill flex h-[54px] flex-col justify-center px-6 short:h-11' : 'block text-[13px] text-[var(--cream-64)]';
+  const box = float ? 'field-pill flex h-[54px] flex-col justify-center px-6 short:h-11' : 'block text-[13px] text-[var(--cream-64)]';
   const label = float ? 'text-[12px] leading-4 short:sr-only' : '', field = float ? 'pill-field' : 'desk-field text-cream';
   return (
     <>
@@ -87,7 +86,7 @@ function Who({ b, float }: { b: Booking; float?: boolean }) {
       <label className={`${box} ${float ? '' : 'mt-5 short:mt-2'}`}><span className={label}>{t('court.yourPhone')}</span>
         <input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={float ? t('info.whatsapp') : undefined} value={b.who.phone} aria-invalid={b.err.phone || undefined} onChange={(e) => b.setWho({ phone: e.target.value })} className={field} />
       </label>
-      {(b.err.name || b.err.phone) && <p role="alert" className={`text-[14px] text-[#8f2a0b] ${float ? 'glass-pill px-6 py-2 font-medium' : 'mt-3'}`}>{b.err.name ? t('court.errName') : t('court.errPhone')}</p>}
+      {(b.err.name || b.err.phone) && <p role="alert" className={`text-[14px] text-[var(--desk-err)] ${float ? 'px-2 font-medium' : 'mt-3'}`}>{b.err.name ? t('court.errName') : t('court.errPhone')}</p>}
     </>
   );
 }
@@ -96,10 +95,10 @@ function Who({ b, float }: { b: Booking; float?: boolean }) {
 export function Summary({ b, className = '' }: { b: Booking; className?: string }) {
   const { t } = b;
   return (
-    <form noValidate aria-label={t('desk.yourBooking')} onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className={`grid grid-cols-[minmax(0,1fr)] gap-2.5 short:gap-1.5 ${className}`}>
+    <form noValidate aria-label={t('desk.yourBooking')} onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className={`desk-panel grid grid-cols-[minmax(0,1fr)] gap-2.5 rounded-[34px] p-3.5 short:gap-1.5 short:p-2 ${className}`}>
       <CourtPicker b={b} />
       <Who b={b} float />
-      <button type="submit" disabled={!b.ok || b.busy} className="desk-cta desk-cta-float w-full gap-3 lg:min-h-[54px] short:!min-h-11">{b.busy ? t('court.holding') : b.ok ? t('court.confirm') : t('court.pickTime')}{b.ok && !b.busy && <Icon name="next" size={18} />}</button>
+      <button type="submit" disabled={!b.ok || b.busy} className="desk-cta w-full lg:min-h-[54px] short:!min-h-11">{b.busy ? t('court.holding') : b.ok ? t('court.confirm') : t('court.pickTime')}</button>
     </form>
   );
 }

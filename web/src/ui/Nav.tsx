@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Search } from './Search';
 
 /** One bar for the whole site (the owner's choice, December 30, 2026): the same tabs, order, sizes and button on every
-    page, with no icons on the links. A page never changes the bar; the booking pages only turn its colors to white.
+    page, with no icons on the links. A page never changes the bar.
     The owner found seven links in a row too crowded, so they live in two drop-down tabs. */
 type Leaf = { to: string; key: string; on?: string[] };
 type Tab = Leaf | { key: string; items: Leaf[] };
