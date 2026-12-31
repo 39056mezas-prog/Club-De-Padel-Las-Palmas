@@ -49,7 +49,8 @@ begin
   if not (local_start::time = any (s.slot_starts)) or date_trunc('minute', local_start) <> local_start then
     raise exception 'not a bookable slot' using errcode = '22023';
   end if;
-  if p_minutes is null or not (p_minutes = any (s.durations)) then
+  -- the 1 v 1 court is only for the shortest game
+  if p_minutes is null or not (p_minutes = any (s.durations)) or (cc.singles and p_minutes <> s.slot_minutes) then
     raise exception 'not a bookable length' using errcode = '22023';
   end if;
   t1 := p_start + make_interval(mins => p_minutes);

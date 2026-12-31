@@ -39,6 +39,8 @@ begin
   exception when sqlstate '22023' then null; end;
   begin perform las_palmas.request_hold(8, t, 'Eva Paz', '6463330000', 'key-00000011', null, 75); assert false, 'FAIL odd length';
   exception when sqlstate '22023' then null; end;
+  begin perform las_palmas.request_hold(9, t, 'Eva Paz', '6463330000', 'key-00000014', null, 90); assert false, 'FAIL long game on the 1 v 1';
+  exception when invalid_parameter_value then null; end;
   perform las_palmas.request_hold(8, t + interval '30 minutes', 'Eva Paz', '6463330000', 'key-00000012', null, 120);
   begin perform las_palmas.request_hold(8, t + interval '2 hours', 'Leo Mar', '6462220000', 'key-00000013', null, 60); assert false, 'FAIL overlap across lengths';
   exception when exclusion_violation then null; end;
