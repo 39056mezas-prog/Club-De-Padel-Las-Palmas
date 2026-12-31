@@ -4,9 +4,9 @@ import type { Booking } from './useBooking';
 
 const ROOM = 420; // px the open list would like
 
-/** The court by name: for the keyboard, for devices without 3D, and for whoever prefers a list to the map.
+/** The court by name, on a computer: for the keyboard, for devices without 3D, and for whoever prefers a list to the map.
     A select-only combobox (WAI-ARIA), because the browser's own list can't carry the site's type or colors. */
-export function CourtPicker({ b, title }: { b: Booking; /** on a phone the court's big name on the photo is the selector */ title?: boolean }) {
+export function CourtPicker({ b }: { b: Booking }) {
   const { t, lang, n, court } = b;
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
@@ -47,17 +47,16 @@ export function CourtPicker({ b, title }: { b: Booking; /** on a phone the court
     <div ref={box} className={"court-picker relative"}>
       <button type="button" role="combobox" aria-label={t('book.court')} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-list`}
         aria-activedescendant={open ? `${id}-${at}` : undefined} data-court={n ?? ''} onClick={() => (open ? setOpen(false) : show())} onKeyDown={onKey}
-        className={title ? 'on-photo flex items-center gap-3.5 text-left' : 'field-pill flex h-[58px] w-full items-center gap-2 pl-6 pr-5 text-left short:h-11'}>
-        <span className={title ? '' : 'min-w-0 flex-1'}>
-          <span className={`block font-title ${title ? 'court-title text-[44px] leading-none' : 'truncate text-[21px] leading-6 short:text-[18px] short:leading-5'}`}>{court ? court.name[lang] : t(b.poster ? 'book.pick' : 'desk.onMap')}</span>
-          {!title && <span className="absolute right-6 top-2 text-[14px] font-medium underline underline-offset-4 short:top-1">{t('court.change')}</span>}
-          {!title && <span className="block truncate text-[13px] leading-4 tabular-nums">{b.shortDay(b.day)}{b.ok && b.slot && ` · ${b.slot.start} – ${b.end}`}</span>}
+        className="field-pill flex h-[54px] w-full items-center gap-2 pl-6 pr-5 text-left short:h-11">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-title text-[20px] leading-6 short:text-[18px] short:leading-5">{court ? court.name[lang] : t(b.poster ? 'book.pick' : 'desk.onMap')}</span>
+          <span className="absolute right-6 top-2 text-[14px] font-medium underline underline-offset-4 short:top-1">{t('court.change')}</span>
+          <span className="block truncate text-[13px] leading-4 tabular-nums">{b.shortDay(b.day)}{b.ok && b.slot && ` · ${b.slot.start} – ${b.end}`}</span>
         </span>
-        {title && <span className="glass-pill flex h-9 items-center px-4 text-[14px] font-medium">{t('court.change')}</span>}
       </button>
       {open && (
         <ul ref={list} id={`${id}-list`} role="listbox" aria-label={t('book.pick')} style={{ maxHeight: place.max }}
-          className={`court-list absolute z-40 overflow-y-auto overscroll-contain p-1.5 ${title ? 'left-0 w-[min(340px,calc(100vw-40px))]' : 'right-0 w-[max(100%,340px)]'} ${place.up ? 'bottom-[calc(100%+8px)]' : 'top-[calc(100%+8px)]'}`}>
+          className={`court-list absolute z-40 overflow-y-auto overscroll-contain p-1.5 right-0 w-[max(100%,340px)] ${place.up ? 'bottom-[calc(100%+8px)]' : 'top-[calc(100%+8px)]'}`}>
           {COURTS.map((c, i) => {
             const on = c.n === n, busy = !!b.free && !b.free.includes(c.n);
             return (

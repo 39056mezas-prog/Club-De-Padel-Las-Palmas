@@ -7,7 +7,7 @@ test('Eventos: carousel, courts free today, booking bar into Reservar', async ({
   await expect(page.getByRole('heading', { name: 'Próximos eventos' })).toBeVisible();
   await page.getByRole('button', { name: 'Reservar', exact: true }).click();
   await expect(page).toHaveURL(/\/reservar$/);
-  await expect(page.getByLabel('Cancha', { exact: true }).filter({ visible: true })).toHaveAttribute('data-court', /^\d$/);
+  await expect(page.getByLabel('Cancha', { exact: true }).or(page.locator('[aria-label="Elige una cancha"] [aria-pressed="true"]')).filter({ visible: true })).toHaveAttribute('data-court', /^\d$/);
   await expect(page.getByRole('button', { name: /Continuar|Confirmar reserva/ }).filter({ visible: true })).toBeEnabled();
 });
 
@@ -68,3 +68,16 @@ for (const path of ['/', '/club', '/torneos', '/eventos', '/shop', '/restaurante
     for (const to of ['/restaurante', '/torneos', '/eventos']) if (to !== path) await expect(page.locator(`main a[href="${to}"]`).first()).toBeAttached();
   });
 }
+
+test('the pictures at the foot of each page are not the ones on the home page, nor repeated on the page itself', async ({ page }) => {
+  const names = (sel: string) => page.locator(sel).evaluateAll((all) => all.map((i) => (i as HTMLImageElement).getAttribute('src')!.replace(/^.*\//, '').replace(/(-sq)?\.webp$/, '')));
+  await page.goto('/?tier=poster');
+  await expect(page.locator('#torneos img').first()).toBeAttached();
+  const home = await names('main img');
+  for (const path of ['/reservar', '/torneos', '/eventos', '/restaurante', '/shop']) {
+    await page.goto(`${path}?tier=poster`);
+    await expect(page.locator('[aria-labelledby="club-links"] img')).toHaveCount(3);
+    const links = await names('[aria-labelledby="club-links"] img'), all = await names('main img');
+    for (const l of links) { expect(home, path).not.toContain(l); expect(all.filter((x) => x === l), `${path} ${l}`).toHaveLength(1); }
+  }
+});

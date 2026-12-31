@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { courtKind } from '../../content/courts';
+import { COURTS, courtKind } from '../../content/courts';
 import { useStore } from '../../app/store';
 import { courtPhoto, photoPos } from '../../content/courtPhotos';
+import { prefersReducedMotion } from '../../ui/motion';
 import { CourtPicker } from './CourtPicker';
 import type { Booking } from './useBooking';
 
@@ -37,13 +38,34 @@ export function Legend({ b, className = '' }: { b: Booking; className?: string }
   );
 }
 
+/** Phone: every court by name in one row to slide, above the day and the hour. One tap changes the court. */
+export function Courts({ b, className = '' }: { b: Booking; className?: string }) {
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = row.current!, on = el.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }, [b.n]);
+  return (
+    <div ref={row} role="group" aria-label={b.t('book.pick')} className={`court-row relative flex gap-2 overflow-x-auto ${className}`}>
+      {COURTS.map((c) => {
+        const busy = !!b.free && !b.free.includes(c.n);
+        return (
+          <button key={c.n} data-court={c.n} aria-pressed={c.n === b.n} onClick={() => b.setN(c.n)} className={`glass-dot h-10 shrink-0 whitespace-nowrap px-4 font-title text-[17px] leading-none lining-nums ${busy && c.n !== b.n ? '!text-[var(--cream-64)]' : ''}`}>
+            {c.name[b.lang]}{busy && <span className="sr-only">, {b.t('book.busy')}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function Days({ b, className }: { b: Booking; className: string }) {
   return (
     <div role="group" aria-label={b.t('court.pickDay')} className={className}>
       {b.days.map((d) => (
         <button key={d} aria-pressed={d === b.day} onClick={() => b.setDay(d)} className="glass-dot glass-day flex aspect-square flex-col items-center justify-center">
-          <span className="text-[11px] leading-[13px] lg:text-[12px]">{b.weekday(d)}</span>
-          <span className="font-title text-[20px] leading-[21px] lining-nums tabular-nums lg:text-[25px] lg:leading-[26px] short:!text-[20px] short:!leading-[20px]">{b.dayNum(d)}</span>
+          <span className="text-[11px] leading-[12px] lg:leading-[13px]">{b.weekday(d)}</span>
+          <span className="font-title text-[18px] leading-[18px] lining-nums tabular-nums lg:text-[21px] lg:leading-[22px] short:!text-[20px] short:!leading-[20px]">{b.dayNum(d)}</span>
         </button>
       ))}
     </div>
@@ -76,14 +98,14 @@ export const Notice = ({ b }: { b: Booking }) => (b.msg ? <p role="alert" classN
 /** The two things the club needs to know. `float`: each field is its own piece of glass over the photo. */
 function Who({ b, float }: { b: Booking; float?: boolean }) {
   const { t } = b;
-  const box = float ? 'field-pill flex h-[54px] flex-col justify-center px-6 short:h-11' : 'block text-[13px] text-[var(--cream-64)]';
+  const box = float ? 'field-pill flex h-[50px] flex-col justify-center px-6 short:h-11' : 'block text-[13px] text-[var(--cream-64)]';
   const label = float ? 'text-[12px] leading-4 short:sr-only' : '', field = float ? 'pill-field' : 'desk-field text-cream';
   return (
     <>
-      <label className={`${box} ${float ? '' : 'mt-7 short:mt-3'}`}><span className={label}>{t('book.name')}</span>
+      <label className={`${box} ${float ? '' : 'mt-8 short:mt-3'}`}><span className={label}>{t('book.name')}</span>
         <input id="bk-name" autoComplete="name" placeholder={float ? t('book.name') : undefined} value={b.who.name} aria-invalid={b.err.name || undefined} onChange={(e) => b.setWho({ name: e.target.value })} className={field} />
       </label>
-      <label className={`${box} ${float ? '' : 'mt-5 short:mt-2'}`}><span className={label}>{t('court.yourPhone')}</span>
+      <label className={`${box} ${float ? '' : 'mt-6 short:mt-2'}`}><span className={label}>{t('court.yourPhone')}</span>
         <input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={float ? t('info.whatsapp') : undefined} value={b.who.phone} aria-invalid={b.err.phone || undefined} onChange={(e) => b.setWho({ phone: e.target.value })} className={field} />
       </label>
       {(b.err.name || b.err.phone) && <p role="alert" className={`text-[14px] text-[var(--desk-err)] ${float ? 'px-2 font-medium' : 'mt-3'}`}>{b.err.name ? t('court.errName') : t('court.errPhone')}</p>}
@@ -95,10 +117,10 @@ function Who({ b, float }: { b: Booking; float?: boolean }) {
 export function Summary({ b, className = '' }: { b: Booking; className?: string }) {
   const { t } = b;
   return (
-    <form noValidate aria-label={t('desk.yourBooking')} onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className={`desk-panel grid grid-cols-[minmax(0,1fr)] gap-2.5 rounded-[34px] p-3.5 short:gap-1.5 short:p-2 ${className}`}>
+    <form noValidate aria-label={t('desk.yourBooking')} onSubmit={(e) => { e.preventDefault(); void b.confirm(); }} className={`desk-panel grid grid-cols-[minmax(0,1fr)] gap-3.5 rounded-[34px] p-5 lg:max-xl:p-4 short:gap-1.5 short:p-2 ${className}`}>
       <CourtPicker b={b} />
       <Who b={b} float />
-      <button type="submit" disabled={!b.ok || b.busy} className="desk-cta w-full lg:min-h-[54px] short:!min-h-11">{b.busy ? t('court.holding') : b.ok ? t('court.confirm') : t('court.pickTime')}</button>
+      <button type="submit" disabled={!b.ok || b.busy} className="desk-cta w-full lg:min-h-[50px] short:!min-h-11">{b.busy ? t('court.holding') : b.ok ? t('court.confirm') : t('court.pickTime')}</button>
     </form>
   );
 }
