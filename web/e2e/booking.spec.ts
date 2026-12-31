@@ -3,6 +3,9 @@ import { expect, test } from '@playwright/test';
 // Poster tier keeps CI fast and proves booking works without WebGL.
 const freeHour = (page: import('@playwright/test').Page) => page.getByRole('group', { name: 'Elige la hora' }).getByRole('button', { disabled: false });
 const pickCourt = async (page: import('@playwright/test').Page, n: number) => {
+  // a phone has every court in one row to slide; a computer has a list
+  const row = page.getByRole('group', { name: 'Elige una cancha' }).getByRole('button', { name: `Cancha ${n}` });
+  if (page.viewportSize()!.width < 1024) return row.click();
   await page.getByRole('combobox', { name: 'Cancha', exact: true }).filter({ visible: true }).click();
   await page.getByRole('option', { name: `Cancha ${n}` }).click();
 };
@@ -43,7 +46,7 @@ test('walk to the court ends on the Llegaste card and goes back to the map', asy
 test('the photo of the chosen court fills the screen and changes with it', async ({ page }) => {
   await page.goto('/reservar?tier=poster');
   const photo = page.locator('[data-court-photo]');
-  for (const [n, src] of [[7, 'court7-day'], [3, 'court3-day'], [5, 'club-air'], [9, 'court9-air']] as const) {
+  for (const [n, src] of [[7, 'club-air'], [3, 'club-air'], [9, 'court9-air'], [5, 'club-air']] as const) {
     await pickCourt(page, n);
     await expect(photo).toHaveAttribute('data-court-photo', String(n));
     await expect(photo.locator(`img[src*="${src}"]`).last()).toBeVisible();

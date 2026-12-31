@@ -10,16 +10,17 @@ interface Free { left: number; top: number; width: number; height: number; W: nu
 /** Where the photo goes so the court lies in the free space and the photo still covers everything around it. */
 export function frame(p: Photo, f: Free) {
   const phone = f.W < 1024;
-  const floor = phone ? Math.min(f.H, f.top + f.height + FADE) : f.H - 90; // the photo reaches at least this far down
+  const fade = phone && p.box[3] >= p.h ? 30 : FADE; // court 9 lies at the foot of its photo, so on a phone the photo ends right behind the panel
+  const floor = phone ? Math.min(f.H, f.top + f.height + fade) : f.H - 90; // the photo reaches at least this far down
   const [x0, y0, x1, y1] = p.box;
   const cover = Math.max(f.W / p.w, floor / p.h);
   const s = Math.max(cover, Math.min(f.width / (x1 - x0), f.height / (y1 - y0), MAX_SCALE));
   const clamp = (v: number, min: number) => Math.min(0, Math.max(min, v));
   // on a computer a photo from the air may end behind the map and the form, so a court at its right edge is not hidden by them
-  const side = phone || !p.line ? f.W : Math.min(f.W, f.left + f.width + FADE);
+  const side = phone ? f.W : Math.min(f.W, f.left + f.width + FADE);
   const x = clamp(f.left + f.width / 2 - ((x0 + x1) / 2) * s, side - p.w * s);
   const y = clamp(f.top + f.height / 2 - ((y0 + y1) / 2) * s, floor - p.h * s);
-  return { s, x, y, width: Math.min(f.W + FADE, x + p.w * s), height: phone ? floor : Math.min(f.H + FADE, y + p.h * s) };
+  return { s, x, y, fade, width: Math.min(f.W + FADE, x + p.w * s), height: phone ? floor : Math.min(f.H + FADE, y + p.h * s) };
 }
 
 /** The chosen court, full screen and sharp, behind the floating controls. `free` is the space the layout leaves empty:
@@ -45,21 +46,21 @@ export function CourtPhoto({ n, free }: { n: number; free: RefObject<HTMLElement
     // the photo before stays under the new one until that one has arrived
     setLayers((l) => [...l.filter((x) => x.src !== src && loaded.includes(x.src)).slice(-1), { n, src }]);
   }, [n, loaded]);
-  // five courts share the drone photo: have it ready before it is asked for
+  // courts 1 to 8 share the drone photo; have the one of court 9 ready too before it is asked for
   useEffect(() => {
     if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-    const id = setTimeout(() => { new Image().src = courtPhoto(5).src; }, 2500);
+    const id = setTimeout(() => { new Image().src = courtPhoto(9).src; }, 2500);
     return () => clearTimeout(id);
   }, []);
   if (!f) return null;
   return createPortal(
     <div aria-hidden data-court-photo={n} className="court-photo pointer-events-none fixed inset-0 z-[1] overflow-hidden bg-[#0b1f17]">
       {layers.map((l) => {
-        const p = courtPhoto(l.n), { s, x, y, width, height } = frame(p, f);
+        const p = courtPhoto(l.n), { s, x, y, fade, width, height } = frame(p, f);
         const down = height < f.H, right = width < f.W;
-        const end = (dir: string, on: boolean) => `linear-gradient(to ${dir}, #000 calc(100% - ${on ? FADE : 0}px), ${on ? 'transparent' : '#000'})`;
+        const end = (dir: string, on: boolean) => `linear-gradient(to ${dir}, #000 calc(100% - ${on ? fade : 0}px), ${on ? 'transparent' : '#000'})`;
         const mask = down || right ? { maskImage: `${end('bottom', down)}, ${end('right', right)}`, maskComposite: 'intersect' } : undefined;
-        const [cx, cy] = p.mark ?? (p.line ? [p.line.reduce((a, q) => a + q[0], 0) / 4, p.line.reduce((a, q) => a + q[1], 0) / 4] : [0, 0]);
+        const [cx, cy] = p.mark ?? [p.line.reduce((a, q) => a + q[0], 0) / 4, p.line.reduce((a, q) => a + q[1], 0) / 4];
         return (
           <div key={l.src} className="absolute inset-0 transition-opacity duration-500 ease-[var(--ease-out)]" style={{ opacity: loaded.includes(l.src) ? 1 : 0 }}>
             {mask && <img src={p.src} alt="" className="absolute inset-0 size-full scale-125 object-cover object-bottom blur-2xl brightness-[.72]" />}
@@ -67,12 +68,10 @@ export function CourtPhoto({ n, free }: { n: number; free: RefObject<HTMLElement
               <div className="absolute left-0 top-0 origin-top-left transition-transform duration-[900ms] ease-[var(--ease-cam)] motion-reduce:!duration-0" style={{ width: p.w, height: p.h, transform: `translate3d(${x}px,${y}px,0) scale(${s})` }}>
                 <img src={p.src} alt="" width={p.w} height={p.h} fetchPriority="high" className="block size-full max-w-none"
                   onLoad={() => setLoaded((all) => (all.includes(l.src) ? all : [...all, l.src]))} />
-                {p.line && (
                   <div key={l.n} className="anim-fade absolute inset-0 [animation-delay:350ms]">
                     <svg viewBox={`0 0 ${p.w} ${p.h}`} className="absolute inset-0 size-full"><polygon className="court-line" points={p.line.map((q) => q.join()).join(' ')} /></svg>
                     <span className="court-mark absolute grid size-11 place-items-center rounded-full font-title text-[25px] leading-none" style={{ left: cx, top: cy, transform: `translate(-50%,-100%) scale(${1 / s})`, transformOrigin: '50% 100%' }}>{l.n}</span>
                   </div>
-                )}
               </div>
             </div>
           </div>
