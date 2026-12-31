@@ -47,5 +47,23 @@ begin
   update las_palmas.club_booking_settings set auto_confirm = false;
   b := las_palmas.request_hold(6, t, 'Leo Mar', '6462220000', 'key-00000008');
   assert b.status = 'held' and b.hold_expires_at is not null, 'FAIL holds still work when auto_confirm is off';
+  -- card payment: a hold with a price, confirmed only when paid, never twice, refunded when the court is gone
+  update las_palmas.club_booking_settings set auto_confirm = true, pay_online = true;
+  set local role las_palmas_web;
+  b := las_palmas.request_hold(9, t + interval '5 hours', 'Leo Mar', '6465550000', 'key-00000020', null, 60);
+  assert b.status = 'held' and b.price_mxn = 450 and b.hold_expires_at > now() + interval '31 minutes', 'FAIL a paid booking starts held';
+  perform las_palmas.payment_attach(b.id, 'cs_1');
+  assert las_palmas.payment_session(b.id) = 'cs_1', 'FAIL session kept';
+  assert las_palmas.payment_done(b.id, 'cs_1', 1, 'pi_1') ->> 'result' = 'refund', 'FAIL a wrong amount confirms';
+  assert las_palmas.payment_done(b.id, 'cs_1', 450, 'pi_1') ->> 'result' = 'confirmed', 'FAIL paid is confirmed';
+  assert las_palmas.payment_done(b.id, 'cs_1', 450, 'pi_1') ->> 'result' = 'already', 'FAIL paid twice';
+  perform las_palmas.payment_release(b.id);
+  assert (las_palmas.payment_done(b.id, 'cs_1', 450, 'pi_1') ->> 'result') = 'already', 'FAIL a paid court is released';
+  b := las_palmas.request_hold(8, t + interval '5 hours', 'Leo Mar', '6465550000', 'key-00000021', null, 120);
+  assert b.price_mxn = 600, 'FAIL price of 120 minutes';
+  perform las_palmas.payment_release(b.id);
+  assert las_palmas.payment_done(b.id, 'cs_2', 600, 'pi_2') ->> 'result' = 'refund', 'FAIL a released court is refunded';
+  assert las_palmas.staff_block(k, 8, t + interval '5 hours', 'Mostrador', 60) is not null, 'FAIL a released court is free';
+  reset role;
   raise notice 'ALL las_palmas checks passed';
 end $$;

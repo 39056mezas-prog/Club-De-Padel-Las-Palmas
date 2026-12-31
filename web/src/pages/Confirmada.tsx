@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import * as api from '../lib/api';
 import type { ClubEvent } from '../content/events';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
 import { useStore } from '../app/store';
@@ -14,7 +14,7 @@ import { ClubLinks } from '../ui/ClubLinks';
 import { clubDay, clubFormat, clubTime } from '../lib/clubTime';
 import { CLUB } from '../content/club';
 import { contactLink } from '../lib/contact';
-import { courtKind, courtPrice } from '../content/courts';
+import { courtById, courtKind, courtPrice } from '../content/courts';
 import { dayLabel, icsFor, maskPhone } from '../lib/format';
 
 const Action = ({ href, onClick, children, download }: { href?: string; onClick?: () => void; children: React.ReactNode; download?: string }) => {
@@ -29,19 +29,48 @@ export default function Confirmada() {
   useMeta('done');
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'es';
-  const { confirmed, setStop } = useStore();
+  const { confirmed, setConfirmed, setStop } = useStore();
+  const [query, setQuery] = useSearchParams();
+  const pago = api.cfg.mode === 'booking' ? query.get('pago') : null;
+  const [pay, setPay] = useState<'wait' | 'unpaid' | 'refunded' | 'cancelled' | 'error'>('wait');
+  useEffect(() => {
+    if (!pago) return;
+    let on = true;
+    api.paid(pago).then((b) => {
+      const court = b && typeof b === 'object' ? courtById(b.club_court_id) : undefined;
+      if (!on) return;
+      if (!b || typeof b === 'string' || !court) return setPay(typeof b === 'string' ? b : 'unpaid');
+      setConfirmed({ booking: b, court, slot: { day: clubDay(b.during_start), start: clubTime(b.during_start), startISO: b.during_start, endISO: b.during_end } });
+      setQuery({}, { replace: true });
+    }).catch(() => on && setPay('error'));
+    return () => { on = false; };
+  }, [pago, setConfirmed, setQuery]);
   const n = confirmed?.court.n;
   useBackdrop(confirmed ? courtPhoto(confirmed.court.n).src : null, { dim: 0.5, pos: photoPos(confirmed?.court.n) });
   useEffect(() => { if (n) setStop(`court-${n}`); }, [n, setStop]);
   const [upcoming, setUpcoming] = useState<ClubEvent[]>([]);
   useEffect(() => { void api.events().then((e) => setUpcoming(e.filter((x) => Date.parse(x.starts_at) > Date.now()).sort((a, b) => a.starts_at.localeCompare(b.starts_at)))); }, []);
+  if (pago) return (
+    <section className="desk relative min-h-dvh">
+      <div className="relative mx-auto max-w-[620px] px-3.5 pt-[120px]">
+        <GlassPanel strong className="p-7 md:p-9">
+          <div role="status">
+            <h1 className="desk-title text-[32px] md:text-[40px]">{t(`pay.${pay}`)}</h1>
+            <p className="mt-3 text-[var(--cream-64)]">{t(`pay.${pay}Note`)}</p>
+          </div>
+          {pay === 'error' && <button onClick={() => location.reload()} className="btn-cta mt-6 h-[54px] px-8">{t('pay.retry')}</button>}
+          {(pay === 'unpaid' || pay === 'refunded' || pay === 'cancelled') && <Link to="/reservar" className="btn-cta mt-6 h-[54px] px-8">{t('pay.again')}</Link>}
+        </GlassPanel>
+      </div>
+    </section>
+  );
   if (!confirmed) return <Navigate to="/reservar" replace />;
   const sameDay = upcoming.find((e) => e.type === 'social' && clubDay(e.starts_at) === confirmed.slot.day);
   const pick = sameDay ?? upcoming.find((e) => e.type === 'social') ?? upcoming[0];
   const loc = lang === 'en' ? 'en-US' : 'es-MX';
 
   const { booking, court, slot } = confirmed;
-  const price = courtPrice(court, (Date.parse(slot.endISO) - Date.parse(slot.startISO)) / 60_000);
+  const price = booking.paid_mxn ?? courtPrice(court, (Date.parse(slot.endISO) - Date.parse(slot.startISO)) / 60_000);
   const day = dayLabel(slot.day, lang, t);
   const time = `${slot.start} – ${clubTime(slot.endISO)}`;
   const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor({ title: `Pádel · ${court.name[lang]} · Las Palmas`, startISO: slot.startISO, endISO: slot.endISO, location: CLUB.address, description: `${t('done.code')}: ${booking.code ?? booking.id.slice(0, 6)}` }))}`;
@@ -68,7 +97,7 @@ export default function Confirmada() {
               <div><dt className="t-label">{lang === 'en' ? 'Court' : 'Cancha'}</dt><dd className="t-data mt-1 text-[22px]">{court.name[lang]}</dd><dd className="text-[13px] text-[var(--cream-64)]">{courtKind(court, lang)}</dd></div>
               <div><dt className="t-label">{t('court.day')}</dt><dd className="t-data mt-1 text-[22px]">{day}</dd><dd className="text-[13px] text-[var(--cream-64)]">{time}</dd></div>
               <div><dt className="t-label">{t('court.name')}</dt><dd className="mt-1">{booking.contact_name}</dd><dd className="text-[13px] text-[var(--cream-64)]">{maskPhone(booking.contact_phone ?? '')}</dd></div>
-              <div><dt className="t-label">{t('court.price')}</dt><dd className="mt-1">{price ? `$${price} MXN` : t('court.priceTbd')}</dd></div>
+              <div><dt className="t-label">{t('court.price')}</dt><dd className="mt-1">{price ? `$${price} MXN${booking.paid_mxn ? ` · ${t('pay.paid')}` : ''}` : t('court.priceTbd')}</dd></div>
             </dl>
           </div>
 

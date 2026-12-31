@@ -462,5 +462,20 @@
     "message": "Escribir por WhatsApp"
   },
   "links": {"restaurant": "Restaurante La Bolea", "league": "Torneos", "events": "Eventos", "shop": "Shop"},
-  "home": {"tilt": "Mover con el teléfono", "scroll": "Baja y conoce el club", "courtsTitle": "Juega hoy", "courtsSub": "Elige el día, la hora y tu cancha en el mapa. Tu reserva queda confirmada al momento.", "nextFree": "Próxima cancha libre", "courtsCta": "Reservar cancha", "leagueTitle": "Torneos", "leagueSub": "Ocho equipos, una liga. Así va la Palmas Padel League 2026.", "eventsTitle": "Eventos", "eventsSub": "Americanos, clínicas y noches en el club. Ven a jugar o a mirar.", "eventsCta": "Ver eventos", "boleaSub": "Mariscos, tacos y barra junto a la cancha. Quédate después del partido.", "boleaCta": "Ver La Bolea", "shopCta": "Ver catálogo", "galleryDesc": "El club en fotos"}
+  "home": {"tilt": "Mover con el teléfono", "scroll": "Baja y conoce el club", "courtsTitle": "Juega hoy", "courtsSub": "Elige el día, la hora y tu cancha en el mapa. Tu reserva queda confirmada al momento.", "nextFree": "Próxima cancha libre", "courtsCta": "Reservar cancha", "leagueTitle": "Torneos", "leagueSub": "Ocho equipos, una liga. Así va la Palmas Padel League 2026.", "eventsTitle": "Eventos", "eventsSub": "Americanos, clínicas y noches en el club. Ven a jugar o a mirar.", "eventsCta": "Ver eventos", "boleaSub": "Mariscos, tacos y barra junto a la cancha. Quédate después del partido.", "boleaCta": "Ver La Bolea", "shopCta": "Ver catálogo", "galleryDesc": "El club en fotos"},
+  "pay": {
+    "wait": "Revisando tu pago",
+    "waitNote": "Un momento, no cierres esta página.",
+    "unpaid": "El pago no se completó",
+    "unpaidNote": "No se cobró nada y la cancha quedó libre. Puedes intentarlo otra vez.",
+    "refunded": "Te devolvemos tu pago",
+    "refundedNote": "La cancha ya no estaba disponible. El dinero regresa a tu tarjeta; tu banco puede tardar unos días en mostrarlo.",
+    "cancelled": "El club canceló esta reserva",
+    "cancelledNote": "Escríbele al club por WhatsApp para ver tu pago.",
+    "error": "No pudimos revisar tu pago",
+    "errorNote": "Si pagaste, tu reserva está a salvo. Intenta otra vez en un momento.",
+    "retry": "Revisar otra vez",
+    "again": "Volver a reservar",
+    "paid": "Pagado"
+  }
 }

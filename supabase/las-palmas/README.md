@@ -9,6 +9,7 @@ Nothing in that project uses it, and it uses nothing from that project, so it ca
 | The club: courts, hours, slot grid | `02_club.sql` |
 | Bookings confirmed at once, and the staff page | `03_own_bookings.sql` |
 | 60, 90 and 120 minute games, and the email notice | `04_schedule_and_email.sql` |
+| Card payment with Stripe (off until `pay_online`) | `05_payments.sql` |
 | The door to the website | `../functions/las-palmas-booking` (edge function, no JWT check: visitors have no account) |
 | The website's only setting | `VITE_BOOKING_URL` in Vercel, the address of that function |
 
@@ -19,7 +20,7 @@ Shared with the host project: the extensions `btree_gist` (added for this) and `
 ## Move it to its own project
 1. In the old project's SQL editor run `select las_palmas.export_json();` and save the result.
    It holds customers' names and phone numbers: keep it private and never commit it.
-2. In the new project run `01_schema.sql`, `03_own_bookings.sql` and `04_schedule_and_email.sql`. Do not run `02_club.sql`.
+2. In the new project run `01_schema.sql`, `03_own_bookings.sql`, `04_schedule_and_email.sql` and `05_payments.sql`. Do not run `02_club.sql`.
 3. In the new project run `select las_palmas.import_json('<the saved result>'::jsonb);`
 4. Deploy the function: `supabase functions deploy las-palmas-booking --no-verify-jwt`
 5. Point `VITE_BOOKING_URL` in Vercel at the new function and redeploy.
