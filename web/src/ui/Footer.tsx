@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { CLUB } from '../content/club';
 import { Link } from './SiteLink';
 
-const LINKS = [['/reservar', 'book'], ['/torneos', 'tournaments'], ['/eventos', 'events'], ['/shop', 'shop'], ['/restaurante', 'bolea'], ['/galeria', 'gallery']] as const;
+const LINKS = [['/reservar', 'book'], ['/torneos', 'tournaments'], ['/eventos', 'events'], ['/shop', 'shop'], ['/restaurante', 'bolea'], ['/galeria', 'gallery'], ['/reservar/pago', 'payExample']] as const;
 
 export function Footer() {
   const { t } = useTranslation();

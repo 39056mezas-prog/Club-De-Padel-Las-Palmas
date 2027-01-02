@@ -14,7 +14,8 @@
     "close": "Cerrar",
     "gallery": "Galería",
     "tournaments": "Torneos",
-    "bolea": "La Bolea"
+    "bolea": "La Bolea",
+    "payExample": "Pago en línea (ejemplo)"
   },
   "kicker": "Las Palmas · Club de Pádel · Ensenada, B.C.",
   "cielo": {
@@ -367,6 +368,10 @@
     "gallery": {
       "title": "Galería · Las Palmas Club de Pádel",
       "desc": "Fotos del club: padel de noche, las canchas al atardecer y la mesa de La Bolea."
+    },
+    "payExample": {
+      "title": "Así será el pago en línea · Las Palmas",
+      "desc": "Un ejemplo de cómo pagarás tu cancha con tarjeta. Por ahora no se cobra nada en línea."
     }
   },
   "search": {
@@ -495,5 +500,29 @@
     "retry": "Revisar otra vez",
     "again": "Volver a reservar",
     "paid": "Pagado"
+  },
+  "payExample": {
+    "badge": "Ejemplo · No se cobra nada",
+    "title": "Así será el pago en línea",
+    "intro": "Muy pronto podrás pagar tu cancha con tarjeta al reservar. Esta página solo muestra cómo se verá.",
+    "court": "Cancha",
+    "total": "Total",
+    "wouldPay": "Pagarías",
+    "cardNote": "Aquí escribirás tu tarjeta, en la página segura de Stripe. Estos datos son inventados y no se pueden cambiar.",
+    "number": "Número de tarjeta",
+    "expiry": "Vence",
+    "cvc": "CVC",
+    "holder": "Nombre en la tarjeta",
+    "holderValue": "Nombre de ejemplo",
+    "cta": "Ver qué pasa al pagar",
+    "doneTitle": "Pago recibido, cancha confirmada",
+    "doneNote": "Este será el mensaje al terminar de pagar. Es un ejemplo: no pagaste y no apartaste ninguna cancha.",
+    "doneBooked": "Este será el mensaje al terminar de pagar. Es un ejemplo: no pagaste nada. Tu reserva sigue confirmada y se paga en el club.",
+    "again": "Ver el ejemplo otra vez",
+    "back": "Ir a reservar",
+    "backTicket": "Volver a mi reserva",
+    "today": "Por ahora las reservas se pagan en el club.",
+    "atClub": "Pagas en el club.",
+    "see": "Así será el pago en línea"
   }
 }

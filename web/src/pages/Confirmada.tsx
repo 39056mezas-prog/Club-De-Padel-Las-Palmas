@@ -117,6 +117,7 @@ export default function Confirmada() {
             <Action href={CLUB.mapsUrl}>{t('done.map')}</Action>
             <Action href={share}>{t('done.team')}</Action>
             <Action href={clubWa}>{t('done.change')}</Action>
+            {!booking.paid_mxn && <p className="px-1 pt-2 text-[13px] text-[var(--cream-64)]">{t('payExample.atClub')} <Link to="/reservar/pago" state={{ court: court.n, slot, booked: true }} className="inline-block py-1.5 text-cream underline underline-offset-4">{t('payExample.see')}</Link></p>}
           </GlassPanel>
 
           <GlassPanel className="overflow-hidden [animation-delay:160ms]">
