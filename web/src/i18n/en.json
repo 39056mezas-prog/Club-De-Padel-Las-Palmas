@@ -524,5 +524,13 @@
     "today": "For now, bookings are paid at the club.",
     "atClub": "You pay at the club.",
     "see": "How online payment will work"
+  },
+  "clubPage": {
+    "courtsTitle": "Nine courts",
+    "courtsSub": "Tap yours, then pick the day and the time.",
+    "hour": "${{price}} an hour",
+    "shopSub": "Club tees, sweatshirts and caps. Buy them at the shop by the entrance.",
+    "gallerySub": "The club by day, by night and in play.",
+    "galleryCta": "See photos"
   }
 }
