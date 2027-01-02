@@ -40,6 +40,12 @@
     "sameAs": ["https://www.instagram.com/padelpalmas", "https://www.instagram.com/labolearestaurante"]
   }
   </script>
+<!-- Vercel Web Analytics -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  window.va('beforeSend', function (e) { return Object.assign({}, e, { url: e.url.split('#')[0] }); });
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
   <div id="root"></div>
