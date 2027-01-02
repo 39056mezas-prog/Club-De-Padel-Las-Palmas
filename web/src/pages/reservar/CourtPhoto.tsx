@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { COURTS } from '../../content/courts';
 import { courtPhoto, type CourtPhoto as Photo } from '../../content/courtPhotos';
 
 const FADE = 130;      // px in which the sharp photo melts into its blurred copy
 const MAX_SCALE = 1.25; // larger than this the photo looks soft
+const PHONE_COURT = 130; // px: on a phone the court is at least this tall, also when the free space is lower
 
 interface Free { left: number; top: number; width: number; height: number; W: number; H: number }
 
@@ -14,7 +16,8 @@ export function frame(p: Photo, f: Free) {
   const floor = phone ? Math.min(f.H, f.top + f.height + 52 + fade) : f.H - 90; // the photo reaches at least this far down; 52 is the row with the court's name
   const [x0, y0, x1, y1] = p.box;
   const cover = Math.max(f.W / p.w, floor / p.h);
-  const s = Math.max(cover, Math.min(f.width / (x1 - x0), f.height / (y1 - y0), MAX_SCALE));
+  const least = phone ? PHONE_COURT / (y1 - y0) : 0;
+  const s = Math.max(cover, least, Math.min(f.width / (x1 - x0), f.height / (y1 - y0), MAX_SCALE));
   const clamp = (v: number, min: number) => Math.min(0, Math.max(min, v));
   // on a computer a photo from the air may end behind the map and the form, so a court at its right edge is not hidden by them
   const side = phone ? f.W : Math.min(f.W, f.left + f.width + FADE);
@@ -24,7 +27,7 @@ export function frame(p: Photo, f: Free) {
 }
 
 /** The chosen court, full screen and sharp, behind the floating controls. `free` is the space the layout leaves empty:
-    the court is framed there. Courts that share the drone photo glide from one to the next, so you see where each one is.
+    the court is framed there. Each court has its own render of the club (content/courtPhotos.ts); the one before stays until the next has arrived.
     It lies between the backdrop and the 3D canvas (World), because the map has to stay on top of it. */
 export function CourtPhoto({ n, free }: { n: number; free: RefObject<HTMLElement | null> }) {
   const [f, setF] = useState<Free | null>(null);
@@ -46,10 +49,10 @@ export function CourtPhoto({ n, free }: { n: number; free: RefObject<HTMLElement
     // the photo before stays under the new one until that one has arrived
     setLayers((l) => [...l.filter((x) => x.src !== src && loaded.includes(x.src)).slice(-1), { n, src }]);
   }, [n, loaded]);
-  // courts 1 to 8 share the drone photo; have the one of court 9 ready too before it is asked for
+  // have the other courts ready too, so a tap shows its court at once; a phone only loads what is asked for
   useEffect(() => {
-    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-    const id = setTimeout(() => { new Image().src = courtPhoto(9).src; }, 2500);
+    if (innerWidth < 1024 || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const id = setTimeout(() => { for (const c of COURTS) new Image().src = courtPhoto(c.n).src; }, 2500);
     return () => clearTimeout(id);
   }, []);
   if (!f) return null;

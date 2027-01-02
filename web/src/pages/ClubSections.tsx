@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../lib/api';
 import type { Product } from '../content/products';
 import { COURTS, courtKind, courtPrice } from '../content/courts';
-import { courtPhoto } from '../content/courtPhotos';
+import { dronePhoto } from '../content/courtPhotos';
 import { Arrow } from '../ui/Button';
 import { Depth } from '../ui/Depth';
 import { Directions } from '../ui/Directions';
@@ -13,7 +13,7 @@ import { Bolea, Courts, Events, League, photo, sec, sub, wrap } from './HomeSect
 
 /** Cuts the court out of its drone photo: a 4:3 piece with the court in the middle, never past the edge of the photo. */
 function cut(n: number) {
-  const { src, w, h, box: [l, t, r, b] } = courtPhoto(n);
+  const { src, w, h, box: [l, t, r, b] } = dronePhoto(n);
   const width = Math.min(w, Math.max(r - l, (b - t) * 4 / 3) * 1.12), height = width * 3 / 4;
   const keep = (v: number, max: number) => Math.min(max, Math.max(0, v));
   const x = keep((l + r) / 2 - width / 2, w - width), y = keep((t + b) / 2 - height / 2, h - height);
