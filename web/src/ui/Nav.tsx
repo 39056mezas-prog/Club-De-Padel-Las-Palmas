@@ -141,7 +141,8 @@ export function Nav() {
     <header ref={header} className="pointer-events-none fixed inset-x-0 top-0 z-40 px-2.5 pt-2.5 md:px-[1.6vw]">
       <nav aria-label="Principal" className={`glass-nav ${top ? 'nav-bare' : ''} pointer-events-auto flex h-12 items-center rounded-full px-1.5 font-sans md:pl-5 lg:grid lg:grid-cols-[1fr_auto_1fr]`}>
         <div className="mr-auto pl-2 md:pl-0">
-          <Link to="/" onClick={tap('/')} aria-label="Las Palmas Club de Pádel, inicio" className="flex h-12 w-fit shrink-0 items-center pr-3"><img src="/img/logo-lockup.webp" alt="" width="118" height="36" className="h-8 w-auto lg:h-7" /></Link>
+          {/* The owner's ask (January 2, 2027): the logo leads to the welcome page, not to the home film. "Inicio" still does. */}
+          <Link to="/club" onClick={tap('/club')} aria-label="Las Palmas Club de Pádel, bienvenida" className="flex h-12 w-fit shrink-0 items-center pr-3"><img src="/img/logo-lockup.webp" alt="" width="118" height="36" className="h-8 w-auto lg:h-7" /></Link>
         </div>
         <ul className="hidden items-center gap-2 lg:flex">
           {TABS.map((tab) => 'items' in tab ? <DropTab key={tab.key} tab={tab} path={path} tap={tap} /> : (

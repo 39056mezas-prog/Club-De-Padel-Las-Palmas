@@ -61,17 +61,17 @@ test('a drop-down tab works with the keyboard and closes with Esc or a click out
   await expect(link).toBeHidden();
 });
 
-test('the logo leads to the top of the home page from every page, the home page too', async ({ page }) => {
+test('the logo in the bar leads to the top of the welcome page from every page, the welcome page too', async ({ page }) => {
   for (const path of PAGES) {
     await page.goto(`${path}?tier=poster`);
     await page.evaluate(() => scrollTo(0, 900));
     await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: /Las Palmas/ }).click();
-    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/club$/);
     await expect.poll(() => page.evaluate(() => scrollY), { message: path }).toBe(0);
   }
 });
 
-test('the logo at the foot of the page does the same', async ({ page }) => {
+test('the logo at the foot of the page leads to the top of the home page', async ({ page }) => {
   for (const path of ['/', '/shop']) {
     await page.goto(`${path}?tier=poster`);
     await page.locator('footer').getByRole('link', { name: /Las Palmas/ }).click();
