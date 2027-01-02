@@ -524,5 +524,13 @@
     "today": "Por ahora las reservas se pagan en el club.",
     "atClub": "Pagas en el club.",
     "see": "Así será el pago en línea"
+  },
+  "clubPage": {
+    "courtsTitle": "Nueve canchas",
+    "courtsSub": "Toca la tuya y elige el día y la hora.",
+    "hour": "${{price}} la hora",
+    "shopSub": "Playeras, sudaderas y gorras del club. Se compran en la tienda de la entrada.",
+    "gallerySub": "El club de día, de noche y en juego.",
+    "galleryCta": "Ver fotos"
   }
 }

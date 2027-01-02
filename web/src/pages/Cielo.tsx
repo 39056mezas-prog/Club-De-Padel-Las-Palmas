@@ -5,6 +5,7 @@ import { useMeta } from '../lib/seo';
 import { Depth } from '../ui/Depth';
 import { TiltButton } from '../ui/TiltButton';
 import { Arrow } from '../ui/Button';
+import { ScrollHint } from '../ui/ScrollHint';
 import { useBackdrop, useTransition } from '../app/backdrop';
 import { useStore } from '../app/store';
 import { HomeSections } from './HomeSections';
@@ -49,10 +50,7 @@ export default function Cielo() {
         </div>
       </div>
       </Depth>
-      <a href="#canchas" onClick={(e) => { e.preventDefault(); document.getElementById('canchas')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }}
-        className={`absolute inset-x-0 bottom-6 mx-auto flex h-12 w-fit items-center gap-3 px-4 text-[13px] text-cream/90 transition-opacity hover:text-cream ${diving ? 'opacity-0' : ''}`}>
-        {t('home.scroll')}<svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" /></svg>
-      </a>
+      <ScrollHint className={`absolute inset-x-0 bottom-6 mx-auto ${diving ? 'opacity-0' : ''}`} />
     </section>
     <HomeSections />
     </>

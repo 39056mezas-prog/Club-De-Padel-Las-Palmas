@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { useMeta } from '../lib/seo';
 import { DiscoveryCard } from '../ui/DiscoveryCard';
 import { Arrow } from '../ui/Button';
+import { ScrollHint } from '../ui/ScrollHint';
+import { ClubSections } from './ClubSections';
 import { useBackdrop } from '../app/backdrop';
 import { useStore } from '../app/store';
 
@@ -45,6 +47,7 @@ export default function Entrada() {
   }, [active, nav]);
 
   return (
+    <>
     <section className="relative flex min-h-dvh flex-col justify-end px-5 pb-8 pt-28 md:pb-12 md:px-[2.8vw] lg:px-[5vw] xl:px-[var(--gutter)]">
       <div aria-hidden className="pointer-events-none fixed inset-0 bg-[linear-gradient(90deg,rgb(4_24_15/.96)_4%,rgb(4_24_15/.72)_28%,transparent_50%),linear-gradient(0deg,rgb(4_24_15)_14%,rgb(4_24_15/.86)_36%,transparent_56%)]" />
       <div aria-hidden className="pointer-events-none fixed inset-0 bg-ink/30 md:hidden" />
@@ -61,11 +64,16 @@ export default function Entrada() {
           ))}
         </ul>
 
-        <Link to="/reservar" className="ml-auto mt-5 flex h-11 w-fit items-center gap-2.5 rounded-full border border-[var(--cream-40)] px-5 text-[13px] lg:h-10 hover:border-cream">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <ScrollHint className="-ml-4" />
+        <Link to="/reservar" className="flex h-11 w-fit items-center gap-2.5 rounded-full border border-[var(--cream-40)] px-5 text-[13px] lg:h-10 hover:border-cream">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" /></svg>
           {t('entrada.bookCourt')}<Arrow />
         </Link>
+        </div>
       </div>
     </section>
+    <ClubSections />
+    </>
   );
 }

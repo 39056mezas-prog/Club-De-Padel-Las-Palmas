@@ -14,13 +14,16 @@ import { Footer } from '../ui/Footer';
 import { Link } from '../ui/SiteLink';
 import { Depth } from '../ui/Depth';
 
-const wrap = 'mx-auto max-w-[1080px]';
-const sec = 'relative px-[var(--gutter)] scroll-mt-20';
-const sub = 'mt-4 max-w-[42ch] text-[15px] leading-relaxed text-cream/85';
-const photo = 'size-full object-cover transition-transform duration-[600ms] ease-[var(--ease-out)] group-hover:scale-[1.03]';
+export const wrap = 'mx-auto max-w-[1080px]';
+export const sec = 'relative px-[var(--gutter)] scroll-mt-20';
+export const sub = 'mt-4 max-w-[42ch] text-[15px] leading-relaxed text-cream/85';
+export const photo = 'size-full object-cover transition-transform duration-[600ms] ease-[var(--ease-out)] group-hover:scale-[1.03]';
+
+/* `/club` uses these sections too (pages/ClubSections.tsx), with its own pictures. */
+interface Section { lang: 'es' | 'en'; img: string; /** for an upright picture */ tall?: boolean }
 
 /** The next free court, live; the button opens Reservar with it chosen. */
-function Courts({ lang }: { lang: 'es' | 'en' }) {
+export function Courts({ lang, img }: Section) {
   const { t } = useTranslation();
   const nav = useNavigate();
   const setAssigned = useStore((s) => s.setAssigned);
@@ -28,7 +31,7 @@ function Courts({ lang }: { lang: 'es' | 'en' }) {
   useEffect(() => { void api.nextFreeSlot().then(setNext).catch((e) => console.error('home', e)); }, []);
   return (
     <section id="canchas" className="relative scroll-mt-0 overflow-hidden">
-      <Depth tilt={14} scroll={70}><img src="/photo/court-dusk.webp" alt="" loading="lazy" className="size-full object-cover object-[50%_60%]" /></Depth>
+      <Depth tilt={14} scroll={70}><img src={img} alt="" loading="lazy" className="size-full object-cover object-[50%_60%]" /></Depth>
       <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-ink),transparent_24%,transparent_60%,var(--color-ink)),linear-gradient(90deg,rgb(7_20_16/.9),rgb(7_20_16/.6)_45%,rgb(7_20_16/.12)_80%)]" />
       <div aria-hidden className="absolute inset-0 bg-ink/50 md:hidden" />
       <div className="relative px-[var(--gutter)] pb-36 pt-40 md:pb-56 md:pt-60">
@@ -43,14 +46,14 @@ function Courts({ lang }: { lang: 'es' | 'en' }) {
   );
 }
 
-function League({ lang }: { lang: 'es' | 'en' }) {
+export function League({ lang, img, tall }: Section) {
   const { t } = useTranslation();
   const [table, setTable] = useState<Standing[]>([]);
   useEffect(() => { void api.tournament('palmasleague').then((x) => api.standings(x.id)).then(setTable).catch((e) => console.error('liga', e)); }, []);
   return (
     <section id="torneos" className={`${sec} pt-20 md:pt-40`}>
       <div className={`${wrap} grid items-center gap-12 lg:grid-cols-2 lg:gap-[8vw]`}>
-        <Link to="/torneos" aria-label={t('home.leagueTitle')} className="group relative block aspect-[3/2] overflow-hidden rounded-[18px]"><Depth tilt={10} scroll={28}><img src="/photo/women-night.webp" alt="" loading="lazy" className={photo} /></Depth></Link>
+        <Link to="/torneos" aria-label={t('home.leagueTitle')} className={`group relative block overflow-hidden rounded-[18px] ${tall ? 'aspect-[4/5]' : 'aspect-[3/2]'}`}><Depth tilt={10} scroll={28}><img src={img} alt="" loading="lazy" className={photo} /></Depth></Link>
         <div>
           <h2 className="t-h1">{t('home.leagueTitle')}</h2>
           <p className={sub}>{t('home.leagueSub')}</p>
@@ -73,7 +76,7 @@ function League({ lang }: { lang: 'es' | 'en' }) {
   );
 }
 
-function Events({ lang }: { lang: 'es' | 'en' }) {
+export function Events({ lang, img, tall }: Section) {
   const { t } = useTranslation();
   const [list, setList] = useState<ClubEvent[]>([]);
   useEffect(() => { void api.events().then((e) => setList(e.filter((x) => Date.parse(x.starts_at) > Date.now()).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).slice(0, 3))); }, []);
@@ -96,18 +99,18 @@ function Events({ lang }: { lang: 'es' | 'en' }) {
           ) : <p className="mt-5 text-[14px] text-[var(--cream-64)]">{t('events.soon')} <a href={CLUB.instagram} target="_blank" rel="noreferrer" className="text-cream underline underline-offset-4">@padelpalmas</a></p>}
           <Link to="/eventos" className="btn-line mt-8">{t('home.eventsCta')}<Arrow /></Link>
         </div>
-        <Link to="/eventos" aria-label={t('home.eventsTitle')} className="group relative block aspect-[3/2] overflow-hidden rounded-[18px]"><Depth tilt={10} scroll={28}><img src="/photo/highfive.webp" alt="" loading="lazy" className={photo} /></Depth></Link>
+        <Link to="/eventos" aria-label={t('home.eventsTitle')} className={`group relative block overflow-hidden rounded-[18px] ${tall ? 'aspect-[4/5]' : 'aspect-[3/2]'}`}><Depth tilt={10} scroll={28}><img src={img} alt="" loading="lazy" className={photo} /></Depth></Link>
       </div>
     </section>
   );
 }
 
-function Bolea() {
+export function Bolea({ img, dishes }: { img: string; dishes: string[] }) {
   const { t } = useTranslation();
   return (
     <section id="restaurante" className="relative mt-36 md:mt-60">
       <div className="relative overflow-hidden">
-        <Depth tilt={14} scroll={60}><img src="/photo/entrance-dusk.webp" alt="" loading="lazy" className="size-full object-cover object-[50%_70%]" /></Depth>
+        <Depth tilt={14} scroll={60}><img src={img} alt="" loading="lazy" className="size-full object-cover object-[50%_70%]" /></Depth>
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-ink),transparent_30%),linear-gradient(0deg,var(--color-ink)_4%,rgb(7_20_16/.72)_40%,transparent_75%)]" />
         <div className="relative px-[var(--gutter)] pb-14 pt-[240px] md:pb-16 md:pt-[340px]">
           <div className={`${wrap} flex flex-wrap items-end justify-between gap-x-12 gap-y-7`}>
@@ -117,7 +120,7 @@ function Bolea() {
         </div>
       </div>
       <div className="px-[var(--gutter)]"><ul className={`${wrap} grid grid-cols-3 gap-3 md:gap-8`}>
-        {['dish-plate', 'tacos', 'sharing'].map((id) => <li key={id} className="relative aspect-[3/4] overflow-hidden rounded-[14px] md:aspect-[4/3] md:rounded-[18px]"><Depth tilt={6} scroll={12}><img src={`/photo/${id}.webp`} alt="" loading="lazy" className="size-full object-cover" /></Depth></li>)}
+        {dishes.map((id) => <li key={id} className="relative aspect-[3/4] overflow-hidden rounded-[14px] md:aspect-[4/3] md:rounded-[18px]"><Depth tilt={6} scroll={12}><img src={`/photo/${id}.webp`} alt="" loading="lazy" className="size-full object-cover" /></Depth></li>)}
       </ul></div>
     </section>
   );
@@ -129,10 +132,10 @@ export function HomeSections() {
   const lang = i18n.language === 'en' ? 'en' : 'es';
   return (
     <div className="relative bg-ink">
-      <Courts lang={lang} />
-      <League lang={lang} />
-      <Events lang={lang} />
-      <Bolea />
+      <Courts lang={lang} img="/photo/court-dusk.webp" />
+      <League lang={lang} img="/photo/women-night.webp" />
+      <Events lang={lang} img="/photo/highfive.webp" />
+      <Bolea img="/photo/entrance-dusk.webp" dishes={['dish-plate', 'tacos', 'sharing']} />
       <section className={`${sec} pt-36 md:pt-60`}>
         <div className={`${wrap} grid gap-8 lg:grid-cols-2 lg:gap-12`}>
           <div className="grid gap-8">

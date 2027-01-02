@@ -62,6 +62,23 @@ test('Inicio scrolls down to its sections', async ({ page }) => {
   await expect(page).toHaveURL(/\/reservar$/);
 });
 
+test('/club is the long index: it scrolls down to every part of the club and the map, with its own pictures', async ({ page }) => {
+  const names = () => page.locator('main img').evaluateAll((all) => all.map((i) => (i as HTMLImageElement).getAttribute('src')!.replace(/^.*\//, '').replace(/(-sq)?\.webp$/, '')));
+  await page.goto('/?tier=poster');
+  await expect(page.locator('#torneos img').first()).toBeAttached();
+  const home = await names();
+  await page.goto('/club?tier=poster');
+  await page.getByRole('link', { name: 'Baja y conoce el club' }).click();
+  await expect(page.locator('#canchas')).toBeInViewport();
+  for (const name of ['Juega hoy', 'Nueve canchas', 'Torneos', 'Eventos', 'Restaurante La Bolea', 'Shop', 'Galería', 'Cómo llegar']) await expect(page.locator('#canchas, #canchas ~ *').getByRole('heading', { name, exact: true })).toBeAttached();
+  await expect(page.locator('#llegar iframe')).toBeAttached();
+  const below = await page.locator('#canchas, #canchas ~ *').locator('img').evaluateAll((all) => all.map((i) => i.getAttribute('src')!.replace(/^.*\//, '').replace(/\.webp$/, '')));
+  for (const src of below.filter((x) => x !== 'logo-lockup')) expect(home).not.toContain(src);
+  await page.locator('#todas a').nth(4).click();
+  await expect(page).toHaveURL(/\/reservar$/);
+  await expect(page.getByRole('group', { name: 'Selecciona cancha' }).locator('[aria-pressed="true"]')).toHaveAttribute('data-court', '5');
+});
+
 for (const path of ['/', '/club', '/torneos', '/eventos', '/shop', '/restaurante', '/galeria', '/reservar']) {
   test(`${path} leads to the restaurant, the tournaments and the events`, async ({ page }) => {
     await page.goto(`${path}?tier=poster`);
