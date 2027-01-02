@@ -9,6 +9,7 @@ import Entrada from './pages/Entrada';
 import Reservar from './pages/Reservar';
 import Recepcion from './pages/Recepcion';
 import Confirmada from './pages/Confirmada';
+import PagoEjemplo from './pages/PagoEjemplo';
 import Bolea from './pages/Bolea';
 import Galeria from './pages/Galeria';
 import Liga from './pages/Liga';
@@ -24,6 +25,7 @@ const router = createBrowserRouter([
       { path: '/club', element: <Entrada /> },
       { path: '/reservar', element: <Reservar /> },
       { path: '/reservar/confirmada', element: <Confirmada /> },
+      { path: '/reservar/pago', element: <PagoEjemplo /> },
       { path: '/restaurante', element: <Bolea /> },
       { path: '/galeria', element: <Galeria /> },
       { path: '/torneos', element: <Liga /> },

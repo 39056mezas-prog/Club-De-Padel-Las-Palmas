@@ -4,6 +4,8 @@ import { COURTS, courtKind, courtPrice } from '../../content/courts';
 import { useStore } from '../../app/store';
 import { courtPhoto, photoPos } from '../../content/courtPhotos';
 import { prefersReducedMotion } from '../../ui/motion';
+import { Link } from '../../ui/SiteLink';
+import type { PayExample } from '../PagoEjemplo';
 import type { Booking } from './useBooking';
 
 /** A place in the layout for the 3D map. The one shared canvas is moved exactly over it and scrolls with the page. */
@@ -186,6 +188,13 @@ function Who({ b, float }: { b: Booking; float?: boolean }) {
   );
 }
 
+/** Payment is at the club for now; the link shows how paying online will work. */
+function PayNote({ b, className = '' }: { b: Booking; className?: string }) {
+  const setContact = useStore((s) => s.setContact);
+  const state: PayExample | undefined = b.court && b.slot && b.ok ? { court: b.court.n, slot: b.slot } : undefined;
+  return <p className={`text-center text-[12.5px] leading-snug text-[var(--cream-64)] ${className}`}>{b.t('payExample.atClub')} <Link to="/reservar/pago" state={state} onClick={() => setContact(b.who)} className="inline-block py-1.5 text-cream underline underline-offset-4">{b.t('payExample.see')}</Link></p>;
+}
+
 /** Under the map: the booking so far, and the last step. */
 export function Summary({ b, className = '' }: { b: Booking; className?: string }) {
   const { t, court } = b, price = court && courtPrice(court, b.minutes);
@@ -197,6 +206,7 @@ export function Summary({ b, className = '' }: { b: Booking; className?: string 
       </div>
       <Who b={b} float />
       <button type="submit" disabled={!b.ok || b.busy} className="desk-cta w-full !min-h-[40px] !text-[14px]">{b.busy ? t('court.holding') : b.ok ? t('court.confirm') : t('court.pickTime')}</button>
+      <PayNote b={b} className="short:hidden" />
     </form>
   );
 }
@@ -225,6 +235,7 @@ export function Details({ b }: { b: Booking }) {
           <Who b={b} />
           <div className="mt-auto pt-8 short:pt-4">
             <button type="submit" className="desk-cta w-full" disabled={b.busy}>{b.busy ? t('court.holding') : t('court.confirm')}</button>
+            <PayNote b={b} className="mt-3 short:mt-1" />
           </div>
         </form>
       )}

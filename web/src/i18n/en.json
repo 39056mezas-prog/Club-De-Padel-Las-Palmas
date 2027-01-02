@@ -14,7 +14,8 @@
     "close": "Close",
     "gallery": "Gallery",
     "tournaments": "League",
-    "bolea": "La Bolea"
+    "bolea": "La Bolea",
+    "payExample": "Online payment (example)"
   },
   "kicker": "Las Palmas · Padel Club · Ensenada, B.C.",
   "cielo": {
@@ -367,6 +368,10 @@
     "gallery": {
       "title": "Gallery · Las Palmas Padel Club",
       "desc": "Photos of the club: padel at night, the courts at dusk and the table at La Bolea."
+    },
+    "payExample": {
+      "title": "How online payment will work · Las Palmas",
+      "desc": "An example of how you will pay for your court by card. Nothing is charged online for now."
     }
   },
   "search": {
@@ -495,5 +500,29 @@
     "retry": "Check again",
     "again": "Book again",
     "paid": "Paid"
+  },
+  "payExample": {
+    "badge": "Example · Nothing is charged",
+    "title": "How online payment will work",
+    "intro": "Soon you will be able to pay for your court by card when you book. This page only shows how it will look.",
+    "court": "Court",
+    "total": "Total",
+    "wouldPay": "You would pay",
+    "cardNote": "This is where you will enter your card, on Stripe's secure page. These details are made up and cannot be changed.",
+    "number": "Card number",
+    "expiry": "Expires",
+    "cvc": "CVC",
+    "holder": "Name on card",
+    "holderValue": "Example name",
+    "cta": "See what happens when you pay",
+    "doneTitle": "Payment received, court confirmed",
+    "doneNote": "This will be the message after paying. It is an example: you did not pay and no court was booked.",
+    "doneBooked": "This will be the message after paying. It is an example: you paid nothing. Your booking is still confirmed and is paid at the club.",
+    "again": "See the example again",
+    "back": "Go to booking",
+    "backTicket": "Back to my booking",
+    "today": "For now, bookings are paid at the club.",
+    "atClub": "You pay at the club.",
+    "see": "How online payment will work"
   }
 }

@@ -125,3 +125,23 @@ test('the 1v1 court is only for 60 minutes, and a longer game costs more', async
   await freeHour(page).first().click();
   await expect(on).toHaveCount(1);
 });
+
+test('the payment example: marked, no card field, sends nothing, and keeps the choice', async ({ page }) => {
+  await page.goto('/reservar?tier=poster');
+  await page.locator('[data-start]:enabled').filter({ visible: true }).first().click();
+  const go = page.getByRole('button', { name: 'Continuar' });
+  if (await go.isVisible()) await go.click();
+  const court = await page.locator('[data-court][aria-pressed="true"]').getAttribute('data-court');
+  await page.getByRole('link', { name: 'Así será el pago en línea' }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/reservar\/pago$/);
+  await expect(page.getByText('Ejemplo · No se cobra nada')).toBeVisible();
+  await expect(page.locator('main').locator('input, form, iframe')).toHaveCount(0);
+  const sent: string[] = [];
+  page.on('request', (r) => { if (r.method() !== 'GET') sent.push(r.url()); });
+  await page.getByRole('button', { name: 'Ver qué pasa al pagar' }).click();
+  await expect(page.getByText(/no pagaste y no apartaste ninguna cancha/)).toBeVisible();
+  expect(sent).toEqual([]);
+  await page.getByRole('link', { name: 'Ir a reservar' }).click();
+  await expect(page.locator(`[data-court="${court}"]`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-start][aria-pressed="true"]')).toHaveCount(1);
+});

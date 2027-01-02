@@ -10,7 +10,7 @@ function setMeta(sel: string, attr: 'content' | 'href', value: string) {
 }
 
 /** Per-route title, description, canonical and Open Graph (plan Phase 2 · SEO layer). */
-export function useMeta(key: 'home' | 'club' | 'book' | 'done' | 'events' | 'league' | 'shop' | 'bolea' | 'gallery') {
+export function useMeta(key: 'home' | 'club' | 'book' | 'done' | 'events' | 'league' | 'shop' | 'bolea' | 'gallery' | 'payExample') {
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   useEffect(() => {
