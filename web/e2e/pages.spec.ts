@@ -81,3 +81,12 @@ test('the pictures at the foot of each page are not the ones on the home page, n
     for (const l of links) { expect(home, path).not.toContain(l); expect(all.filter((x) => x === l), `${path} ${l}`).toHaveLength(1); }
   }
 });
+
+test('La Bolea opens with the bar and its sign, and shows the map', async ({ page }) => {
+  await page.goto('/restaurante?tier=poster');
+  const hero = page.locator('[data-hero] img');
+  await expect(hero).toHaveAttribute('src', '/photo/entrance-dusk.webp');
+  await expect(hero).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Cómo llegar', exact: true })).toBeAttached();
+  await expect(page.locator('main iframe[src*="google.com/maps"]')).toBeAttached();
+});
