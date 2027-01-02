@@ -37,7 +37,7 @@ test('there is no walk-in video on the page', async ({ page }) => {
 test('the photo of the chosen court fills the screen and changes with it', async ({ page }) => {
   await page.goto('/reservar?tier=poster');
   const photo = page.locator('[data-court-photo]');
-  for (const [n, src] of [[7, 'club-air'], [3, 'club-air'], [9, 'court9-air'], [5, 'club-air']] as const) {
+  for (const [n, src] of [[7, 'court-3d-7'], [3, 'court-3d-3'], [9, 'court-3d-9'], [5, 'court-3d-5']] as const) {
     await pickCourt(page, n);
     await expect(photo).toHaveAttribute('data-court-photo', String(n));
     await expect(photo.locator(`img[src*="${src}"]`).last()).toBeVisible();
